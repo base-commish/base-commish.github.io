@@ -113,7 +113,7 @@
     f.allow = 'clipboard-write';
     document.body.appendChild(f);
     // League switch (Nov 27, 2026). The app header shows "Switch to ..." when this phone (or this home-screen icon)
-    // has a sign-in for the other league, and always for league admins. Switching swaps the league inside this
+    // has a sign-in for the other league, and always for league admins and owners in both leagues. Switching swaps the league inside this
     // same page instead of opening the other address, because an iPhone home-screen app opens any other
     // address in a browser sheet. Both leagues' sign-ins are kept here (lbl_session, osd_session).
     var EXECS = { lbl: 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', osd: 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec' };
@@ -133,7 +133,8 @@
       var d = e.data || {};
       var m = /^(lbl|osd)-(session|signout)$/.exec(String(d.type || ''));
       if (d.type === 'league-switch-ask' && e.source) {
-        if (has(other()) || d.admin === true) { try { e.source.postMessage({ type: 'league-switch', label: other().toUpperCase() }, e.origin); } catch (x) {} }
+        if (/^[A-Z]{2,3}$/.test(String(d.other || '')) && !get(other() + '_team')) { try { localStorage.setItem(other() + '_team', d.other); } catch (x) {} }
+        if (has(other()) || d.admin === true || d.other) { try { e.source.postMessage({ type: 'league-switch', label: other().toUpperCase() }, e.origin); } catch (x) {} }
       } else if (d.type === 'league-switch-go') {
         cur = other();
         f.src = srcFor(cur);
