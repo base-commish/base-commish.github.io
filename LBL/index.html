@@ -118,13 +118,13 @@
         saved = String(localStorage.getItem(OTHER + '_team') || '').toUpperCase();
         has = /^[0-9a-f]{64}$/.test(localStorage.getItem(OTHER + '_session') || '') || !!localStorage.getItem(OTHER + '_key');
       } catch (e) {}
-      if (!has) return;
+      // Nov 27, 2026: league admins always get the switch, even on a home-screen icon that has only this league's sign-in.
       window.addEventListener('message', function (e) {
         var host = '';
         try { host = new URL(e.origin).hostname; } catch (x) { return; }
         if (!/\.googleusercontent\.com$/.test(host)) return;
         var d = e.data || {};
-        if (d.type === 'league-switch-ask' && e.source) {
+        if (d.type === 'league-switch-ask' && e.source && (has || d.admin === true)) {
           try { e.source.postMessage({ type: 'league-switch', label: OTHER.toUpperCase() }, e.origin); } catch (x) {}
         } else if (d.type === 'league-switch-go') {
           location.href = '../' + OTHER.toUpperCase() + '/?switch=1' + (saved ? '&t=' + encodeURIComponent(saved) : '');
