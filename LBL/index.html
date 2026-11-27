@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>
-// LBL team app. Reads ?t=TEAM&k=KEY from its own address, gives the page that team's
+// LBL team app. Opens the Slack-code sign-in (or this phone's saved sign-in), gives the page that team's
 // name and logo (so Add to Home Screen saves a team-logo icon), and shows the team link
 // full screen inside it.
 (function () {
@@ -41,20 +41,16 @@
   var ALIAS = { WAS: 'WSH' }; // old codes in saved links still pick the right team look
   var EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec';
   var q = new URLSearchParams(location.search);
+  // Nov 27, 2026: owners sign in with a Slack code; team links (?k=) are no longer used. ?t= only picks the team
+  // on the sign-in page. A saved sign-in on this phone opens the app straight away.
   var t = String(q.get('t') || '').toUpperCase();
-  var k = String(q.get('k') || '');
-  // Remember the team link on this device, so the league switch (and a bare /lbl/ address) can reopen it.
-  var sess = '', st = '', sk = '';
-  try { sess = localStorage.getItem('lbl_session') || ''; st = localStorage.getItem('lbl_team') || ''; sk = localStorage.getItem('lbl_key') || ''; } catch (e) {}
-  if (t && k && TEAMS[ALIAS[t] || t]) { try { localStorage.setItem('lbl_team', t); localStorage.setItem('lbl_key', k); } catch (e) {} }
-  else if (!k && st && sk && (!t || t === st.toUpperCase())) { t = st.toUpperCase(); k = sk; }
+  if (q.has('k')) { try { history.replaceState(null, '', location.pathname + (t ? '?t=' + encodeURIComponent(t) : '')); } catch (e) {} }
+  var sess = '', st = '';
+  try { sess = localStorage.getItem('lbl_session') || ''; st = localStorage.getItem('lbl_team') || ''; localStorage.removeItem('lbl_key'); } catch (e) {}
+  if (!t && st) t = st.toUpperCase();
   var team = TEAMS[ALIAS[t] || t];
-  var src = EXEC + '?t=' + encodeURIComponent(t) + '&k=' + encodeURIComponent(k);
-  var ok = !!(team && k);
-  // Arrived from the OSD app's league switch with no saved LBL link: use a saved sign-in, or the Slack sign-in page.
-  if (!ok && /^[0-9a-f]{64}$/.test(sess)) { ok = true; src = EXEC + '?s=' + sess; }
-  // Nov 27, 2026: no link and no saved sign-in -> the Slack-code sign-in page (was only after a league switch).
-  else if (!ok) { ok = true; src = EXEC + '?signin=1' + (team ? '&t=' + t : ''); }
+  var ok = true;
+  var src = /^[0-9a-f]{64}$/.test(sess) ? EXEC + '?s=' + sess : EXEC + '?signin=1' + (team ? '&t=' + t : '');
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var L = window.LBL = {
