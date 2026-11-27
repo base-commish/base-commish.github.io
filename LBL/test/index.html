@@ -125,6 +125,17 @@
       var t = String(get(lg + '_team')).toUpperCase();
       return has(lg) ? EXECS[lg] + '?s=' + get(lg + '_session') : EXECS[lg] + '?signin=1' + (t ? '&t=' + encodeURIComponent(t) : '');
     };
+    // Nov 27, 2026: after a switch, the page edges, phone status bar and title take the other league team's look.
+    var LOOK = { ARI:['Diamondbacks','#A71930'], ATL:['Braves','#13274F'], BAL:['Orioles','#DF4601'], BOS:['Red Sox','#BD3039'], CAA:['Angels','#BA0021'], LAA:['Angels','#BA0021'], CHC:['Cubs','#0E3386'], CHW:['White Sox','#27251F'], CIN:['Reds','#C6011F'], CLE:['Guardians','#00385D'], COL:['Rockies','#33006F'], DET:['Tigers','#0C2340'], HOU:['Astros','#002D62'], KC:['Royals','#004687'], LAD:['Dodgers','#005A9C'], MIA:['Marlins','#00A3E0'], MIL:['Brewers','#12284B'], MIN:['Twins','#002B5C'], NYM:['Mets','#002D72'], NYY:['Yankees','#0C2340'], LVA:['Athletics','#003831'], PHI:['Phillies','#E81828'], PIT:['Pirates','#27251F'], SD:['Padres','#2F241D'], SF:['Giants','#FD5A1E'], SEA:['Mariners','#0C2C56'], STL:['Cardinals','#C41E3A'], TB:['Rays','#092C5C'], TEX:['Rangers','#003278'], TOR:['Blue Jays','#134A8E'], WSH:['Nationals','#AB0003'], WAS:['Nationals','#AB0003'] };
+    var setLook = function (lg) {
+      var tm = LOOK[String(get(lg + '_team')).toUpperCase()];
+      var c = tm ? tm[1] : '#1f2937';
+      document.body.style.background = c;
+      var mt = document.querySelector('meta[name="theme-color"]');
+      if (mt) mt.setAttribute('content', c); else { mt = document.createElement('meta'); mt.name = 'theme-color'; mt.content = c; document.head.appendChild(mt); }
+      document.title = tm ? tm[0] : (lg === 'lbl' ? 'Little Big League' : 'Offspeed Dynasty');
+      f.title = document.title;
+    };
     // The app page (served from *.googleusercontent.com) asks about the switch and tells us about sign-ins and sign-outs.
     window.addEventListener('message', function (e) {
       var host = '';
@@ -138,9 +149,11 @@
       } else if (d.type === 'league-switch-go') {
         cur = other();
         f.src = srcFor(cur);
+        setLook(cur);
       } else if (m && m[2] === 'session' && /^[0-9a-f]{64}$/.test(String(d.token))) {
         try { localStorage.setItem(m[1] + '_session', d.token); if (d.team) localStorage.setItem(m[1] + '_team', String(d.team).toUpperCase()); } catch (x) {}
         if (m[1] !== cur) return;
+        if (cur !== ME) setLook(cur);
         f.src = EXECS[cur] + '?s=' + d.token;
       } else if (m && m[2] === 'signout') {
         try { localStorage.removeItem(m[1] + '_session'); } catch (x) {}
