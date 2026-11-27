@@ -145,7 +145,7 @@
       var m = /^(lbl|osd)-(session|signout)$/.exec(String(d.type || ''));
       if (d.type === 'league-switch-ask' && e.source) {
         if (/^[A-Z]{2,3}$/.test(String(d.other || '')) && !get(other() + '_team')) { try { localStorage.setItem(other() + '_team', d.other); } catch (x) {} }
-        if (has(other()) || d.admin === true || d.other) { try { e.source.postMessage({ type: 'league-switch', label: other().toUpperCase() }, e.origin); } catch (x) {} }
+        if (has(other()) || d.other) { try { e.source.postMessage({ type: 'league-switch', label: other().toUpperCase() }, e.origin); } catch (x) {} }
       } else if (d.type === 'league-switch-go') {
         cur = other();
         f.src = srcFor(cur);
