@@ -107,47 +107,43 @@
       };
       document.body.appendChild(tip);
     }
-    // League switch (Nov 27, 2026): owners signed in to both leagues on this phone (or this home-screen icon)
-    // get a "Switch to ..." button in the app header, next to Sign out. The app asks this page whether the
-    // other league is saved here; this page answers and does the jump. Nobody keeps a list of who is in both.
-    // Links are relative (../OSD/, ../LBL/; the addresses are in capitals since Nov 27, 2026).
-    (function () {
-      var ME = 'lbl', OTHER = ME === 'lbl' ? 'osd' : 'lbl';
-      var saved = '', has = false;
-      try {
-        saved = String(localStorage.getItem(OTHER + '_team') || '').toUpperCase();
-        has = /^[0-9a-f]{64}$/.test(localStorage.getItem(OTHER + '_session') || '') || !!localStorage.getItem(OTHER + '_key');
-      } catch (e) {}
-      // Nov 27, 2026: league admins always get the switch, even on a home-screen icon that has only this league's sign-in.
-      window.addEventListener('message', function (e) {
-        var host = '';
-        try { host = new URL(e.origin).hostname; } catch (x) { return; }
-        if (!/\.googleusercontent\.com$/.test(host)) return;
-        var d = e.data || {};
-        if (d.type === 'league-switch-ask' && e.source && (has || d.admin === true)) {
-          try { e.source.postMessage({ type: 'league-switch', label: OTHER.toUpperCase() }, e.origin); } catch (x) {}
-        } else if (d.type === 'league-switch-go') {
-          location.href = '../' + OTHER.toUpperCase() + '/?switch=1' + (saved ? '&t=' + encodeURIComponent(saved) : '');
-        }
-      });
-    })();
     var f = document.createElement('iframe');
     f.src = L.src;
     f.title = L.name;
     f.allow = 'clipboard-write';
     document.body.appendChild(f);
-    // After a Slack sign-in (league switch only), the app page sends the session; keep it on this device.
+    // League switch (Nov 27, 2026). The app header shows "Switch to ..." when this phone (or this home-screen icon)
+    // has a sign-in for the other league, and always for league admins. Switching swaps the league inside this
+    // same page instead of opening the other address, because an iPhone home-screen app opens any other
+    // address in a browser sheet. Both leagues' sign-ins are kept here (lbl_session, osd_session).
+    var EXECS = { lbl: 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', osd: 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec' };
+    var ME = 'lbl', cur = ME;
+    var get = function (k) { try { return localStorage.getItem(k) || ''; } catch (x) { return ''; } };
+    var other = function () { return cur === 'lbl' ? 'osd' : 'lbl'; };
+    var has = function (lg) { return /^[0-9a-f]{64}$/.test(get(lg + '_session')); };
+    var srcFor = function (lg) {
+      var t = String(get(lg + '_team')).toUpperCase();
+      return has(lg) ? EXECS[lg] + '?s=' + get(lg + '_session') : EXECS[lg] + '?signin=1' + (t ? '&t=' + encodeURIComponent(t) : '');
+    };
+    // The app page (served from *.googleusercontent.com) asks about the switch and tells us about sign-ins and sign-outs.
     window.addEventListener('message', function (e) {
       var host = '';
       try { host = new URL(e.origin).hostname; } catch (x) { return; }
       if (!/\.googleusercontent\.com$/.test(host)) return;
       var d = e.data || {};
-      if (d.type === 'lbl-session' && /^[0-9a-f]{64}$/.test(String(d.token))) {
-        try { localStorage.setItem('lbl_session', d.token); if (d.team) localStorage.setItem('lbl_team', String(d.team).toUpperCase()); } catch (x) {}
-        f.src = L.exec + '?s=' + d.token;
-      } else if (d.type === 'lbl-signout') {
-        try { localStorage.removeItem('lbl_session'); } catch (x) {}
-        f.src = L.exec + '?signin=1' + (L.t ? '&t=' + L.t : '');
+      var m = /^(lbl|osd)-(session|signout)$/.exec(String(d.type || ''));
+      if (d.type === 'league-switch-ask' && e.source) {
+        if (has(other()) || d.admin === true) { try { e.source.postMessage({ type: 'league-switch', label: other().toUpperCase() }, e.origin); } catch (x) {} }
+      } else if (d.type === 'league-switch-go') {
+        cur = other();
+        f.src = srcFor(cur);
+      } else if (m && m[2] === 'session' && /^[0-9a-f]{64}$/.test(String(d.token))) {
+        try { localStorage.setItem(m[1] + '_session', d.token); if (d.team) localStorage.setItem(m[1] + '_team', String(d.team).toUpperCase()); } catch (x) {}
+        if (m[1] !== cur) return;
+        f.src = EXECS[cur] + '?s=' + d.token;
+      } else if (m && m[2] === 'signout') {
+        try { localStorage.removeItem(m[1] + '_session'); } catch (x) {}
+        if (m[1] === cur) f.src = srcFor(cur);
       }
     });
   })();
