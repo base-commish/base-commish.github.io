@@ -53,7 +53,8 @@
   var ok = !!(team && k);
   // Arrived from the OSD app's league switch with no saved LBL link: use a saved sign-in, or the Slack sign-in page.
   if (!ok && /^[0-9a-f]{64}$/.test(sess)) { ok = true; src = EXEC + '?s=' + sess; }
-  else if (!ok && q.get('switch')) { ok = true; src = EXEC + '?signin=1' + (team ? '&t=' + t : ''); }
+  // Nov 27, 2026: no link and no saved sign-in -> the Slack-code sign-in page (was only after a league switch).
+  else if (!ok) { ok = true; src = EXEC + '?signin=1' + (team ? '&t=' + t : ''); }
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var L = window.LBL = {
