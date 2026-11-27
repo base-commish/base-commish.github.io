@@ -52,7 +52,7 @@
   else if (team && k) src = EXEC + '?t=' + encodeURIComponent(t) + '&k=' + encodeURIComponent(k);
   else src = EXEC + '?signin=1' + (team ? '&t=' + t : '');
   var L = window.OSD = {
-    name: team ? team[0] : 'OSD', color: team ? team[2] : '#1f2937',
+    name: team ? team[0] : 'Offspeed Dynasty', color: team ? team[2] : '#1f2937',
     icon: team ? 'https://midfield.mlbstatic.com/v1/team/' + team[1] + '/spots/256' : '',
     src: src, exec: EXEC, t: t, ios: ios, android: /Android/i.test(ua),
     standalone: window.navigator.standalone === true ||
