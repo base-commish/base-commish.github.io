@@ -148,7 +148,8 @@
         if (has(other()) || d.other) { try { e.source.postMessage({ type: 'league-switch', label: other().toUpperCase() }, e.origin); } catch (x) {} }
       } else if (d.type === 'league-switch-go') {
         cur = other();
-        f.src = srcFor(cur);
+        // Nov 28, 2026: no sign-in saved here for the other league? A one-time pass from the app opens it signed in.
+        f.src = (!has(cur) && /^[0-9a-f]{64}$/.test(String(d.tk || ''))) ? EXECS[cur] + '?xl=in&tk=' + d.tk : srcFor(cur);
         setLook(cur);
       } else if (m && m[2] === 'session' && /^[0-9a-f]{64}$/.test(String(d.token))) {
         try { localStorage.setItem(m[1] + '_session', d.token); if (d.team) localStorage.setItem(m[1] + '_team', String(d.team).toUpperCase()); } catch (x) {}
