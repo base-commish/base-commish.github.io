@@ -142,6 +142,22 @@
       try { host = new URL(e.origin).hostname; } catch (x) { return; }
       if (!/\.googleusercontent\.com$/.test(host)) return;
       var d = e.data || {};
+      // Dec 2026 visual refresh: the app tells us its header color and page background, so the phone's status bar
+      // and the frame match it exactly; we answer with the bottom safe-area height (home bar), which the app can't read.
+      if (d.type === 'app-look' && e.source) {
+        if (/^#[0-9a-fA-F]{6}$/.test(String(d.color))) {
+          document.body.style.background = d.color;
+          var tc = document.querySelector('meta[name="theme-color"]');
+          if (tc) tc.setAttribute('content', d.color); else { tc = document.createElement('meta'); tc.name = 'theme-color'; tc.content = d.color; document.head.appendChild(tc); }
+        }
+        if (/^#[0-9a-fA-F]{6}$/.test(String(d.bg))) f.style.background = d.bg;
+        var probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:0;padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none';
+        document.body.appendChild(probe);
+        var sab = probe.offsetHeight; probe.remove();
+        try { e.source.postMessage({ type: 'app-insets', bottom: sab }, e.origin); } catch (x) {}
+        return;
+      }
       var m = /^(lbl|osd)-(session|signout)$/.exec(String(d.type || ''));
       if (d.type === 'league-switch-ask' && e.source) {
         if (/^[A-Z]{2,3}$/.test(String(d.other || '')) && !get(other() + '_team')) { try { localStorage.setItem(other() + '_team', d.other); } catch (x) {} }
