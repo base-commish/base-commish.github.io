@@ -39,7 +39,7 @@
     SEA:['Mariners',136,'#0C2C56'], STL:['Cardinals',138,'#C41E3A'], TB:['Rays',139,'#092C5C'],
     TEX:['Rangers',140,'#003278'], TOR:['Blue Jays',141,'#134A8E'], WSH:['Nationals',120,'#AB0003']
   };
-  var EXEC = 'TSD_EXEC'; // TSD web app (set at the first deployment)
+  var EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec'; // TSD web app
   var q = new URLSearchParams(location.search);
   var sess = '', saved = '';
   try { sess = localStorage.getItem('tsd_session') || ''; saved = localStorage.getItem('tsd_team') || ''; } catch (e) {}
