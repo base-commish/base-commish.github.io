@@ -108,10 +108,12 @@
     // has a sign-in for the other league, and always for league admins and owners in both leagues. Switching swaps the league inside this
     // same page instead of opening the other address, because an iPhone home-screen app opens any other
     // address in a browser sheet. Both leagues' sign-ins are kept here (lbl_session, osd_session).
-    var EXECS = { lbl: 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', osd: 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec' };
+    var EXECS = { lbl: 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', osd: 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', tsd: 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec' }; // Dec 8, 2026: three leagues
     var ME = 'osd', cur = ME;
     var get = function (k) { try { return localStorage.getItem(k) || ''; } catch (x) { return ''; } };
-    var other = function () { return cur === 'lbl' ? 'osd' : 'lbl'; };
+    var NAMES = { lbl: 'Little Big League', osd: 'Offspeed Dynasty', tsd: 'The Show Dynasty' };
+    var peers = {}; // league -> this owner's team there, from the app (matched by Fantrax email)
+    var others = function () { return Object.keys(EXECS).filter(function (lg) { return lg !== cur && (has(lg) || peers[lg]); }); };
     var has = function (lg) { return /^[0-9a-f]{64}$/.test(get(lg + '_session')); };
     var srcFor = function (lg) {
       var t = String(get(lg + '_team')).toUpperCase();
@@ -125,7 +127,7 @@
       document.body.style.background = c;
       var mt = document.querySelector('meta[name="theme-color"]');
       if (mt) mt.setAttribute('content', c); else { mt = document.createElement('meta'); mt.name = 'theme-color'; mt.content = c; document.head.appendChild(mt); }
-      document.title = tm ? tm[0] : (lg === 'lbl' ? 'Little Big League' : 'Offspeed Dynasty');
+      document.title = tm ? tm[0] : NAMES[lg];
       f.title = document.title;
     };
     // The app page (served from *.googleusercontent.com) asks about the switch and tells us about sign-ins and sign-outs.
@@ -134,14 +136,27 @@
       try { host = new URL(e.origin).hostname; } catch (x) { return; }
       if (!/\.googleusercontent\.com$/.test(host)) return;
       var d = e.data || {};
-      var m = /^(lbl|osd)-(session|signout)$/.exec(String(d.type || ''));
+      var m = /^(lbl|osd|tsd)-(session|signout)$/.exec(String(d.type || ''));
       if (d.type === 'league-switch-ask' && e.source) {
-        if (/^[A-Z]{2,3}$/.test(String(d.other || '')) && !get(other() + '_team')) { try { localStorage.setItem(other() + '_team', d.other); } catch (x) {} }
-        if (has(other()) || d.other) { try { e.source.postMessage({ type: 'league-switch', label: other().toUpperCase() }, e.origin); } catch (x) {} }
+        // Dec 8, 2026: three leagues. The app sends others = { osd: 'TB', ... }; older pages send one other team.
+        var got = d.others && typeof d.others === 'object' ? d.others : {};
+        if (!d.others && /^[A-Z]{2,3}$/.test(String(d.other || ''))) got[cur === 'lbl' ? 'osd' : 'lbl'] = d.other;
+        Object.keys(got).forEach(function (lg) {
+          if (!EXECS[lg] || lg === cur || !/^[A-Z]{2,3}$/.test(String(got[lg]))) return;
+          peers[lg] = String(got[lg]);
+          if (!get(lg + '_team')) { try { localStorage.setItem(lg + '_team', peers[lg]); } catch (x) {} }
+        });
+        var list = others().map(function (lg) { return { lg: lg.toUpperCase(), team: peers[lg] || String(get(lg + '_team')).toUpperCase() }; });
+        if (list.length) { try { e.source.postMessage({ type: 'league-switch', list: list, label: list[0].lg }, e.origin); } catch (x) {} }
       } else if (d.type === 'league-switch-go') {
-        cur = other();
-        // Nov 28, 2026: no sign-in saved here for the other league? A one-time pass from the app opens it signed in.
-        f.src = (!has(cur) && /^[0-9a-f]{64}$/.test(String(d.tk || ''))) ? EXECS[cur] + '?xl=in&tk=' + d.tk : srcFor(cur);
+        var to = String(d.to || '').toLowerCase();
+        if (!EXECS[to] || to === cur) to = others()[0];
+        if (!to) return;
+        var from = cur;
+        cur = to;
+        peers = {};
+        // Nov 28, 2026: no sign-in saved here for that league? A one-time pass from the app opens it signed in.
+        f.src = (!has(cur) && /^[0-9a-f]{64}$/.test(String(d.tk || ''))) ? EXECS[cur] + '?xl=in&from=' + from + '&tk=' + d.tk : srcFor(cur);
         setLook(cur);
       } else if (m && m[2] === 'session' && /^[0-9a-f]{64}$/.test(String(d.token))) {
         try { localStorage.setItem(m[1] + '_session', d.token); if (d.team) localStorage.setItem(m[1] + '_team', String(d.team).toUpperCase()); } catch (x) {}
