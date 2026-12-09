@@ -15,7 +15,7 @@
 // Nov 27, 2026: the league apps live at /LBL/ and /OSD/ (capitals). Anyone who types them in lowercase,
 // or any other mix, lands here and is sent to the right address with the rest of the link kept.
 (function () {
-  var m = /^\/(lbl|osd)(\/.*)?$/i.exec(location.pathname);
+  var m = /^\/(lbl|osd|tsd)(\/.*)?$/i.exec(location.pathname);
   if (m && m[1] !== m[1].toUpperCase()) location.replace('/' + m[1].toUpperCase() + (m[2] || '/') + location.search + location.hash);
 })();
 </script>

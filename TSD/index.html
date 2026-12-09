@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+// TSD app launcher (Dec 8, 2026), copied from the OSD launcher. Lives at /TSD/ in the same GitHub account.
+// Keeps the owner's sign-in session on this device (localStorage "tsd_session", separate from LBL and OSD).
+// No league switch here (TSD has no shared-owner list yet).
+// and opens the app with it. No session: shows the sign-in page.
+(function () {
+  // Nov 27, 2026: this app moved here from littlebigleague01-app.github.io. The old page forwards with this
+  // phone's saved sign-ins (both leagues) after the #, which never reaches a server. Keep them, then tidy the address.
+  (function () {
+    var m = /[#&]from-old=([^&]*)/.exec(location.hash || '');
+    if (!m) return;
+    try {
+      var d = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+      ['tsd'].forEach(function (lg) {
+        if (/^[0-9a-f]{64}$/.test(String(d[lg + '_session'] || '')) && !localStorage.getItem(lg + '_session')) localStorage.setItem(lg + '_session', d[lg + '_session']);
+        if (/^[A-Z]{2,3}$/i.test(String(d[lg + '_team'] || '')) && !localStorage.getItem(lg + '_team')) localStorage.setItem(lg + '_team', String(d[lg + '_team']).toUpperCase());
+        if (/^[^\s<>"']{1,200}$/.test(String(d[lg + '_key'] || '')) && !localStorage.getItem(lg + '_key')) localStorage.setItem(lg + '_key', d[lg + '_key']);
+      });
+    } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  })();
+  var TEAMS = {
+    ARI:['Diamondbacks',109,'#A71930'], ATL:['Braves',144,'#13274F'], BAL:['Orioles',110,'#DF4601'],
+    BOS:['Red Sox',111,'#BD3039'], LAA:['Angels',108,'#BA0021'], CHC:['Cubs',112,'#0E3386'],
+    CHW:['White Sox',145,'#27251F'], CIN:['Reds',113,'#C6011F'], CLE:['Guardians',114,'#00385D'],
+    COL:['Rockies',115,'#33006F'], DET:['Tigers',116,'#0C2340'], HOU:['Astros',117,'#002D62'],
+    KC:['Royals',118,'#004687'], LAD:['Dodgers',119,'#005A9C'], MIA:['Marlins',146,'#00A3E0'],
+    MIL:['Brewers',158,'#12284B'], MIN:['Twins',142,'#002B5C'], NYM:['Mets',121,'#002D72'],
+    NYY:['Yankees',147,'#0C2340'], LVA:['Athletics',133,'#003831'], PHI:['Phillies',143,'#E81828'],
+    PIT:['Pirates',134,'#27251F'], SD:['Padres',135,'#2F241D'], SF:['Giants',137,'#FD5A1E'],
+    SEA:['Mariners',136,'#0C2C56'], STL:['Cardinals',138,'#C41E3A'], TB:['Rays',139,'#092C5C'],
+    TEX:['Rangers',140,'#003278'], TOR:['Blue Jays',141,'#134A8E'], WSH:['Nationals',120,'#AB0003']
+  };
+  var EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec'; // TSD web app
+  var q = new URLSearchParams(location.search);
+  var sess = '', saved = '';
+  try { sess = localStorage.getItem('tsd_session') || ''; saved = localStorage.getItem('tsd_team') || ''; } catch (e) {}
+  var t = String(q.get('t') || saved || '').toUpperCase();
+  var k = String(q.get('k') || '');
+  var team = TEAMS[t];
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var src;
+  if (/^[0-9a-f]{64}$/.test(sess)) src = EXEC + '?s=' + sess;
+  else if (team && k) src = EXEC + '?t=' + encodeURIComponent(t) + '&k=' + encodeURIComponent(k);
+  else src = EXEC + '?signin=1' + (team ? '&t=' + t : '');
+  var L = window.TSD = {
+    name: team ? team[0] : 'The Show Dynasty', color: team ? team[2] : '#1f2937',
+    icon: team ? 'https://midfield.mlbstatic.com/v1/team/' + team[1] + '/spots/256' : '',
+    src: src, exec: EXEC, t: t, ios: ios, android: /Android/i.test(ua),
+    standalone: window.navigator.standalone === true ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+  };
+  var h = '<title>' + L.name + '</title>' +
+    '<meta name="apple-mobile-web-app-title" content="' + L.name + '">' +
+    '<meta name="theme-color" content="' + L.color + '">';
+  if (L.icon) {
+    h += '<link rel="apple-touch-icon" href="' + L.icon + '">' +
+         '<link rel="icon" type="image/png" sizes="256x256" href="' + L.icon + '">';
+  }
+  document.write(h);
+})();
+</script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh;
+         padding-top: env(safe-area-inset-top); box-sizing: border-box;
+         font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: #fff; }
+  iframe { flex: 1; width: 100%; border: 0; background: #fff; display: block; }
+  .tip { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(0,0,0,.35); }
+  .tip span { flex: 1; }
+  .tip button { background: none; border: 0; color: #fff; font-size: 22px; line-height: 1; padding: 4px 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+<script>
+  (function () {
+    var L = window.TSD;
+    var EXEC_TSD = L.exec;
+    document.body.style.background = L.color;
+    var hidden = false;
+    try { hidden = localStorage.getItem('tsdTipHidden') === '1'; } catch (e) {}
+    if ((L.ios || L.android) && !L.standalone && !hidden) {
+      var tip = document.createElement('div');
+      tip.className = 'tip';
+      tip.innerHTML = '<span>' + (L.ios
+        ? 'Make this an app: in Safari, tap Share, then <b>Add to Home Screen</b>.'
+        : 'Make this an app: in Chrome, tap the three dots, then <b>Add to Home screen</b>.') +
+        '</span><button aria-label="Hide">&times;</button>';
+      tip.querySelector('button').onclick = function () {
+        tip.remove();
+        try { localStorage.setItem('tsdTipHidden', '1'); } catch (e) {}
+      };
+      document.body.appendChild(tip);
+    }
+    var f = document.createElement('iframe');
+    f.src = L.src;
+    f.title = L.name;
+    f.allow = 'clipboard-write';
+    document.body.appendChild(f);
+    // League switch (Nov 27, 2026). The app header shows "Switch to ..." when this phone (or this home-screen icon)
+    // has a sign-in for the other league, and always for league admins and owners in both leagues. Switching swaps the league inside this
+    // same page instead of opening the other address, because an iPhone home-screen app opens any other
+    // address in a browser sheet. TSD keeps only its own sign-in (tsd_session).
+    var EXECS = { tsd: EXEC_TSD };
+    var ME = 'tsd', cur = ME;
+    var get = function (k) { try { return localStorage.getItem(k) || ''; } catch (x) { return ''; } };
+    var other = function () { return cur; };
+    var has = function (lg) { return /^[0-9a-f]{64}$/.test(get(lg + '_session')); };
+    var srcFor = function (lg) {
+      var t = String(get(lg + '_team')).toUpperCase();
+      return has(lg) ? EXECS[lg] + '?s=' + get(lg + '_session') : EXECS[lg] + '?signin=1' + (t ? '&t=' + encodeURIComponent(t) : '');
+    };
+    // Nov 27, 2026: after a switch, the page edges, phone status bar and title take the other league team's look.
+    var LOOK = { ARI:['Diamondbacks','#A71930'], ATL:['Braves','#13274F'], BAL:['Orioles','#DF4601'], BOS:['Red Sox','#BD3039'], CAA:['Angels','#BA0021'], LAA:['Angels','#BA0021'], CHC:['Cubs','#0E3386'], CHW:['White Sox','#27251F'], CIN:['Reds','#C6011F'], CLE:['Guardians','#00385D'], COL:['Rockies','#33006F'], DET:['Tigers','#0C2340'], HOU:['Astros','#002D62'], KC:['Royals','#004687'], LAD:['Dodgers','#005A9C'], MIA:['Marlins','#00A3E0'], MIL:['Brewers','#12284B'], MIN:['Twins','#002B5C'], NYM:['Mets','#002D72'], NYY:['Yankees','#0C2340'], LVA:['Athletics','#003831'], PHI:['Phillies','#E81828'], PIT:['Pirates','#27251F'], SD:['Padres','#2F241D'], SF:['Giants','#FD5A1E'], SEA:['Mariners','#0C2C56'], STL:['Cardinals','#C41E3A'], TB:['Rays','#092C5C'], TEX:['Rangers','#003278'], TOR:['Blue Jays','#134A8E'], WSH:['Nationals','#AB0003'], WAS:['Nationals','#AB0003'] };
+    var setLook = function (lg) {
+      var tm = LOOK[String(get(lg + '_team')).toUpperCase()];
+      var c = tm ? tm[1] : '#1f2937';
+      document.body.style.background = c;
+      var mt = document.querySelector('meta[name="theme-color"]');
+      if (mt) mt.setAttribute('content', c); else { mt = document.createElement('meta'); mt.name = 'theme-color'; mt.content = c; document.head.appendChild(mt); }
+      document.title = tm ? tm[0] : 'The Show Dynasty';
+      f.title = document.title;
+    };
+    // The app page (served from *.googleusercontent.com) asks about the switch and tells us about sign-ins and sign-outs.
+    window.addEventListener('message', function (e) {
+      var host = '';
+      try { host = new URL(e.origin).hostname; } catch (x) { return; }
+      if (!/\.googleusercontent\.com$/.test(host)) return;
+      var d = e.data || {};
+      var m = /^(tsd)-(session|signout)$/.exec(String(d.type || ''));
+      if (d.type === 'league-switch-ask') {
+        return; // no league switch in TSD
+        if (/^[A-Z]{2,3}$/.test(String(d.other || '')) && !get(other() + '_team')) { try { localStorage.setItem(other() + '_team', d.other); } catch (x) {} }
+        if (has(other()) || d.other) { try { e.source.postMessage({ type: 'league-switch', label: other().toUpperCase() }, e.origin); } catch (x) {} }
+      } else if (d.type === 'league-switch-go' && EXECS[other()]) {
+        cur = other();
+        // Nov 28, 2026: no sign-in saved here for the other league? A one-time pass from the app opens it signed in.
+        f.src = (!has(cur) && /^[0-9a-f]{64}$/.test(String(d.tk || ''))) ? EXECS[cur] + '?xl=in&tk=' + d.tk : srcFor(cur);
+        setLook(cur);
+      } else if (m && m[2] === 'session' && /^[0-9a-f]{64}$/.test(String(d.token))) {
+        try { localStorage.setItem(m[1] + '_session', d.token); if (d.team) localStorage.setItem(m[1] + '_team', String(d.team).toUpperCase()); } catch (x) {}
+        if (m[1] !== cur) return;
+        if (cur !== ME) setLook(cur);
+        // Reload with the team in the address so the page title and home screen icon are the team's logo.
+        if (cur === ME && d.team && String(d.team).toUpperCase() !== L.t) { location.replace(location.pathname + '?t=' + encodeURIComponent(String(d.team).toUpperCase())); return; }
+        f.src = EXECS[cur] + '?s=' + d.token;
+      } else if (m && m[2] === 'signout') {
+        try { localStorage.removeItem(m[1] + '_session'); } catch (x) {}
+        if (m[1] === cur) f.src = srcFor(cur);
+      }
+    });
+  })();
+</script>
+</body>
+</html>
