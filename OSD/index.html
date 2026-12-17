@@ -104,6 +104,15 @@
     f.title = L.name;
     f.allow = 'clipboard-write';
     document.body.appendChild(f);
+    // Dec 17, 2026: iOS 26/27 bug in home-screen apps. iOS lays a frosted bar over the top of the page and
+    // draws its own bar under it, so the page ends short of the screen bottom. When that happens, add a 20px solid strip
+    // at the top (the app takes the same 20px off its header, so it is no taller) and tell the app its bottom tabs don't need
+    // their own home-bar space (that space was the empty white band under the tabs).
+    var iosGap = false;
+    if (L.ios && L.standalone && window.innerHeight > window.innerWidth) {
+      iosGap = Math.max(screen.width, screen.height) - window.innerHeight > 20;
+      if (iosGap) document.body.style.paddingTop = 'calc(env(safe-area-inset-top) + 20px)';
+    }
     // League switch (Nov 27, 2026). The app header shows "Switch to ..." when this phone (or this home-screen icon)
     // has a sign-in for the other league, and always for league admins and owners in both leagues. Switching swaps the league inside this
     // same page instead of opening the other address, because an iPhone home-screen app opens any other
@@ -138,6 +147,7 @@
       var d = e.data || {};
       var m = /^(lbl|osd|tsd)-(session|signout)$/.exec(String(d.type || ''));
       if (d.type === 'league-switch-ask' && e.source) {
+        if (iosGap) { try { e.source.postMessage({ type: 'app-layout', sab: 0, top: 20 }, e.origin); } catch (x) {} }
         // Dec 8, 2026: three leagues. The app sends others = { osd: 'TB', ... }; older pages send one other team.
         var got = d.others && typeof d.others === 'object' ? d.others : {};
         if (!d.others && /^[A-Z]{2,3}$/.test(String(d.other || ''))) got[cur === 'lbl' ? 'osd' : 'lbl'] = d.other;
