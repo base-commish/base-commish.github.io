@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 850385bd76f4fd50 for TSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html f770bffec4ee24a2 for TSD.
 (function () {
-  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = '850385bd76f4fd50';
+  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = 'f770bffec4ee24a2';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -3821,6 +3821,7 @@ function lkPills(f, scope) {
 }
 
 // ----- own team -----
+var MN_NEAR_APP = 5;
 function lkRender() {
   lkPlanLoad();
   if (!LK) return;
@@ -3828,7 +3829,7 @@ function lkRender() {
   show('lkCard', true);
   $('lkPay').innerHTML = lkPayHtml(LK);
   $('lkPos').innerHTML = lkPills(LKF, 'me');
-  var counts = { ACTIVE: S ? S.counts.active + ' / 26' : '', FORTY: S ? S.counts.forty + ' / 40' : '' };
+  var counts = { ACTIVE: S ? S.counts.active + ' / 26' : '', FORTY: S ? S.counts.forty + ' / 40' : '', MINORS: S && S.counts.minorsLimit ? S.counts.minors + ' / ' + S.counts.minorsLimit : '' };
   $('lkSecs').innerHTML = lkSecsHtml(LK, LKF, 'me', counts);
   lkRenderAtt();
 }
@@ -3882,6 +3883,13 @@ function lkRenderAtt() {
     if (x.st === 'Sent back') items.push(['ft', x.n + ': contract sent back', 'Fix it in the Franchise tag card', 'warn']);
     else if (x.seen && x.st !== 'Waiting') items.push(['ft', x.n + ' looks signed', 'Enter his real contract', 'warn']);
   });
+  // Dec 18, 2026: minor league limit (mn_Minors.js), so a full system is never news when a move is held
+  if (S && S.counts && S.counts.minorsLimit) {
+    var mnN = S.counts.minors, mnL = S.counts.minorsLimit;
+    if (mnN > mnL) items.push(['me', 'Over the minor league limit', mnN + ' of ' + mnL + '. Drop ' + (mnN - mnL) + ' to make minor league adds again', 'warn']);
+    else if (mnN === mnL) items.push(['me', 'Minor leagues full: ' + mnN + ' of ' + mnL, 'Drop a player before your next minor league add, or it will be held', 'warn']);
+    else if (mnL - mnN <= MN_NEAR_APP) items.push(['me', 'Minor leagues almost full: ' + mnN + ' of ' + mnL, (mnL - mnN) + ' spot' + (mnL - mnN === 1 ? '' : 's') + ' left', '']);
+  }
   if (S && S.counts && S.counts.forty > 40) items.push(['me', 'Over the 40-man limit', S.counts.forty + ' on the 40. Get back to 40 to avoid fines', 'warn']);
   var att = (LK && LK.att) || {};
   if (att.mustAdd && att.mustAdd.length) items.push(['r5', 'Must add to the 40: ' + att.mustAdd.length, att.mustAdd.slice(0, 3).join(', ') + (att.mustAdd.length > 3 ? '…' : ''), 'warn']);
