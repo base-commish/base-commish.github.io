@@ -126,7 +126,15 @@
     var ME = 'osd', cur = ME;
     var get = function (k) { try { return localStorage.getItem(k) || ''; } catch (x) { return ''; } };
     var NAMES = { lbl: 'Little Big League', osd: 'Offspeed Dynasty', tsd: 'The Show Dynasty' };
-    var peers = {}; // league -> this owner's team there, from the app (matched by Fantrax email)
+    // league -> this owner's team there, from the app (matched by Fantrax email). Dec 18, 2026: kept on this phone per
+    // league, so the Switch league list is complete the moment the app opens instead of after the app's lookup comes back.
+    var loadPeers = function () {
+      var o = {};
+      try { o = JSON.parse(get('xl_peers_' + cur) || '{}') || {}; } catch (x) { o = {}; }
+      Object.keys(o).forEach(function (lg) { if (!EXECS[lg] || lg === cur || !/^[A-Z]{2,3}$/.test(String(o[lg]))) delete o[lg]; });
+      return o;
+    };
+    var peers = loadPeers();
     var others = function () { return Object.keys(EXECS).filter(function (lg) { return lg !== cur && (has(lg) || peers[lg]); }); };
     var has = function (lg) { return /^[0-9a-f]{64}$/.test(get(lg + '_session')); };
     var srcFor = function (lg) {
@@ -156,12 +164,14 @@
         if (iosGap) { try { e.source.postMessage({ type: 'app-layout', sab: 0, top: 20 }, e.origin); } catch (x) {} }
         // Dec 8, 2026: three leagues. The app sends others = { osd: 'TB', ... }; older pages send one other team.
         var got = d.others && typeof d.others === 'object' ? d.others : {};
+        if (d.others && typeof d.others === 'object') peers = {}; // the app's lookup is the full answer
         if (!d.others && /^[A-Z]{2,3}$/.test(String(d.other || ''))) got[cur === 'lbl' ? 'osd' : 'lbl'] = d.other;
         Object.keys(got).forEach(function (lg) {
           if (!EXECS[lg] || lg === cur || !/^[A-Z]{2,3}$/.test(String(got[lg]))) return;
           peers[lg] = String(got[lg]);
           if (!get(lg + '_team')) { try { localStorage.setItem(lg + '_team', peers[lg]); } catch (x) {} }
         });
+        if (d.others && typeof d.others === 'object') { try { localStorage.setItem('xl_peers_' + cur, JSON.stringify(peers)); } catch (x) {} }
         var list = others().map(function (lg) { return { lg: lg.toUpperCase(), team: peers[lg] || String(get(lg + '_team')).toUpperCase() }; });
         if (list.length) { try { e.source.postMessage({ type: 'league-switch', list: list, label: list[0].lg }, e.origin); } catch (x) {} }
       } else if (d.type === 'league-switch-go') {
@@ -170,7 +180,7 @@
         if (!to) return;
         var from = cur;
         cur = to;
-        peers = {};
+        peers = loadPeers();
         // Nov 28, 2026: no sign-in saved here for that league? A one-time pass from the app opens it signed in.
         f.src = (!has(cur) && /^[0-9a-f]{64}$/.test(String(d.tk || ''))) ? EXECS[cur] + '?xl=in&from=' + from + '&tk=' + d.tk : srcFor(cur);
         setLook(cur);
