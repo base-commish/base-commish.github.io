@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 793ec019417b7784 for TSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html e473e8668e1e7be2 for TSD.
 (function () {
-  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = '793ec019417b7784';
+  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = 'e473e8668e1e7be2';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -5371,10 +5371,10 @@ function lkCmHtml(D) {
       var m = CMV.msg && CMV.msg.key === k ? '<div class="note" style="color:' + (CMV.msg.bad ? '#9b1c1c' : '#17692f') + '">' + esc(CMV.msg.msg) + '</div>' : '';
       var spf = f.src === 'spotrac'; // Dec 13, 2026: signed salary read from Spotrac's team payroll page (sp_Signed.js)
       ab += '<div class="cmrow"><b>' + esc(f.n) + '</b> ' + esc(f.team) + ' · ' + esc(f.mlb + ', ' + f.arb) + (spf ? ' · Spotrac signed: <b>' + esc(arbExact(f.amt)) + '</b>' + (f.note ? ' (' + esc(f.note) + ')' : '') +
-        ' · <a href="' + esc(f.link) + '" target="_blank" rel="noopener">Spotrac team payroll</a>' : ' · MLBTR: ' +
+        ' · <a href="' + esc(f.link) + '" target="_blank" rel="noopener">Spotrac team payroll</a>' : ' · MLBTR headline: ' +
         (f.kind === 'hearing' ? 'heading to a hearing' : (f.amt ? esc(arbExact(f.amt)) : 'no amount') + (f.kind === 'split' ? ' (split deal)' : '')) +
         ' · <a href="' + esc(f.link) + '" target="_blank" rel="noopener">MLBTR</a> · <a href="' + esc(f.sp) + '" target="_blank" rel="noopener">Spotrac</a>') +
-        '<div class="acts"><input id="cmArb_' + esc(f.id) + '" inputmode="decimal" placeholder="' + (f.amt && f.kind !== 'hearing' ? 'Leave blank to use ' + esc(arbExact(f.amt)) + ', or type a different amount' : 'Spotrac amount') + '" style="max-width:220px">' +
+        '<div class="acts"><input id="cmArb_' + esc(f.id) + '" inputmode="decimal" placeholder="' + (spf ? 'Leave blank to use ' + esc(arbExact(f.amt)) + ', or type a different amount' : 'Type the Spotrac amount') + '" style="max-width:220px">' +
         '<button type="button" data-cmarb="ok:' + esc(f.id) + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Saving…' : 'Approve') + '</button>' +
         '<button type="button" class="ghost" data-cmarb="skip:' + esc(f.id) + '"' + (busy ? ' disabled' : '') + '>Skip</button></div>' + m + '</div>';
     });
