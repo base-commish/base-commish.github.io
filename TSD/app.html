@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html e473e8668e1e7be2 for TSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 1c2d96e432106240 for TSD.
 (function () {
-  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = 'e473e8668e1e7be2';
+  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = '1c2d96e432106240';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -3783,6 +3783,7 @@ function pcDet(r, T) {
   return b;
 }
 document.addEventListener('click', function (e) {
+  if (e.target.closest && e.target.closest('[data-lkmp]')) return; // Dec 19, 2026: the name opens the card instead
   var t = e.target.closest && e.target.closest('[data-lkdet],[data-pcdet]');
   if (!t) return;
   if (t.hasAttribute('data-lkdet')) { var k = t.getAttribute('data-lkdet'); LKDET[k] = !LKDET[k]; lkRenderView(); return; }
@@ -4131,7 +4132,7 @@ function lkMovesHtml(M) {
       if (x.team !== tm) { tm = x.team; h += '<div class="gh">' + esc(LKN[x.team] || x.team) + '</div>'; }
       var un = x.status === 'Undone' || x.status === 'Voided' || x.status === 'Withdrawn';
       var tg = '<span class="tag2 ' + (x.move === 'DFA' ? 'or' : 'gr') + '">' + esc(String(x.move).toUpperCase()) + '</span>';
-      h += '<div class="tr" data-lkdet="' + esc(x.id) + '" style="cursor:pointer">' + lkLogo(x.team) + '<span class="tn"><b' + (un ? ' style="text-decoration:line-through;color:var(--mute)"' : '') + '>' + esc(x.player) + '</b><span class="note" style="margin:0">' +
+      h += '<div class="tr" data-lkdet="' + esc(x.id) + '" style="cursor:pointer">' + lkLogo(x.team) + '<span class="tn"><b' + (un ? ' style="text-decoration:line-through;color:var(--mute)"' : '') + '>' + lkMpName(x) + '</b><span class="note" style="margin:0">' +
         esc(x.move) + (x.from || x.to ? ' · ' + esc(x.from) + (x.to && x.to !== x.from ? ' → ' + esc(x.to) : '') : '') + ' · ' + esc(x.status) + '</span></span>' +
         '<span class="tv">' + tg + '<small>' + esc(x.t ? new Date(x.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '') + '</small></span></div>' + lkDetX(x);
     });
@@ -4150,11 +4151,11 @@ function lkMovesHtml(M) {
       var key = r.id, open = !!LKV.mopen[key];
       h += '<button type="button" class="tr" data-lkmopen="' + esc(key) + '">' + lkLogo(r.team) + '<span class="tn"><b>' + esc(r.move) + ' · ' + n + ' players</b><span class="note" style="margin:0">' +
         esc(LKN[r.team] || r.team) + ' · tap to ' + (open ? 'hide' : 'see who') + '</span></span><span class="tv">' + tag + '<small>' + esc(new Date(rows[j - 1].t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) + '</small></span></button>';
-      if (open) h += '<div class="x">' + rows.slice(i, j).map(function (x) { return esc(x.player); }).join(', ') + '</div>';
+      if (open) h += '<div class="x">' + rows.slice(i, j).map(lkMpName).join(', ') + '</div>';
     } else {
       for (var k = i; k < j; k++) {
         var x = rows[k], un = x.status === 'Undone' || x.status === 'Voided';
-        h += '<div class="tr" data-lkdet="' + esc(x.id) + '" style="cursor:pointer">' + lkLogo(x.team) + '<span class="tn"><b' + (un ? ' style="text-decoration:line-through;color:var(--mute)"' : '') + '>' + esc(x.player) + '</b><span class="note" style="margin:0">' +
+        h += '<div class="tr" data-lkdet="' + esc(x.id) + '" style="cursor:pointer">' + lkLogo(x.team) + '<span class="tn"><b' + (un ? ' style="text-decoration:line-through;color:var(--mute)"' : '') + '>' + lkMpName(x) + '</b><span class="note" style="margin:0">' +
           esc(LKN[x.team] || x.team) + ' · ' + esc(x.move) + (x.from || x.to ? ' · ' + esc(x.from) + (x.to && x.to !== x.from ? ' → ' + esc(x.to) : '') : '') + ' · ' + esc(x.status) + '</span></span>' +
           '<span class="tv">' + tag + '<small>' + esc(x.t ? new Date(x.t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '') + '</small></span></div>' + lkDetX(x);
       }
@@ -4314,16 +4315,16 @@ function pcFind(D, v) {
   ((D && D.secs) || []).forEach(function (s) { s.rows.forEach(function (p) { if (!hit && p.v === v) hit = { p: p, sec: s }; }); });
   return hit;
 }
-function pcData() { return PC.scope === 'view' ? LKV.view : LK; }
-function pcName() { var hit = pcFind(pcData(), PC.v); return hit ? hit.p.n : nm(PC.v); }
+function pcData() { return PC.scope === 'view' ? LKV.view : PC.scope === 'tx' ? PC.D : LK; }
+function pcName() { if (PC.fa) return PC.fa.n; var hit = pcFind(pcData(), PC.v); return hit ? hit.p.n : nm(PC.v); }
 function pcVis(id) { return !$(id).classList.contains('hide'); }
 function pcBox() { return $('pcBg').firstChild; }
 function pcShow(mode) { PC.mode = mode; pcRender(); pcBox().scrollTop = 0; }
-function pcOpen(v, scope) {
-  var sc = scope === 'view' ? 'view' : 'me', hit = pcFind(sc === 'view' ? LKV.view : LK, v);
+function pcOpen(v, scope, D) {
+  var sc = scope === 'view' || scope === 'tx' ? scope : 'me', hit = pcFind(sc === 'view' ? LKV.view : sc === 'tx' ? D : LK, v);
   if (!hit) return;
   usAdd('c', '', 0);
-  PC.v = v; PC.scope = sc; PC.move = ''; PC.msg = ''; PC.res = null; PC.claim = null; PC.hall = false; PC.hopen = {}; PC.busy = false;
+  PC.v = v; PC.scope = sc; PC.D = sc === 'tx' ? D : null; PC.fa = null; PC.move = ''; PC.msg = ''; PC.res = null; PC.claim = null; PC.hall = false; PC.hopen = {}; PC.busy = false;
   $('pcBg').classList.remove('hide'); document.body.classList.add('pcopen');
   pcShow('card');
   pcHist(hit.p);
@@ -4331,7 +4332,7 @@ function pcOpen(v, scope) {
 function pcClose() {
   if (PC.busy) return;
   if (PC.mode === 'confirm') { try { $('move').value = ''; onMove(); } catch (e) {} }
-  PC.v = ''; PC.mode = ''; PC.claim = null; PC.msg = '';
+  PC.v = ''; PC.mode = ''; PC.claim = null; PC.msg = ''; PC.D = null; PC.fa = null;
   $('pcBg').classList.add('hide'); document.body.classList.remove('pcopen');
 }
 function pcHist(p) {
@@ -4479,6 +4480,8 @@ function pcRender() {
   var body = $('pcBody'), h;
   if (PC.mode === 'claim') h = pcClaimHtml();
   else if (PC.mode === 'result') h = pcResultHtml();
+  else if (PC.mode === 'load') h = '<div class="pch"><span class="hs"></span><div><h2>' + esc(PC.fa ? PC.fa.n : '') + '</h2><div class="mt">Loading his card…</div></div></div>';
+  else if (PC.mode === 'fa') h = pcFaHtml();
   else {
     var D = pcData(), hit = pcFind(D, PC.v);
     if (!hit) { PC.busy = false; pcClose(); return; }
@@ -4490,6 +4493,70 @@ function pcRender() {
   var n = $('pcInjNote'); if (n) n.value = $('injuredNote').value;
   box.scrollTop = top;
 }
+// ----- Dec 19, 2026: tap a player on the Transactions screen to open his card -----
+// The row says who he is (ID) and which team has him now (cur, '-' = no team). His team's roster is loaded
+// the same way the League screen loads it (kept for the visit), then the normal card opens. A player who
+// isn't on a team gets a short card: name, where he is now, and his league history.
+function lkMpName(x) {
+  if (!x || !x.player) return '';
+  return '<span data-lkmp="' + esc(x.id) + '" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline;text-decoration-color:rgba(127,127,127,.45);text-underline-offset:2px">' + esc(x.player) + '</span>';
+}
+function lkMpFind(D, x) {
+  var hit = null, key = String(x.player || '').trim().toLowerCase();
+  ((D && D.secs) || []).forEach(function (s) { s.rows.forEach(function (p) {
+    if (!hit && (x.pid ? p.id === x.pid : String(p.n || '').trim().toLowerCase() === key)) hit = p;
+  }); });
+  return hit;
+}
+function lkMpOpen(id) {
+  var x = null;
+  (LKV.moves || []).forEach(function (r) { if (!x && String(r.id) === String(id) && !r.p) x = r; });
+  if (!x) return;
+  // Old rows with no ID: try the team that made the move
+  var team = x.cur === '-' ? '' : (x.cur || (x.pid ? '' : x.team));
+  var fa = function () {
+    PC.v = '@tx:' + (x.pid || x.player); PC.scope = 'fa'; PC.D = null; PC.fa = { n: x.player, id: x.pid || '', v: PC.v, free: x.cur === '-' };
+    PC.move = ''; PC.msg = ''; PC.res = null; PC.claim = null; PC.hall = false; PC.hopen = {}; PC.busy = false;
+    $('pcBg').classList.remove('hide'); document.body.classList.add('pcopen');
+    pcShow('fa');
+    pcHist({ v: PC.v, id: x.pid || '', n: x.player, pos: '' });
+  };
+  if (!team) { usAdd('c', '', 0); fa(); return; }
+  if (team === CURTEAM && LK) {
+    var me = lkMpFind(LK, x);
+    if (me) { pcOpen(me.v, 'me'); return; }
+  }
+  var show = function (D) {
+    var p = D ? lkMpFind(D, x) : null;
+    if (p) pcOpen(p.v, 'tx', D); else fa();
+  };
+  LKV.wteam = LKV.wteam || {};
+  if (typeof LKV.wteam[team] === 'object') { show(LKV.wteam[team]); return; }
+  // Loading: show the pop-up right away with his name
+  var tok = '@load:' + id;
+  PC.v = tok; PC.scope = 'fa'; PC.D = null; PC.fa = { n: x.player }; PC.msg = ''; PC.busy = false;
+  $('pcBg').classList.remove('hide'); document.body.classList.add('pcopen');
+  pcShow('load');
+  google.script.run.withSuccessHandler(function (r) {
+    if (r && !r.off) LKV.wteam[team] = r;
+    if (PC.v === tok) show(r && !r.off ? r : null);
+  }).withFailureHandler(function () { if (PC.v === tok) fa(); }).lk_view(lkReq({ other: team }));
+}
+function pcFaHtml() {
+  var x = PC.fa, ini = String(x.n || '').split(' '), init = ((ini[0] || '').charAt(0) + (ini[ini.length - 1] || '').charAt(0)).toUpperCase();
+  return '<div class="pch"><span class="hs">' + esc(init) + '</span><div><h2>' + esc(x.n) + '</h2><div class="mt">' + (x.free ? 'Not on a team in the league right now' : 'Couldn’t find him on a team roster') + '</div></div></div>' +
+    pcHistHtml({ v: x.v });
+}
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('[data-lkmp]');
+  if (!t) return;
+  e.preventDefault();
+  lkMpOpen(t.getAttribute('data-lkmp'));
+});
+document.addEventListener('keydown', function (e) {
+  var t = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-lkmp]');
+  if (t) { e.preventDefault(); lkMpOpen(t.getAttribute('data-lkmp')); }
+});
 function pcGo(move) {
   var v = PC.v; PC.msg = '';
   if (move === '@PLAN') { lkPlanToggle(v); return; }
@@ -5389,7 +5456,7 @@ function lkCmHtml(D) {
     else ab += sm;
     if (SPC.gone && SPC.gone.length) ab += '<div class="note"><b>Not on any MLB payroll (' + SPC.gone.length + '):</b> ' + esc(SPC.gone.join(', ')) + '. They stay ARB with no salary until they sign: then their signed salary, or league minimum if still unsigned on Opening Day.</div>';
     if (SPC.last) ab += '<div class="note">Spotrac check: ' + esc(SPC.last) + '.</div>';
-    ab += '<div class="note">' + (A.held || 0) + ' approved amount' + (A.held === 1 ? '' : 's') + ' held on the Arb Projections tab. Players stay ARB (non-tender still allowed) until ' + esc(A.deadline || 'the non-tender deadline') + '.' +
+    ab += '<div class="note">' + (A.held || 0) + ' approved amount' + (A.held === 1 ? '' : 's') + ' held on the Arb Projections tab. ' + ((A.sp && A.sp.live) ? 'The non-tender deadline has passed, so each approval goes straight to the Database.' : 'Players stay ARB (non-tender still allowed) until ' + esc(A.deadline || 'the non-tender deadline') + '.') +
       (A.last ? ' Last check: ' + esc(A.last) + '.' : '') + '</div>';
     if (A.canWrite) ab += '<div class="acts"><button type="button" data-cmarb="write:">Write held amounts to the Database</button></div><div class="note">Saves a hidden backup copy of the Database tab first. Skips anyone no longer ARB.</div>' + wm;
     else ab += wm;
