@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html f770bffec4ee24a2 for TSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 793ec019417b7784 for TSD.
 (function () {
-  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = 'f770bffec4ee24a2';
+  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = '793ec019417b7784';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -5361,6 +5361,8 @@ function lkCmHtml(D) {
   h += cmSec('look', 'Needs a look', '', lb || '<div class="note">All clear.</div>', L.err ? 'Couldn’t read the log' : lsum.length ? lsum.join(' · ') : 'All clear', n > 0);
 
   // Arbitration results (Nov 28, 2026): finds from MLBTR, approved here or with 👍 / a reply in Slack
+  // Dec 18, 2026: show exact dollars here (lkM rounds $1,195,000 to $1.2M, which admins read as the amount being saved)
+  function arbExact(n) { return '$' + Math.round(Number(n) || 0).toLocaleString('en-US'); }
   var A = D.arb || {}, ab = '';
   if (A.err) ab = '<div class="note">Couldn’t read arbitration results: ' + esc(A.err) + '</div>';
   else {
@@ -5368,11 +5370,11 @@ function lkCmHtml(D) {
       var k = 'arb:' + f.id, busy = CMV.busy === k;
       var m = CMV.msg && CMV.msg.key === k ? '<div class="note" style="color:' + (CMV.msg.bad ? '#9b1c1c' : '#17692f') + '">' + esc(CMV.msg.msg) + '</div>' : '';
       var spf = f.src === 'spotrac'; // Dec 13, 2026: signed salary read from Spotrac's team payroll page (sp_Signed.js)
-      ab += '<div class="cmrow"><b>' + esc(f.n) + '</b> ' + esc(f.team) + ' · ' + esc(f.mlb + ', ' + f.arb) + (spf ? ' · Spotrac signed: <b>' + esc(lkM(f.amt)) + '</b>' + (f.note ? ' (' + esc(f.note) + ')' : '') +
+      ab += '<div class="cmrow"><b>' + esc(f.n) + '</b> ' + esc(f.team) + ' · ' + esc(f.mlb + ', ' + f.arb) + (spf ? ' · Spotrac signed: <b>' + esc(arbExact(f.amt)) + '</b>' + (f.note ? ' (' + esc(f.note) + ')' : '') +
         ' · <a href="' + esc(f.link) + '" target="_blank" rel="noopener">Spotrac team payroll</a>' : ' · MLBTR: ' +
-        (f.kind === 'hearing' ? 'heading to a hearing' : (f.amt ? esc(lkM(f.amt)) : 'no amount') + (f.kind === 'split' ? ' (split deal)' : '')) +
+        (f.kind === 'hearing' ? 'heading to a hearing' : (f.amt ? esc(arbExact(f.amt)) : 'no amount') + (f.kind === 'split' ? ' (split deal)' : '')) +
         ' · <a href="' + esc(f.link) + '" target="_blank" rel="noopener">MLBTR</a> · <a href="' + esc(f.sp) + '" target="_blank" rel="noopener">Spotrac</a>') +
-        '<div class="acts"><input id="cmArb_' + esc(f.id) + '" inputmode="decimal" placeholder="' + (f.amt && f.kind !== 'hearing' ? 'Spotrac amount (blank = ' + esc(lkM(f.amt)) + ')' : 'Spotrac amount') + '" style="max-width:220px">' +
+        '<div class="acts"><input id="cmArb_' + esc(f.id) + '" inputmode="decimal" placeholder="' + (f.amt && f.kind !== 'hearing' ? 'Leave blank to use ' + esc(arbExact(f.amt)) + ', or type a different amount' : 'Spotrac amount') + '" style="max-width:220px">' +
         '<button type="button" data-cmarb="ok:' + esc(f.id) + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Saving…' : 'Approve') + '</button>' +
         '<button type="button" class="ghost" data-cmarb="skip:' + esc(f.id) + '"' + (busy ? ' disabled' : '') + '>Skip</button></div>' + m + '</div>';
     });
