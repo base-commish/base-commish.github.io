@@ -61,8 +61,10 @@
   };
   var good = function (r) { return r && r.ok && r.same && r.fast && r.boot; };
   var ask = function (ok, bad) { call('ws_boot', [{ k: sess, pv: PV }], ok, bad); };
-  if (!b || b.ss !== sess.slice(0, 8) || b.pv !== PV || !b.boot) {
-    // First open of this page version on this phone: get BOOT first (one trip), then start.
+  // Dec 19, 2026: a BOOT saved by an older page version is still used (its shape doesn't change), so an app update
+  // doesn't cost an extra open; the check below still confirms this page is the live one.
+  if (!b || b.ss !== sess.slice(0, 8) || !b.boot) {
+    // First open on this phone (or a new sign-in): get BOOT first (one trip), then start.
     stop();
     ask(function (r) { if (!good(r)) { old(); return; } save(r); location.reload(); }, old);
     return;
