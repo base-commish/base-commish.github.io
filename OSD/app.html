@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html a1fcfcb52ade306f for OSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 4e940f9375310bc7 for OSD.
 (function () {
-  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = 'a1fcfcb52ade306f';
+  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '4e940f9375310bc7';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -62,8 +62,10 @@
   };
   var good = function (r) { return r && r.ok && r.same && r.fast && r.boot; };
   var ask = function (ok, bad) { call('ws_boot', [{ k: sess, pv: PV }], ok, bad); };
-  if (!b || b.ss !== sess.slice(0, 8) || b.pv !== PV || !b.boot) {
-    // First open of this page version on this phone: get BOOT first (one trip), then start.
+  // Dec 19, 2026: a BOOT saved by an older page version is still used (its shape doesn't change), so an app update
+  // doesn't cost an extra open; the check below still confirms this page is the live one.
+  if (!b || b.ss !== sess.slice(0, 8) || !b.boot) {
+    // First open on this phone (or a new sign-in): get BOOT first (one trip), then start.
     stop();
     ask(function (r) { if (!good(r)) { old(); return; } save(r); location.reload(); }, old);
     return;
@@ -1483,7 +1485,7 @@ function refresh() {
 function submit() {
   var req = { t: BOOT.t, k: BOOT.k, team: CURTEAM, move: $('move').value, player: $('player').value,
     link: $('waiver').value, dest: $('dest').value, swap: $('swapWrap').classList.contains('hide') ? '' : $('swap').value,
-    injured: $('injWrap').classList.contains('hide') ? '' : $('injured').value, injuredNote: $('injuredNote').value };
+    injured: $('injWrap').classList.contains('hide') ? '' : $('injured').value, injuredNote: $('injuredNote').value, both: 1 };
   $('go').disabled = true; $('go').textContent = 'Working…';
   var wait = $('result'); wait.className = 'msg pending';
   wait.textContent = 'Processing your move. This takes a few seconds, so please don\'t refresh or submit again.';
@@ -1500,7 +1502,9 @@ function submit() {
       };
       if (res.state) apply(res.state);
       else google.script.run.withSuccessHandler(apply).tx_state({ t: BOOT.t, k: BOOT.k, team: CURTEAM });
-      lkAfterMove(req.move, req.player); // Nov 5, 2026: the roster card updates right away, then reloads
+      // Dec 19, 2026: the updated roster comes back with the move (req.both), so no second trip
+      if (res.lk && !res.lk.off && LK) { LK = res.lk; LKV.moves = null; LKV.waivers = null; LKV.league = null; if (LKV.tab === 'team') lkRender(); else lkTab(LKV.tab); }
+      else lkAfterMove(req.move, req.player); // Nov 5, 2026: the roster card updates right away, then reloads
     } else {
       refresh();
     }
