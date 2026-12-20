@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 1c2d96e432106240 for TSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 12f1138e27c7925b for TSD.
 (function () {
-  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = '1c2d96e432106240';
+  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = '12f1138e27c7925b';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -1509,7 +1509,7 @@ function refresh() {
 function submit() {
   var req = { t: BOOT.t, k: BOOT.k, team: CURTEAM, move: $('move').value, player: $('player').value,
     link: $('waiver').value, dest: $('dest').value, swap: $('swapWrap').classList.contains('hide') ? '' : $('swap').value,
-    injured: $('injWrap').classList.contains('hide') ? '' : $('injured').value, injuredNote: $('injuredNote').value };
+    injured: $('injWrap').classList.contains('hide') ? '' : $('injured').value, injuredNote: $('injuredNote').value, both: 1 };
   $('go').disabled = true; $('go').textContent = 'Working…';
   var wait = $('result'); wait.className = 'msg pending';
   wait.textContent = 'Processing your move. This takes a few seconds, so please don\'t refresh or submit again.';
@@ -1526,7 +1526,9 @@ function submit() {
       };
       if (res.state) apply(res.state);
       else google.script.run.withSuccessHandler(apply).tx_state({ t: BOOT.t, k: BOOT.k, team: CURTEAM });
-      lkAfterMove(req.move, req.player); // Nov 5, 2026: the roster card updates right away, then reloads
+      // Dec 19, 2026: the updated roster comes back with the move (req.both), so no second trip
+      if (res.lk && !res.lk.off && LK) { LK = res.lk; LKV.moves = null; LKV.waivers = null; LKV.league = null; if (LKV.tab === 'team') lkRender(); else lkTab(LKV.tab); }
+      else lkAfterMove(req.move, req.player); // Nov 5, 2026: the roster card updates right away, then reloads
     } else {
       refresh();
     }
