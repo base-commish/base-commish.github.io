@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html f68eb52809901955 for TSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 2e6574707e8ff7ea for TSD.
 (function () {
-  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = 'f68eb52809901955';
+  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = '2e6574707e8ff7ea';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -6352,7 +6352,7 @@ function rdTopHtml() {
   var c = D.cur, me = c.team === D.team;
   h += '<div class="rdclock' + (me ? ' me' : '') + '">' + rdTeamLogo(c.team) + '<div class="rdct"><b>' + (me ? 'You’re on the clock' : esc(rdNm(c.team)) + ' on the clock') + '</b><span>Round ' + esc(c.r) + ', pick ' + esc(c.n) + (D.status === 'live' && D.ends ? ' · ends ' + esc(rdWhen(D.ends)) : '') + '</span></div><div class="rdtime" id="rdTime">' + rdTimeHtml() + '</div></div>';
   if (D.deck) h += '<div class="rddeck">On deck: <b>' + esc(rdNm(D.deck)) + '</b>' + (D.deck === D.team ? ' (you)' : '') + '</div>';
-  if (D.me && D.me.out) h += '<div class="rdban warn">You’re out of the draft (' + (D.me.out === 'cap' ? 'not enough cap room' : 'passed') + ').</div>';
+  if (D.me && D.me.out) h += '<div class="rdban warn">You’re out of the draft (' + (D.me.out === 'cap' ? 'not enough cap room' : D.me.out === 'skip' ? 'your clock ran out' : 'passed') + ').</div>';
   else if (D.me && D.me.makeup > 0 && !me) h += '<div class="rdban go">Your clock ran out earlier. You can still make that pick any time before your next turn.</div>';
   else if (me && D.status === 'live') h += '<div class="rdban go">Tap Pick next to a player to take him' + (D.me.auto ? '' : ', or turn on auto draft in your queue') + '.</div>';
   return h;
@@ -6376,7 +6376,7 @@ function rdPlayersHtml() {
   h += '<div class="rdq"><input type="search" id="rdQ" placeholder="Search players, MLB org or team" value="' + esc(RD.q) + '"></div>';
   h += '<div class="rdchips">' + ['All', 'C', '1B', '2B', '3B', 'SS', 'OF', 'SP', 'RP'].map(function (x) { return '<button type="button" class="tbchip' + (RD.pos === x ? ' on' : '') + '" data-rdpos="' + x + '">' + x + '</button>'; }).join('') + '</div>';
   h += '<div style="padding:0 16px 6px;font-size:13px;color:var(--mute)">Sort: ' + [['name', 'Name'], ['team', 'Team they’re on']].map(function (x) { return '<button type="button" data-rdsort="' + x[0] + '" style="border:0;background:none;padding:0 4px;width:auto;margin:0;cursor:pointer;color:inherit;font-size:13px;font-weight:' + (RD.sort === x[0] ? '700' : '400;text-decoration:underline') + '">' + x[1] + '</button>'; }).join(' · ') + '</div>';
-  var list = rdFilter(D.pool || []).filter(function (p) { return p.team !== D.team; });
+  var list = rdFilter(D.pool || []); // Dec 23, 2026: own exposed players too (TSD 6.2)
   list.sort(function (a, b) { return RD.sort === 'team' ? (a.team < b.team ? -1 : a.team > b.team ? 1 : a.n < b.n ? -1 : 1) : (a.n < b.n ? -1 : 1); });
   if (!(D.pool || []).length) return h + '<div class="empty">The player pool isn’t built yet. It’s set when the draft starts.</div>';
   if (!list.length) return h + '<div class="empty">No players match.</div>';
@@ -6386,10 +6386,10 @@ function rdRowHtml(p) {
   var D = RD.d, inQ = D.me && D.me.queue.indexOf(p.id) >= 0, can = rdCanPick() && !p.taken;
   var h = '<div class="rdp"><div class="rdrow" data-rdopen="' + esc(p.id) + '">' + tbHs({ n: p.n, m: p.m, e: p.e }) +
     '<div class="rdinfo"><b>' + esc(p.n) + '</b><span>' + rdMlbLogo(p.mlb) + ' ' + esc([p.pos, p.mlb, p.age ? 'Age ' + p.age : ''].filter(String).join(' · ')) + '</span>' +
-    '<span style="margin-top:3px"><span class="rdtag">From ' + esc(p.team) + '</span>' + (/off 40/i.test(p.sec) ? '<span class="rdtag off">Off 40</span>' : '') + (p.r5 ? '<span class="rdtag r5">R5 ' + esc(p.r5) + '</span>' : '') + (p.taken ? '<span class="rdtag tk">Taken by ' + esc(p.taken) + '</span>' : '') + '</span></div>' +
+    '<span style="margin-top:3px"><span class="rdtag">' + (p.team === D.team ? 'Your own player' : 'From ' + esc(p.team)) + '</span>' + (/off 40/i.test(p.sec) ? '<span class="rdtag off">Off 40</span>' : '') + (p.r5 ? '<span class="rdtag r5">R5 ' + esc(p.r5) + '</span>' : '') + (p.taken ? '<span class="rdtag tk">Taken by ' + esc(p.taken) + '</span>' : '') + '</span></div>' +
     '<div class="rdbtns">' + (p.taken ? '' : '<button type="button" class="q' + (inQ ? ' on' : '') + '" data-rdqt="' + esc(p.id) + '" aria-label="' + (inQ ? 'Remove from queue' : 'Add to queue') + '">' + (inQ ? '✓' : '+') + '</button>') +
     (can ? '<button type="button" data-rdpick="' + esc(p.id) + '">Pick</button>' : '') + '</div></div>';
-  if (RD.conf === p.id) h += '<div class="rdconf">Take ' + esc(p.n) + ' from the ' + esc(rdNm(p.team)) + '? <button type="button" data-rdyes="' + esc(p.id) + '"' + (RD.busy ? ' disabled' : '') + '>' + (RD.busy ? 'Saving…' : 'Yes, take him') + '</button><button type="button" class="no" data-rdno="1">Cancel</button></div>';
+  if (RD.conf === p.id) h += '<div class="rdconf">Take ' + esc(p.n) + (p.team === D.team ? ' from your own organization? He has to stay on your 40-man all season.' : ' from the ' + esc(rdNm(p.team)) + '?') + ' <button type="button" data-rdyes="' + esc(p.id) + '"' + (RD.busy ? ' disabled' : '') + '>' + (RD.busy ? 'Saving…' : 'Yes, take him') + '</button><button type="button" class="no" data-rdno="1">Cancel</button></div>';
   if (RD.open === p.id) h += '<div class="rdmore">' + rdStatsHtml(p) + '</div>';
   return h + '</div>';
 }
@@ -6425,7 +6425,7 @@ function rdMineHtml() {
   h += '<div class="rdsec">Your 40-man</div><div class="rdb"><div class="wh">' + n40 + ' of 40' + (n40 >= 40 ? ': full, so you can’t take a player unless a spot opens.' : '') + '</div></div>';
   var picks = (D.board || []).filter(function (x) { return x.team === D.team && /Pick/.test(x.kind) && x.st !== 'Undone'; });
   h += '<div class="rdsec">Your picks</div>' + (picks.length ? picks.map(function (x) { return '<div class="rdb"><div class="no">' + (x.r ? 'R' + x.r + ' P' + x.n : 'Make-up') + '</div><div class="wh"><b>' + esc(x.name) + '</b> from ' + esc(x.from) + '</div></div>'; }).join('') : '<div class="rdb"><div class="wh muted">None yet.</div></div>');
-  var lost = (D.board || []).filter(function (x) { return x.from === D.team && /Pick/.test(x.kind) && x.st !== 'Undone'; });
+  var lost = (D.board || []).filter(function (x) { return x.from === D.team && x.team !== D.team && /Pick/.test(x.kind) && x.st !== 'Undone'; });
   if (lost.length) h += '<div class="rdsec">Taken from you</div>' + lost.map(function (x) { return '<div class="rdb"><div class="tm">' + esc(x.team) + '</div><div class="wh">' + esc(x.name) + '</div></div>'; }).join('');
   var mine = (D.pool || []).filter(function (p) { return p.team === D.team && !p.taken; });
   h += '<div class="rdsec">Your players others can take (' + mine.length + ')</div>' + (mine.length ? mine.map(function (p) { return '<div class="rdb"><div class="wh"><b>' + esc(p.n) + '</b> · ' + esc([p.pos, p.mlb].join(', ')) + (/off 40/i.test(p.sec) ? ' · Off 40' : '') + '</div></div>'; }).join('') : '<div class="rdb"><div class="wh muted">None.</div></div>');
@@ -6441,12 +6441,12 @@ function rdBoardHtml() {
   var rows = (D.board || []).slice().reverse();
   h += '<div class="rdsec">Picks so far</div>';
   h += rows.length ? rows.map(function (x) {
-    var what = /Pick/.test(x.kind) ? '<b>' + esc(x.name) + '</b> from ' + esc(x.from) + (x.sec ? ' (' + esc(x.sec) + ')' : '') + (x.by === 'Auto draft' ? ' · auto' : '') : x.kind === 'Pass' ? 'Passed, out of the draft' : x.kind === 'Skipped' ? 'Clock ran out (can make it up)' : esc(x.kind);
+    var what = /Pick/.test(x.kind) ? '<b>' + esc(x.name) + '</b> from ' + esc(x.from) + (x.sec ? ' (' + esc(x.sec) + ')' : '') + (x.by === 'Auto draft' ? ' · auto' : '') : x.kind === 'Pass' ? 'Passed, out of the draft' : x.kind === 'Skipped' ? 'Clock ran out, out of the draft' : esc(x.kind);
     return '<div class="rdb' + (/Pick/.test(x.kind) ? '' : ' dim') + (x.st === 'Undone' ? ' und' : '') + '"><div class="no">' + (x.r ? 'R' + x.r + ' P' + x.n : x.kind === 'Make-up pick' ? 'Make-up' : '') + '</div><div class="tm">' + esc(x.team) + '</div><div class="wh">' + what + '</div></div>';
   }).join('') : '<div class="rdb"><div class="wh muted">No picks yet.</div></div>';
   if (D.order) {
     h += '<div class="rdsec">Order (every round)</div>' + D.order.map(function (o, i) {
-      return '<div class="rdb' + (o.out ? ' dim' : '') + '"><div class="no">' + (i + 1) + '</div><div class="tm">' + esc(o.team) + '</div><div class="wh">' + esc(rdNm(o.team)) + (o.out ? ' · out (' + (o.out === 'cap' ? 'no cap room' : 'passed') + ')' : '') + ((D.makeup || {})[o.team] ? ' · make-up pick open' : '') + '</div></div>';
+      return '<div class="rdb' + (o.out ? ' dim' : '') + '"><div class="no">' + (i + 1) + '</div><div class="tm">' + esc(o.team) + '</div><div class="wh">' + esc(rdNm(o.team)) + (o.out ? ' · out (' + (o.out === 'cap' ? 'no cap room' : o.out === 'skip' ? 'clock ran out' : 'passed') + ')' : '') + ((D.makeup || {})[o.team] ? ' · make-up pick open' : '') + '</div></div>';
     }).join('');
   }
   return h;
