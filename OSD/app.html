@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html d6ae93b94370526d for OSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 7ad05a608461a257 for OSD.
 (function () {
-  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = 'd6ae93b94370526d';
+  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '7ad05a608461a257';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -120,6 +120,9 @@
   .trade { border-top:1px solid var(--line); padding:10px 0; }
   .trade:first-child { border-top:0; padding-top:0; }
   .trade pre { white-space:pre-wrap; font:inherit; margin:6px 0; }
+  .trade.twait { border:1px solid var(--line); border-left:4px solid #c81e1e; border-radius:10px; padding:12px; margin:8px 0; scroll-margin-top:80px; }
+  .trade .twh { font-weight:700; margin-bottom:6px; }
+  .tvopn { margin:0 0 12px; } .tvopn pre { white-space:pre-wrap; font:inherit; font-size:13px; margin:6px 0; }
   .xrow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; }
   .xrow select, .xrow input { width:auto; flex:1 1 90px; padding:8px; }
   .xrow button.small { margin:0; flex:0 0 auto; }
@@ -2907,9 +2910,12 @@ function renderTrades() {
   var open = S.tradesOpen !== false;
   show('trClosed', !open); show('trNew', open);
   if (!open) show('trBuild', false);
-  (S.trades || []).forEach(function (t) {
+  // Dec 23, 2026: offers waiting on this team come first
+  var wait = function (t) { return t.status === 'Proposed' && t.side === 'B'; };
+  (S.trades || []).filter(wait).concat((S.trades || []).filter(function (t) { return !wait(t); })).forEach(function (t) {
     var mine = t.side === 'A' ? t.a : t.b, theirs = t.side === 'A' ? t.b : t.a;
-    var h = '<div class="trade"><b>' + esc(t.id) + ' with ' + esc(theirs) + '</b> <span class="muted">· ' + esc(t.status) +
+    var h = '<div class="trade' + (wait(t) ? ' twait' : '') + '" id="trd_' + esc(t.id) + '">' + (wait(t) ? '<div class="twh">' + esc(LKN[theirs] || theirs) + ' sent you this offer. It’s your move.</div>' : '') +
+      '<b>' + esc(t.id) + ' with ' + esc(theirs) + '</b> <span class="muted">· ' + (t.status === 'Proposed' ? (t.side === 'A' ? 'Waiting on ' + esc(LKN[theirs] || theirs) : 'Waiting on you') : esc(t.status)) +
       (t.processes && (t.status === 'Confirmed' || t.status === 'Veto vote') ? ' · processes ' + esc(t.processes) + ' ET' : '') + '</span>' +
       '<pre>' + esc(String(t.text).replace(/\*/g, '')) + '</pre>' +
       (t.ar ? '<div class="muted">' + esc(t.a) + ': ' + esc(t.ar) + '</div>' : '') +
@@ -2917,11 +2923,11 @@ function renderTrades() {
       (t.notes && S.admin ? '<div class="lock">' + esc(t.notes) + '</div>' : '');
     if (t.status === 'Proposed' && t.side === 'B') {
       h += '<textarea rows="2" id="why_' + esc(t.id) + '" placeholder="Why do you accept this trade?" style="margin-top:8px"></textarea>' +
-        '<button type="button" class="small" data-tr="confirm" data-id="' + esc(t.id) + '">Confirm trade</button>' +
+        '<button type="button" class="small" data-tr="confirm" data-id="' + esc(t.id) + '">Accept trade</button>' +
         '<button type="button" class="small" data-tr="decline" data-id="' + esc(t.id) + '">Decline</button>';
     }
     if (t.status === 'Proposed' && t.side === 'A') {
-      h += '<div class="muted">Waiting on ' + esc(theirs) + ' to confirm.</div>' +
+      h += '<div class="muted">You sent this. It’s official once they accept it.</div>' +
         '<button type="button" class="small" data-tr="withdraw" data-id="' + esc(t.id) + '">Withdraw</button>';
     }
     if (S.admin && t.fee) h += '<div class="lock">Waiting on the fee for future picks: ' + esc(t.fee) + '. It won\'t process until marked paid.</div>' +
@@ -2938,6 +2944,7 @@ function renderTrades() {
     box.innerHTML += h + '</div>';
   });
   if (!(S.trades || []).length) box.innerHTML = '<div class="muted">No trades right now.</div>';
+  if ($('lkAtt') && LK) lkRenderAtt(); // an answered offer leaves Needs your attention right away
 }
 
 function fillPlayers(box, sec) {
@@ -3342,6 +3349,12 @@ function lkQoIf(v) {
   }).qo_ifdec(lkReq({ player: v, on: on }));
 }
 function lkScrollTo(el) { if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+/** My Team, scrolled to one trade in the Trades card. */
+function lkToTrade(id) {
+  if (LKV.tab !== 'team') lkTab('team');
+  var el = $('trd_' + id) || ($('trades') && $('trades').parentNode);
+  setTimeout(function () { lkScrollTo(el); }, 60);
+}
 function lkOpenTrade() {
   lkScrollTo($('trades') && $('trades').parentNode);
   if (S && S.tradesOpen === false) return;
@@ -3668,6 +3681,10 @@ document.addEventListener('touchend', function (e) {
 
 function lkRenderAtt() {
   var items = [];
+  // Dec 23, 2026: trade offers waiting on this team's answer
+  ((S && S.trades) || []).forEach(function (t) {
+    if (t.status === 'Proposed' && t.side === 'B') items.push(['trade:' + t.id, 'Trade offer from the ' + (LKN[t.a] || t.a), 'Waiting on you. Tap to accept or decline', 'warn']);
+  });
   if (S && S.opt && S.opt.open) {
     var n = (S.opt.list || []).filter(function (x) { return x.st === 'open'; }).length;
     if (n) items.push(['opt', n + ' team option decision' + (n > 1 ? 's' : ''), 'Exercise or decline in the Team options card', '']);
@@ -3714,6 +3731,7 @@ function lkRenderAtt() {
   show('lkAtt', true);
 }
 function lkAttGo(k) {
+  if (String(k).indexOf('trade:') === 0) { lkToTrade(String(k).slice(6)); return; }
   if (String(k).indexOf('veto:') === 0) { LKV.mopen['p_' + String(k).slice(5)] = 1; LKV.mf = 'All'; lkTab('moves'); try { window.scrollTo(0, 0); } catch (e) {} return; }
   if (k === 'opt') lkScrollTo($('optCard'));
   else if (k === 'po') lkScrollTo($('poCard'));
@@ -5946,6 +5964,19 @@ function tvPickerHtml() {
   });
   return h + '</div><div class="tvft"><button type="button" data-tvdone="1">Done</button></div>';
 }
+// Dec 23, 2026: offers already open with this team, so nobody sends a new one by mistake instead of answering
+function tvOpenOffers() {
+  var h = '';
+  ((S && S.trades) || []).forEach(function (t) {
+    if (t.status !== 'Proposed' || (t.side === 'A' ? t.b : t.a) !== TV.other) return;
+    var them = esc(LKN[TV.other] || TV.other), mine = t.side === 'A';
+    h += '<div class="msg warn tvopn"><b>' + (mine ? 'You already have an offer waiting on the ' + them : 'The ' + them + ' already sent you an offer') + '</b>' +
+      '<pre>' + esc(String(t.text).replace(/\*/g, '')) + '</pre>' +
+      '<div>' + (mine ? 'If this new one replaces it, withdraw that one first.' : 'To take it, accept it. Only send a new trade if you want different terms.') + '</div>' +
+      '<button type="button" class="small" data-tvsee="' + esc(t.id) + '">' + (mine ? 'See my offer' : 'Accept or decline it') + '</button></div>';
+  });
+  return h;
+}
 function tvRender() {
   var box = $('tvBox'); if (!box || !TV) return;
   if (TV.pick) { box.innerHTML = tvPickerHtml(); return; }
@@ -5964,7 +5995,7 @@ function tvRender() {
     box.innerHTML = h; return;
   }
   if (S && S.tradesOpen === false) h += '<div class="msg bad">Trading is closed right now.</div>';
-  h += tvSideHtml('get') + tvSideHtml('give') + tvR5Note();
+  h += tvOpenOffers() + tvSideHtml('get') + tvSideHtml('give') + tvR5Note();
   h += '<div class="gh" style="margin-top:12px">Why you accept this trade</div><textarea id="tvReason" rows="2" placeholder="A sentence or two. The league requires it.">' + esc(TV.reason) + '</textarea>';
   var lkn = tvLockedNames();
   if (lkn.length) h += '<div class="msg bad">' + esc(lkn.join(', ')) + (lkn.length === 1 ? ' can’t' : ' can’t') + ' be traded until June 1. Take ' + (lkn.length === 1 ? 'him' : 'them') + ' out to send this trade.</div>';
@@ -5993,12 +6024,13 @@ function tvSend() {
 }
 (function () {
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-tvfor],[data-tvclose],[data-tvpick],[data-tvdone],[data-tvtog],[data-tvrm],[data-tvcash],[data-tvteam],[data-tvchg],#tvSend');
+    var t = e.target.closest && e.target.closest('[data-tvfor],[data-tvclose],[data-tvpick],[data-tvdone],[data-tvtog],[data-tvrm],[data-tvcash],[data-tvteam],[data-tvchg],[data-tvsee],#tvSend');
     if (!t) return;
     var a = function (n) { return t.getAttribute(n); };
     if (t.hasAttribute('data-tvfor')) { tvOpen(a('data-tvfor'), a('data-tvv') || ''); return; }
     if (!TV) return;
     if (t.hasAttribute('data-tvclose')) { tvClose(); return; }
+    if (t.hasAttribute('data-tvsee')) { tvClose(); lkToTrade(a('data-tvsee')); return; }
     if (t.hasAttribute('data-tvteam')) { TV.get = { p: [], k: [], cash: [] }; TV.msg = null; tvLoad(a('data-tvteam')); return; }
     if (t.hasAttribute('data-tvchg')) { TV.other = ''; TV.them = null; TV.msg = null; tvRender(); return; }
     if (t.id === 'tvSend') { tvSend(); return; }
