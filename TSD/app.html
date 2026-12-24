@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html a79b6a28424048e4 for TSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html f41e3604bd0fe7f8 for TSD.
 (function () {
-  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = 'a79b6a28424048e4';
+  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = 'f41e3604bd0fe7f8';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -3506,6 +3506,8 @@ function lkActs(key, p) {
   a.push(['@TRADE', 'Trade']);
   // Dec 17, 2026: no Add to 40-man during the Rule 5 roster freeze, no DFA after the DFA cutoff (the server refuses them too)
   var fyOk = !!(S && S.freeze && (S.freeze.ok || []).indexOf(p.v) >= 0); // TSD 6.1 FYPD picks before the holiday break
+  var late = !!(S && S.freeze && (S.freeze.late || []).some(function (x) { return x.v === p.v; })); // Dec 23, 2026: late adds, add or drop only
+  if (late) a = a.filter(function (x) { return x[0] === 'ADD40' || x[0] === 'DROP'; }).map(function (x) { return x[0] === 'ADD40' ? ['ADD40', 'Add to 26 or 40-man'] : ['DROP', 'Release to free agency']; });
   a = a.filter(function (x) { return !(x[0] === 'ADD40' && frz('add') && !fyOk) && !(x[0] === 'DFA' && frz('dfa')); });
   var seen = {};
   return a.filter(function (x) { var k = x[0] + x[1]; if (seen[k]) return false; seen[k] = 1; return true; });
@@ -3913,6 +3915,8 @@ function lkRenderAtt() {
     else if (mnL - mnN <= MN_NEAR_APP) items.push(['me', 'Minor leagues almost full: ' + mnN + ' of ' + mnL, (mnL - mnN) + ' spot' + (mnL - mnN === 1 ? '' : 's') + ' left', '']);
   }
   if (S && S.counts && S.counts.forty > 40) items.push(['me', 'Over the 40-man limit', S.counts.forty + ' on the 40. Get back to 40 to avoid fines', 'warn']);
+  var lateL = (S && S.freeze && S.freeze.late) || [];
+  if (lateL.length) items.push(['r5', 'Add or release ' + lateL.map(function (x) { return x.n; }).join(' and '), 'Past the rookie limits (8.1.1). By ' + S.freeze.lateBy + ', or ' + (lateL.length > 1 ? 'they go' : 'he goes') + ' to free agency', 'warn']);
   var att = (LK && LK.att) || {};
   if (att.mustAdd && att.mustAdd.length) items.push(['r5', 'Must add to the 40: ' + att.mustAdd.length, att.mustAdd.slice(0, 3).join(', ') + (att.mustAdd.length > 3 ? '…' : ''), 'warn']);
   if (att.check && att.check.length) {
@@ -4440,7 +4444,11 @@ function pcConfirmHtml(hit) {
   var p = hit.p, mv = BOOT.moves[PC.move] || { label: PC.move }, dis = PC.busy ? ' disabled' : '';
   var h = '<div class="cf"><h3>' + esc(mv.label) + '</h3><p><b>' + esc(p.n) + '</b> · ' + esc(String(p.pos).replace(/,/g, ', ')) + ' · ' + esc(p.mlb) + '</p>';
   if (PC_TEXT[PC.move]) h += '<p>' + PC_TEXT[PC.move] + '</p>';
-  if (PC.move === 'ADD40' && hit.sec.key === 'MINORS') h += '<p>Coming up from the minors, he gets his first contract: $500,000 for three seasons, then arbitration.</p>';
+  if (PC.move === 'ADD40' && hit.sec.key === 'MINORS') {
+    var lc = ((S && S.freeze && S.freeze.late) || []).filter(function (x) { return x.v === p.v && x.c; })[0]; // Dec 23, 2026: late adds follow real service time
+    h += lc ? '<p>His first contract follows his real MLB service time: ' + esc(lc.c) + '.</p>'
+      : '<p>Coming up from the minors, he gets his first contract: $500,000 for three seasons, then arbitration.</p>';
+  }
   ['dropNote', 'noNote', 'tagNote'].forEach(function (id) { var el = $(id); if (pcVis(id) && el.textContent) h += '<p>' + esc(el.textContent) + '</p>'; });
   if (/^(IL60_ACTIVATE|ADD40)$/.test(PC.move) && S && S.counts && S.counts.forty >= 40) h += '<div class="warn">You’re at 40, so this goes on hold for up to 24 hours until you open a spot. If no spot opens, it’s voided.</div>';
   if ($('lockNote').textContent) h += '<div class="warn">' + esc($('lockNote').textContent) + '</div>';
