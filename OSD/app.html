@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 918bcb2ce76f29f1 for OSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 57f3b4e5af2f5acb for OSD.
 (function () {
-  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '918bcb2ce76f29f1';
+  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '57f3b4e5af2f5acb';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -553,6 +553,39 @@ html body .rdinfo span.rdtag { display:inline-block; }
   .rdrow.rdqr .rdinfo { flex:1 1 calc(100% - 100px); }
   .rdrow.rdqr .rdbtns { margin-left:86px; }
 }
+</style>
+<style id="polish">
+/* Polish details (Dec 2026, tools/design-cleanup/polish.py) */
+/* Corners inside corners: inner radius = outer radius minus the gap between them */
+html body .lkmenu { border-radius:14px; }
+html body .lkmenu button { border-radius:8px; }
+html body .tbt { border-radius:16px; }
+html body .tbnote, html body .tbbox { border-radius:6px; }
+/* Menus and pop-ups open from where they were tapped. Short, and off for anyone who has Reduce Motion on. */
+@media (prefers-reduced-motion: no-preference) {
+  .lkmenu { transform-origin:calc(100% - 28px) 100%; animation:plmenu .14s ease-out; }
+  .pcbg, .tvov { animation:plfade .16s ease-out; }
+  .pcbg .pc, .tvov .tv { animation:plup .24s cubic-bezier(.2,.8,.2,1); }
+  @media (min-width: 700px) { .pcbg .pc { animation-name:plpop; } }
+  @media (min-width: 900px) { .tvov .tv { animation-name:plside; } }
+  .msg.bad[id], .pc .msg.bad { animation:plshake .3s ease-out; }
+  .msg.done[id]:before, .pc .msg.done:before, .tv .msg.done:before { animation:pldraw .35s ease-out .08s both; }
+}
+/* A saved message gets a check mark that draws itself */
+.msg.done[id]:before, .pc .msg.done:before, .tv .msg.done:before { content:''; display:inline-block; width:16px; height:16px; margin-right:7px; vertical-align:-3px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23127a3a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 8.5l3.5 3.5 7.5-8'/%3E%3C/svg%3E") center/contain no-repeat; }
+/* The selected tab's white highlight slides to the tab you tap */
+.plseg { position:relative; }
+.plseg .pill { position:relative; z-index:1; }
+html body .lkv .pills.seg.plseg .pill.on { background:transparent; box-shadow:none; }
+.plthumb { position:absolute; z-index:0; border-radius:9px; background:#fff; box-shadow:0 1px 2px rgba(16,24,40,.08), 0 1px 3px rgba(16,24,40,.1); pointer-events:none; }
+@keyframes plshake { 20%, 60% { transform:translateX(-5px); } 40%, 80% { transform:translateX(5px); } }
+@keyframes pldraw { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+@keyframes plmenu { from { opacity:0; transform:scale(.9); } }
+@keyframes plfade { from { background-color:transparent; } }
+@keyframes plup { from { transform:translateY(100%); } }
+@keyframes plpop { from { opacity:0; transform:scale(.97); } }
+@keyframes plside { from { transform:translateX(100%); } }
 </style>
 </head>
 <body>
@@ -6674,6 +6707,62 @@ function rdEtIso(v) {
   var d = new Date(new Date(v + ':00Z').getTime() + off * 3600000);
   return d.toISOString();
 }
+// ----- polish: a tapped row opens smoothly in place (Dec 2026, tools/design-cleanup/polish.py) -----
+(function () {
+  var KEYS = ['data-lkteam', 'data-lkwx', 'data-lkmopen', 'data-lkdet', 'data-rdopen', 'data-cdopen', 'data-cmtog'];
+  var BODY = /(^| )(x|det|rdmore|cmb)( |$)/;
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[' + KEYS.join('],[') + ']');
+    if (!t || !document.body.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var k = KEYS.filter(function (a) { return t.hasAttribute(a); })[0], v = t.getAttribute(k);
+    var isOpen = function (n) { var s = n && n.nextElementSibling; return s && (BODY.test(s.className) || (k === 'data-lkdet' && !s.className)) ? s : null; };
+    if (isOpen(t)) return;
+    setTimeout(function () {
+      var row = Array.prototype.filter.call(document.querySelectorAll('[' + k + ']'), function (n) { return n.getAttribute(k) === v; })[0], s = isOpen(row);
+      if (!s) return;
+      var c = getComputedStyle(s), o = s.style.overflow;
+      s.style.overflow = 'hidden';
+      var a = s.animate([{ height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 },
+        { height: s.offsetHeight + 'px', paddingTop: c.paddingTop, paddingBottom: c.paddingBottom, opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      a.onfinish = a.oncancel = function () { s.style.overflow = o; };
+    }, 0);
+  }, true);
+  var still = function () { return !document.body.animate || matchMedia('(prefers-reduced-motion: reduce)').matches; };
+  // Tabs: slide the highlight from the old tab to the new one
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.pills.seg .pill');
+    if (!b || still() || b.classList.contains('on')) return;
+    var seg0 = b.parentNode, i = Array.prototype.indexOf.call(seg0.children, seg0.querySelector('.pill.on')), n0 = seg0.querySelectorAll('.pill').length;
+    var attr = ['data-lksort', 'data-rdsub', 'data-cdsub'].filter(function (a) { return b.hasAttribute(a); })[0];
+    if (!attr || i < 0) return;
+    setTimeout(function () {
+      var nb = document.querySelector('.pills.seg .pill.on[' + attr + '="' + b.getAttribute(attr) + '"]'), seg = nb && nb.parentNode;
+      if (!seg || seg.querySelectorAll('.pill').length !== n0 || seg.querySelector('.plthumb')) return;
+      seg.classList.add('plseg');
+      var from = seg.children[i], th = document.createElement('span');
+      th.className = 'plthumb';
+      th.style.cssText = 'left:' + nb.offsetLeft + 'px;top:' + nb.offsetTop + 'px;width:' + nb.offsetWidth + 'px;height:' + nb.offsetHeight + 'px';
+      var a = th.animate([{ left: from.offsetLeft + 'px', width: from.offsetWidth + 'px' }, { left: nb.offsetLeft + 'px', width: nb.offsetWidth + 'px' }], { duration: 180, easing: 'ease-out' });
+      a.onfinish = a.oncancel = function () { th.remove(); seg.classList.remove('plseg'); };
+      seg.appendChild(th);
+    }, 0);
+  }, true);
+  // Draft queue: a removed player fades and the list closes the gap
+  document.addEventListener('click', function (e) {
+    var x = e.target.closest && e.target.closest('.rdqr [data-rdqt], .rdqr [data-cdqt]');
+    if (!x || still()) return;
+    var row = x.closest('.rdp'), list = row.parentNode, i = Array.prototype.indexOf.call(list.children, row), n = list.children.length, h = row.offsetHeight, ghost = row.cloneNode(true);
+    setTimeout(function () {
+      var l2 = document.querySelector('.rdqr') && document.querySelector('.rdqr').closest('.rdlist');
+      if (!l2 || l2.children.length !== n - 1) return;
+      ghost.setAttribute('aria-hidden', 'true'); ghost.style.cssText = 'overflow:hidden;pointer-events:none';
+      l2.insertBefore(ghost, l2.children[i] || null);
+      var a = ghost.animate([{ height: h + 'px', opacity: 1 }, { height: h + 'px', opacity: 0, offset: 0.4 }, { height: '0px', opacity: 0 }], { duration: 260, easing: 'ease-out' });
+      a.onfinish = a.oncancel = function () { ghost.remove(); };
+    }, 0);
+  }, true);
+})();
+// ----- end polish -----
 </script>
 <script>
 // FAST PAGE: the team's saved roster file (fs_Snap.js), shown while the live one loads when it is newer than this phone's copy.
