@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 38250ff8544f4473 for TSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html d54a63ec2d87deba for TSD.
 (function () {
-  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = '38250ff8544f4473';
+  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = 'd54a63ec2d87deba';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -1017,7 +1017,7 @@ rvInit();
 // While abBatch runs, run() collects requests instead of sending them, then sends them all as one
 // app_boot request and hands each answer to the same handler it would have gone to. Outside abBatch,
 // run() is just google.script.run.
-var AB_Q = null, AB_STALE = false;
+var AB_Q = null, AB_STALE = false, AB_FULL = false; // AB_FULL: a request was turned away while opening (a crowd)
 var AB_FNS = ['tx_state', 'lk_state', 'ag_state', 'po_state', 'qo_state', 'rv_state', 'lk_rulesOk', 'lk_commishOk', 'tb_ok',
   'lk_rules', 'rp_list', 'tb_list', 'lk_commish', 'lk_league', 'lk_schedule', 'lk_waivers', 'lk_moves',
   'lk_view', 'ab_histMany', 'ab_statsMany', 'rd_ok', 'rd_view', 'cd_ok', 'cd_view', 'bm_list', 'dl_owes', 'ft_state'];
@@ -1029,14 +1029,16 @@ function run() {
   AB_FNS.forEach(function (fn) { r[fn] = function (arg) { q.push({ fn: fn, arg: arg, ok: ok, bad: bad }); }; });
   return r;
 }
-function abBatch(build, after) {
+function abBatch(build, after, tries) {
   if (!BOOT.ab) { build(); return; } // team not switched on yet: the old separate requests
   var q = AB_Q = [];
   try { build(); } finally { AB_Q = null; }
   if (!q.length) return;
   var usr = usRide(); // Dec 11, 2026: app usage list, only on the background tab request (us_Usage.js)
   var fail = function (msg) { var e = new Error(msg || 'Couldn\'t load. Pull down or reopen the app to try again.'); return e; };
-  google.script.run.withSuccessHandler(function (res) {
+  // Dec 25, 2026: when a crowd opens the app at once, Google turns some requests away. tries = send it again that many
+  // times, after a short random wait so phones don't all come back together. These requests only read.
+  var wait = 0, send = function () { google.script.run.withSuccessHandler(function (res) {
     if (usr) usDone(usr.b);
     q.forEach(function (c, i) {
       var x = res && res[i];
@@ -1044,8 +1046,10 @@ function abBatch(build, after) {
     });
     if (after) { try { after(); } catch (e) { setTimeout(function () { throw e; }); } }
   }).withFailureHandler(function (e) {
+    if (tries > 0) { tries--; usr = null; AB_FULL = true; wait += 2000; setTimeout(send, wait + Math.random() * wait); return; }
     q.forEach(function (c) { try { if (c.bad) c.bad(e); } catch (x) {} });
-  }).app_boot({ calls: q.map(function (c) { return { fn: c.fn, arg: c.arg }; }), us: usr || undefined });
+  }).app_boot({ calls: q.map(function (c) { return { fn: c.fn, arg: c.arg }; }), us: usr || undefined }); };
+  send();
 }
 // Last visit's roster, kept on this phone only, so the page shows right away and then updates.
 // Only the roster and move-form data are kept; the sign-in never is.
@@ -1369,13 +1373,18 @@ function load() {
     // Dec 7, 2026: two requests side by side. The script works through one request's parts one after another,
     // so the roster and move form go alone and show as soon as they're read; votes, free agency, Rule 5 and the
     // tab buttons go in the other. Background tab loading starts once both are back.
-    var left = 2, both = function () { if (--left === 0) abPreload(); };
+    var left = 2, both = function () {
+      if (--left !== 0) return;
+      if (!AB_FULL) { abPreload(); return; }
+      AB_FULL = false; // Dec 25, 2026: a crowd is opening the app, so the other tabs load ahead a little later (a tap still loads them right away)
+      setTimeout(function () { if (team === CURTEAM) abPreload(); }, 30000 + Math.random() * 60000);
+    };
     abBatch(function () {
       lkLoad();
       run().withSuccessHandler(function (st) { S = st; AB_STALE = false; render(); abSave(team); usOpened(); })
         .withFailureHandler(function (e) { $('counts').textContent = e.message; }) // move form stays locked: the roster on screen may be old
         .tx_state({ t: BOOT.t, k: BOOT.k, team: CURTEAM });
-    }, both);
+    }, both, 6);
     abBatch(function () {
       agLoad();
       iaLoad(); // TSD: international free agency (ia_Ifa.js), its own request
@@ -1388,7 +1397,7 @@ function load() {
       try { tbCheck(); } catch (e) {}
       try { rdCheck(); } catch (e) {}
       try { cdCheck(); } catch (e) {}
-    }, both); // Dec 3, 2026: then Rules, Trade Block and Commish quietly in the background
+    }, both, 6); // Dec 3, 2026: then Rules, Trade Block and Commish quietly in the background
   };
   // Dec 2, 2026: in the hour around the lottery the lottery loads first and the rest of the page a few seconds later,
   // spread out, so a crowd opening the app at once doesn't jam the script (Dec 1 TSD lottery wouldn't load for some owners)
@@ -1941,6 +1950,12 @@ function ltConfetti() {
     })();
   } catch (e) {}
 }
+// Dec 25, 2026: the top spot runs from an hour before the draw to an hour after the last pick, on the page's own clock, so
+// an app that was already open moves the card up and back down on time (it used to wait for the next answer from the script)
+function ltTopWin() {
+  var at = (LT_RP ? LT_RP.full : LT).atMs;
+  return { from: at - 3600000, to: at + 6 * LT_RP_MS + 3600000 };
+}
 function ltRender() {
   clearTimeout(LTT);
   if (LT_RP) LT = ltRpView();
@@ -1948,7 +1963,8 @@ function ltRender() {
   // Dec 2, 2026: from an hour before the draw to an hour after, the card sits at the top of the page (on every tab);
   // the rest of the time it sits at the bottom of My Team (Nov 16, 2026)
   var ltc = $('ltCard'), main = document.querySelector('main'), side = $('lkSide'), nav = $('lkNav');
-  var top = !!(on && LT.top && side && main && nav);
+  var tw = on ? ltTopWin() : null, tn = Date.now() + LTOFF;
+  var top = !!(on && tn >= tw.from && tn < tw.to && side && main && nav);
   document.body.classList.toggle('lttop', top);
   if (ltc && top && ltc.previousElementSibling !== nav) main.insertBefore(ltc, nav.nextSibling);
   else if (ltc && !top) { var home = side || ltc.parentNode; if (home && home.lastElementChild !== ltc) home.appendChild(ltc); }
@@ -1976,7 +1992,7 @@ function ltRender() {
     h += '</table>';
     var wait = LT.atMs - now;
     ltSched(LT.atMs, now);
-    LTT = setTimeout(ltRender, wait > 3600000 ? 30000 : ltTick(LT.atMs, now));
+    LTT = setTimeout(ltRender, wait > 3600000 ? Math.min(30000, wait - 3600000 + 50) : ltTick(LT.atMs, now));
   } else if (!LT.order || hold) {
     var last = rev[0];
     if (hold) {
@@ -2002,6 +2018,7 @@ function ltRender() {
     LT_LASTPICK = last ? last.pick : 0;
   } else {
     if (LT_RP) { LT = LT_RP.full; LT_RP = null; LT_SAWLIVE = false; $('ltTitle').textContent = LT.year + ' FYPD Draft Lottery' + (LT.test ? ' (practice)' : ''); }
+    if (now < tw.to) LTT = setTimeout(ltRender, tw.to - now + 50); // back to the bottom of My Team when the hour is up
     var top = LT.order[0];
     if (LT.revealed && LT.revealed.length) h += '<button type="button" class="ltrp" data-lt="replay">&#9654; Watch the Replay</button>';
     if (one) { LT_LASTPICK = 1; h += ltHero(one, true); }
@@ -6342,14 +6359,27 @@ var RD_MLB = { LAA: 108, LAA: 108, CWS: 145, CHW: 145, ATH: 133, OAK: 133, LVA: 
 function rdCheck() {
   run().withSuccessHandler(function (ok) { var b = $('lkRdBtn'); if (b) b.style.display = ok ? '' : 'none'; }).rd_ok(lkReq());
 }
-function rdLoad(quiet) {
-  if (RD.busy && quiet) return;
+// Dec 25, 2026: one check at a time, an older answer never replaces a newer one, and a load that Google turns away
+// (everyone in the draft room at once) is tried again before the owner sees an error.
+function rdLoad(quiet, tries) {
+  if (quiet && (RD.busy || (RD.wait && Date.now() - RD.wait < 90000))) return;
   // Quiet checks send the version this phone already has; if nothing changed the server answers with a tiny "same".
-  var v = quiet && RD.d && RD.d.ver ? RD.d.ver : 0;
+  var v = quiet && RD.d && RD.d.ver ? RD.d.ver : 0, seq = RD.seq = (RD.seq || 0) + 1;
+  RD.wait = Date.now();
   google.script.run.withSuccessHandler(function (r) {
+    if (seq !== RD.seq) return;
+    RD.wait = 0;
     if (r && r.same) { rdTimers(); return; }
+    if (RD.qBusy && r && r.me && RD.d && RD.d.me) { r.me.queue = RD.d.me.queue; r.me.auto = RD.d.me.auto; } // a queue change is still being saved
     RD.d = r; if (LKV.tab === 'draft') rdPaint(); rdTimers();
-  }).withFailureHandler(function (e) { if (!RD.d && LKV.tab === 'draft') lkViewFail(e); }).rd_view(lkReq({ v: v }));
+  }).withFailureHandler(function (e) {
+    if (seq !== RD.seq) return;
+    RD.wait = 0;
+    if (quiet) return; // the next check is 30 seconds away
+    tries = tries || 0;
+    if (tries < 6) { setTimeout(function () { if (seq === RD.seq) rdLoad(false, tries + 1); }, (tries + 1) * 1000 + Math.random() * 2500); return; }
+    if (!RD.d && LKV.tab === 'draft') lkViewFail(e);
+  }).rd_view(lkReq({ v: v }));
 }
 function rdPaint() {
   if (LKV.tab !== 'draft') return;
@@ -6550,12 +6580,21 @@ function rdSay(r) { RD.msg = { ok: !!(r && r.ok), text: (r && r.msg) || 'Done.' 
 function rdDo(fn, arg, after) {
   RD.busy = true; rdPaint();
   google.script.run.withSuccessHandler(function (r) { RD.busy = false; rdSay(r); if (after) after(r); rdLoad(); rdPaint(); })
-    .withFailureHandler(function (e) { RD.busy = false; rdSay({ ok: false, msg: e.message }); rdPaint(); })[fn](lkReq(arg));
+    .withFailureHandler(function (e) { RD.busy = false; rdSay({ ok: false, msg: 'That may not have gone through. Check the board, then try again if it\'s not there.' }); rdPaint(); rdLoad(); })[fn](lkReq(arg));
 }
-function rdQueueSave() {
+// Dec 25, 2026: queue saves go one at a time, so tapping quickly can't leave an older list saved last.
+function rdQueueSave(tries) {
+  if (RD.qBusy && tries === undefined) { RD.qMore = true; return; }
   var D = RD.d;
-  google.script.run.withSuccessHandler(function (r) { if (r && r.msg && /Auto draft picked/.test(r.msg)) { rdSay(r); rdLoad(); } })
-    .withFailureHandler(function (e) { rdSay({ ok: false, msg: e.message }); rdPaint(); }).rd_queueSet(lkReq({ ids: D.me.queue, auto: D.me.auto }));
+  RD.qBusy = true; RD.qMore = false;
+  google.script.run.withSuccessHandler(function (r) {
+    if (RD.qMore) { rdQueueSave(0); return; }
+    RD.qBusy = false;
+    if (r && r.msg && /Auto draft picked/.test(r.msg)) { rdSay(r); rdLoad(); }
+  }).withFailureHandler(function (e) {
+    if ((tries || 0) < 3) { setTimeout(function () { rdQueueSave((tries || 0) + 1); }, 1000 + Math.random() * 3000); return; }
+    RD.qBusy = false; rdSay({ ok: false, msg: 'Your queue didn\'t save. ' + e.message }); rdPaint();
+  }).rd_queueSet(lkReq({ ids: D.me.queue, auto: D.me.auto }));
 }
 (function () {
   document.addEventListener('click', function (e) {
