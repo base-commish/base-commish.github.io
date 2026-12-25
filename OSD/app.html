@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 7ad05a608461a257 for OSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 961f8f84a7834e4f for OSD.
 (function () {
-  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '7ad05a608461a257';
+  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '961f8f84a7834e4f';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -524,6 +524,34 @@ html body main > .card { margin-bottom:18px; }
   html body header > div:last-child button { padding:5px 9px !important; font-size:13px !important; }
   html body header h1 { grid-column:2 / span 2; grid-row:2; margin-top:4px; }
   html body header .counts { grid-column:2 / span 2; grid-row:3; margin-top:2px; }
+}
+</style>
+<style>
+/* Design cleanup: "10 rules" pass (Dec 2026). */
+/* My Team stays as it was (Tyler, Dec 24 2026: "I liked the colors on the action items"). */
+/* 1. No coloured left border on trade block notes */
+html body .tbnote { border-left:0; background:var(--bg); }
+/* 8. The whole trade block row taps */
+html body .tbp[data-tvfor] { cursor:pointer; }
+/* Sort links and Commish section headings were picking up the big blue button's width and top gap */
+html body [data-lkmvs], html body #lkView [data-lkmsort] { width:auto; margin:0; font-size:13px; min-height:32px; }
+html body .cmh { margin:0; background:#fff; }
+/* 6. Draft badges hug their words */
+html body .rdinfo span.rdtag { display:inline-block; }
+/* 7 + 10. One loading placeholder on every screen, tall enough that the page doesn't jump */
+.skel { padding:4px 0; min-height:60vh; }
+.skel i { display:flex; align-items:center; gap:12px; padding:12px 16px; border-top:1px solid #f0f0f4; }
+.skel i:first-child { border-top:0; }
+.skel i:before { content:''; width:36px; height:36px; border-radius:18px; background:#eceef2; flex:0 0 36px; }
+.skel i:after { content:''; height:12px; border-radius:6px; background:#eceef2; flex:0 1 55%; }
+.skel i:nth-child(even):after { flex-basis:40%; }
+.skel span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+/* Phone: names stop breaking mid-word on the trade block, and stop being cut to "Tink…" in the draft queue */
+.tbsal small { display:block; font-weight:400; font-size:12px; color:var(--mute); }
+@media (max-width: 480px) {
+  .rdrow.rdqr { flex-wrap:wrap; }
+  .rdrow.rdqr .rdinfo { flex:1 1 calc(100% - 100px); }
+  .rdrow.rdqr .rdbtns { margin-left:86px; }
 }
 </style>
 </head>
@@ -3746,20 +3774,21 @@ function lkAttGo(k) {
 }
 
 // ----- league / waivers / moves / other team -----
+function lkSkel(t) { return '<div class="skel" role="status"><span>' + t + '</span><i></i><i></i><i></i><i></i><i></i><i></i></div>'; }
 function lkRenderView() {
   var box = $('lkView'), t = LKV.tab;
   if (t === 'team') return;
   if (t === 'league') {
     if (LKV.viewTeam) { box.innerHTML = lkViewTeamHtml(); return; }
-    box.innerHTML = LKV.league ? lkLeagueHtml(LKV.league) : '<div class="empty">Loading the league…</div>';
+    box.innerHTML = LKV.league ? lkLeagueHtml(LKV.league) : lkSkel('Loading the league…');
   }
-  if (t === 'waivers') box.innerHTML = LKV.waivers ? lkWaiversHtml(LKV.waivers) : '<div class="empty">Loading waivers…</div>';
-  if (t === 'moves') box.innerHTML = LKV.moves ? lkMovesHtml(LKV.moves) : '<div class="empty">Loading transactions…</div>';
-  if (t === 'rules') box.innerHTML = LKV.rules ? lkRulesHtml(LKV.rules) : '<div class="empty">Loading the constitution…</div>';
+  if (t === 'waivers') box.innerHTML = LKV.waivers ? lkWaiversHtml(LKV.waivers) : lkSkel('Loading waivers…');
+  if (t === 'moves') box.innerHTML = LKV.moves ? lkMovesHtml(LKV.moves) : lkSkel('Loading transactions…');
+  if (t === 'rules') box.innerHTML = LKV.rules ? lkRulesHtml(LKV.rules) : lkSkel('Loading the constitution…');
   if (t === 'block') box.innerHTML = tbHtml();
   if (t === 'draft') box.innerHTML = rdHtml();
   if (t === 'comp') box.innerHTML = cdHtml();
-  if (t === 'commish') box.innerHTML = LKV.cm ? lkCmHtml(LKV.cm) : '<div class="empty">Loading the commissioner view…</div>';
+  if (t === 'commish') box.innerHTML = LKV.cm ? lkCmHtml(LKV.cm) : lkSkel('Loading the commissioner view…');
 }
 function lkLeagueHtml(L) {
   var cap = lkNum(L.cap) || 1;
@@ -3784,7 +3813,7 @@ function lkLeagueHtml(L) {
       var used = useP ? pjt.proj - lkNum(t.traded[0]) : lkNum(t.sal[0]) + lkNum(t.traded[0]), room = useP ? pjt.room : lkNum(t.room[0]), over = room < 0, me = t.code === CURTEAM;
       var st = TEAMSTYLE[t.code], pct = Math.max(0, Math.min(100, used / cap * 100));
       h += '<button type="button" class="tr' + (me ? ' me' : '') + '" data-lkteam="' + t.code + '">' + lkLogo(t.code) +
-        '<span class="tn"><b>' + esc(nm(t)) + (me ? '<span class="tag2 me">YOU</span>' : '') + (over ? '<span class="tag2">OVER CAP</span>' : '') + '</b>' +
+        '<span class="tn"><b>' + esc(nm(t)) + (me ? '<span class="tag2 me">YOU</span>' : '') + '</b>' +
         '<span class="bar"><span style="width:' + pct.toFixed(1) + '%;background:' + (over ? '#c81e1e' : (st ? st[1] : '#667085')) + '"></span></span></span>' +
         '<span class="tv"><span class="' + (over ? 'room neg' : '') + '">' + esc(useP ? lkM(room) : lkMoney(t.room[0])) + '</span><small>' + (useP ? 'w/ arb · ' : '') + esc(t.on40) + ' on 40</small></span></button>';
       if (LKV.lexp === t.code) {
@@ -3806,7 +3835,7 @@ function lkViewTeamHtml() {
   var D = LKV.view, code = LKV.viewTeam;
   var h = '<div class="vh"><button type="button" class="back" data-lkback="1">← League</button>' + lkLogo(code) + '<h2>' + esc(D ? D.teamName : (LKN[code] || code)) + '</h2>' +
     (code !== CURTEAM ? '<div class="pills"><button type="button" class="pill" data-lktradewith="' + code + '">Propose trade</button></div>' : '') + '</div>';
-  if (!D) return h + '<div class="empty">Loading their roster…</div>';
+  if (!D) return h + lkSkel('Loading their roster…');
   h += '<div class="lkpay">' + lkPayHtml(D) + '</div>';
   h += '<div class="lkctl"><div class="pills">' + lkPills(LKVF, 'view') + '</div></div>';
   return h + lkSecsHtml(D, LKVF, 'view', { FORTY: (D.forty ? D.forty + ' / 40' : '') });
@@ -3837,7 +3866,7 @@ function lkWaiversHtml(W) {
   if (!W.recent.length) h += '<div class="empty">No waiver results yet.</div>';
   W.recent.forEach(function (x) {
     h += '<div class="tr">' + lkLogo(x.team) + '<span class="tn"><b>' + esc(x.player) + '</b><span class="note" style="margin:0">DFA’d by ' + esc(LKN[x.team] || x.team) + ' · ' + esc(x.when) + '</span></span>' +
-      '<span class="tv"><span class="tag2 ' + (x.status === 'Claimed' ? 'or' : 'gr') + '">' + (x.by ? 'CLAIMED BY ' + esc(x.by) : esc(String(x.status).toUpperCase())) + '</span></span></div>';
+      '<span class="tv"><small>' + (x.by ? 'Claimed by ' + esc(x.by) : esc(x.status)) + '</small></span></div>';
   });
   return h;
 }
@@ -3878,7 +3907,7 @@ function lkPendHtml(P) {
     var open = !!LKV.mopen['p_' + x.id], vote = x.status === 'Veto vote';
     h += '<button type="button" class="tr" data-lkmopen="p_' + esc(x.id) + '">' + lkLogo(x.a) + '<span class="tn"><b>' + esc((LKN[x.a] || x.a) + ' / ' + (LKN[x.b] || x.b)) + '</b><span class="note" style="margin:0">' +
       (vote ? 'Veto vote' + (x.caller ? ' called by the ' + esc(LKN[x.caller] || x.caller) : '') + ' · closes ' : 'Processes ') + esc(x.procTxt) + (x.fee ? ' · waiting on the pick fee' : '') + (x.hold ? ' · on hold for roster room' : '') +
-      ' · tap to ' + (open ? 'hide' : 'see it') + '</span></span><span class="tv"><span class="tag2 ' + (vote ? 'or' : 'gr') + '">' + esc(String(x.status).toUpperCase()) + '</span></span></button>';
+      '</span></span><span class="tv">' + (vote ? '<span class="tag2 or">' + esc(x.status) + '</span>' : '') + '</span></button>';
     if (!open) return;
     h += '<div class="x"><div style="white-space:pre-wrap">' + esc(x.text) + '</div>';
     if (x.hold) h += '<div class="note" style="margin-top:8px;color:#9b1c1c"><b>On hold:</b> ' + esc(x.hold) + '. It processes on the first hourly run after the room is there.</div>';
@@ -3949,9 +3978,9 @@ function lkMovesHtml(M) {
     rows.forEach(function (x) {
       if (x.team !== tm) { tm = x.team; h += '<div class="gh">' + esc(LKN[x.team] || x.team) + '</div>'; }
       var un = x.status === 'Undone' || x.status === 'Voided' || x.status === 'Withdrawn';
-      var tg = '<span class="tag2 ' + (x.move === 'DFA' ? 'or' : 'gr') + '">' + esc(String(x.move).toUpperCase()) + '</span>';
+      var tg = x.move === 'DFA' ? '<span class="tag2 or">DFA</span>' : '';
       h += '<div class="tr" data-lkdet="' + esc(x.id) + '" style="cursor:pointer">' + lkLogo(x.team) + '<span class="tn"><b' + (un ? ' style="text-decoration:line-through;color:var(--mute)"' : '') + '>' + lkMpName(x) + '</b><span class="note" style="margin:0">' +
-        esc(x.move) + (x.from || x.to ? ' · ' + esc(x.from) + (x.to && x.to !== x.from ? ' → ' + esc(x.to) : '') : '') + ' · ' + esc(x.status) + '</span></span>' +
+        esc(x.move) + (x.from || x.to ? ' · ' + esc(x.from) + (x.to && x.to !== x.from ? ' → ' + esc(x.to) : '') : '') + (/^(Done|Processed)$/.test(x.status) ? '' : ' · ' + esc(x.status)) + '</span></span>' +
         '<span class="tv">' + tg + '<small>' + esc(x.t ? new Date(x.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '') + '</small></span></div>' + lkDetX(x);
     });
     return h;
@@ -3964,17 +3993,17 @@ function lkMovesHtml(M) {
     while (j < rows.length && rows[j].team === r.team && rows[j].move === r.move &&
       (rows[j].t ? new Date(rows[j].t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '') === d) j++;
     var n = j - i, undone = r.status === 'Undone' || r.status === 'Voided';
-    var tag = '<span class="tag2 ' + (r.move === 'DFA' ? 'or' : 'gr') + '">' + esc(String(r.move).toUpperCase()) + '</span>';
+    var tag = r.move === 'DFA' ? '<span class="tag2 or">DFA</span>' : '';
     if (n >= 3) {
       var key = r.id, open = !!LKV.mopen[key];
-      h += '<button type="button" class="tr" data-lkmopen="' + esc(key) + '">' + lkLogo(r.team) + '<span class="tn"><b>' + esc(r.move) + ' · ' + n + ' players</b><span class="note" style="margin:0">' +
-        esc(LKN[r.team] || r.team) + ' · tap to ' + (open ? 'hide' : 'see who') + '</span></span><span class="tv">' + tag + '<small>' + esc(new Date(rows[j - 1].t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) + '</small></span></button>';
+      h += '<button type="button" class="tr" data-lkmopen="' + esc(key) + '">' + lkLogo(r.team) + '<span class="tn"><b>' + esc(r.move) + ' · ' + n + ' players <span style="color:var(--mute);font-weight:400">' + (open ? '▴' : '▾') + '</span></b><span class="note" style="margin:0">' +
+        esc(LKN[r.team] || r.team) + '</span></span><span class="tv">' + tag + '<small>' + esc(new Date(rows[j - 1].t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) + '</small></span></button>';
       if (open) h += '<div class="x">' + rows.slice(i, j).map(lkMpName).join(', ') + '</div>';
     } else {
       for (var k = i; k < j; k++) {
         var x = rows[k], un = x.status === 'Undone' || x.status === 'Voided';
         h += '<div class="tr" data-lkdet="' + esc(x.id) + '" style="cursor:pointer">' + lkLogo(x.team) + '<span class="tn"><b' + (un ? ' style="text-decoration:line-through;color:var(--mute)"' : '') + '>' + lkMpName(x) + '</b><span class="note" style="margin:0">' +
-          esc(LKN[x.team] || x.team) + ' · ' + esc(x.move) + (x.from || x.to ? ' · ' + esc(x.from) + (x.to && x.to !== x.from ? ' → ' + esc(x.to) : '') : '') + ' · ' + esc(x.status) + '</span></span>' +
+          esc(LKN[x.team] || x.team) + ' · ' + esc(x.move) + (x.from || x.to ? ' · ' + esc(x.from) + (x.to && x.to !== x.from ? ' → ' + esc(x.to) : '') : '') + (/^(Done|Processed)$/.test(x.status) ? '' : ' · ' + esc(x.status)) + '</span></span>' +
           '<span class="tv">' + tag + '<small>' + esc(x.t ? new Date(x.t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '') + '</small></span></div>' + lkDetX(x);
       }
     }
@@ -5142,7 +5171,7 @@ function cmNudgeBtn(key, label) {
 }
 function lkCmHtml(D) {
   if (!D || D.off) return '<div class="empty">The commissioner view isn’t available on this link.</div>';
-  var h = '<div class="vh"><h2>Commish</h2><span class="note" style="margin:0">Updated ' + esc(D.at) + ' · only admin teams see this tab</span>' +
+  var h = '<div class="vh"><h2>Commish</h2><span class="note" style="margin:0">Updated ' + esc(D.at) + '</span>' +
     '<div class="acts" style="margin:8px 0 0"><button type="button" data-cmrefresh="1">Refresh</button>' +
     (D.link ? '<a class="cmbtn" href="' + esc(D.link) + '" target="_blank" rel="noopener">Open commissioner link</a>' : '') +
     (D.sheet ? '<a class="cmbtn ghost" href="' + esc(D.sheet) + '" target="_blank" rel="noopener">League sheet ↗</a>' : '') + '</div>' +
@@ -5716,10 +5745,10 @@ function tbHs(p) {
 function tbShort(n) { var w = String(n || '').split(/\s+/); return w.length > 1 ? w[0].charAt(0) + '. ' + w.slice(1).join(' ') : n; }
 function tbHtml() {
   var D = TB.data;
-  if (!D) return '<div class="empty">Loading the trade block…</div>';
+  if (!D) return lkSkel('Loading the trade block…');
   if (D.off) return '<div class="empty">The trade block isn’t on for your team yet.</div>';
   var mineOn = D.teams.some(function (b) { return b.team === D.me; });
-  var h = '<div class="vh"><h2>Trade Block</h2><span class="note" style="margin:0">Who’s available around the league.</span>';
+  var h = '<div class="vh"><h2>Trade Block</h2>';
   h += '<div class="pills" style="margin-top:8px"><button type="button" class="pill' + (TB.edit ? ' on' : '') + '" data-tbedit="1">' + (TB.edit ? 'Close editor' : mineOn ? 'Edit my block' : 'Add my block') + '</button></div></div>';
   if (TB.msg) h += '<div class="msg ' + (TB.msg.ok ? 'done' : 'bad') + '" style="margin:12px 16px">' + esc(TB.msg.msg) + '</div>';
   if (TB.edit) h += tbEditHtml();
@@ -5736,14 +5765,14 @@ function tbHtml() {
     var me = b.team === D.me;
     h += '<div class="tbt">';
     h += '<div class="tbh">' + (b.logo ? '<img class="tblogo" alt="" src="https://midfield.mlbstatic.com/v1/team/' + encodeURIComponent(b.logo) + '/spots/96" onerror="this.remove()">' : '') +
-      '<div><b>' + esc(LKN[b.team] || b.team) + (me ? ' <span class="tbyou">You</span>' : '') + '</b><span>Last updated: ' + esc(tbWhen(b.at)) + '</span></div></div>';
+      '<div><b>' + esc(LKN[b.team] || b.team) + (me ? ' <span class="tbyou">You</span>' : '') + '</b><span>Updated ' + esc(tbWhen(b.at)) + '</span></div></div>';
     if (b.note) h += '<div class="tbnote">' + esc(b.note) + '</div>';
     if (b.players.length || b.picks.length) {
       h += '<div class="tbbox"><div class="tbbh off">Players offered</div>';
       b.players.forEach(function (p) {
         var pos = String(p.pos || '').split(/[,\/]/)[0];
-        h += '<div class="tbp"><span class="tbpos">' + esc(pos) + '</span>' + tbHs(p) + '<div class="nm"><b>' + esc(tbShort(p.n)) + '</b><span>' + esc([p.pos, p.mlb].filter(String).join(' - ')) + '</span></div>' +
-          (p.r5 ? '<div class="tbsal"><span class="tbr5">R5' + (String(p.r5).length > 1 ? ' ' + esc(p.r5) : '') + '</span></div>' : p.sal ? '<div class="tbsal">' + esc(lkMoney(p.sal)) + '</div>' : '') +
+        h += '<div class="tbp"' + (me ? '' : ' data-tvfor="' + esc(b.team) + '" data-tvv="' + esc(p.v) + '"') + '><span class="tbpos">' + esc(pos) + '</span>' + tbHs(p) + '<div class="nm"><b>' + esc(tbShort(p.n)) + '</b><span>' + esc([p.pos, p.mlb].filter(String).join(' - ')) + '</span></div>' +
+          (p.r5 ? '<div class="tbsal"><span class="tbr5">R5' + (String(p.r5).length > 1 ? ' ' + esc(p.r5) : '') + '</span></div>' : p.sal ? '<div class="tbsal">' + esc(lkMoney(p.sal)).replace(' · ', '<small>') + (/ · /.test(p.sal) ? '</small>' : '') + '</div>' : '') +
           (me ? '' : '<button type="button" class="small tbtr" data-tvfor="' + esc(b.team) + '" data-tvv="' + esc(p.v) + '" aria-label="Trade for ' + esc(p.n) + '">Trade</button>') + '</div>';
       });
       b.picks.forEach(function (p) { h += '<div class="tbp"><span class="tbpos pk">Pick</span><div class="nm"><b>' + esc(p.label) + '</b></div></div>'; });
@@ -6130,7 +6159,7 @@ function rdCanPick() {
 }
 function rdHtml() {
   var D = RD.d;
-  if (!D) return '<div class="empty">Loading the Rule 5 Draft…</div>';
+  if (!D) return lkSkel('Loading the Rule 5 Draft…');
   if (D.off) return '<div class="empty">The Rule 5 Draft isn’t on for your team yet.</div>';
   var h = '<div class="vh"><h2>Rule 5 Draft' + (D.practice ? ' (practice)' : '') + '</h2><span class="note" style="margin:0">' + esc(D.rounds) + ' rounds max · ' + (D.practice ? esc(D.clockMin) + ' minutes' : esc(D.clockH) + ' hours') + ' a pick · clock pauses midnight to 8 AM ET</span></div>';
   if (D.practice) h += '<div class="msg warn" style="margin:10px 12px 0">Practice draft for the admin teams. Picks are saved to a separate practice tab. Nobody moves on the sheet, nothing is tagged, and nothing goes to Fantrax.</div>';
@@ -6186,8 +6215,8 @@ function rdPlayersHtml() {
 function rdRowHtml(p) {
   var D = RD.d, inQ = D.me && D.me.queue.indexOf(p.id) >= 0, can = rdCanPick() && !p.taken;
   var h = '<div class="rdp"><div class="rdrow" data-rdopen="' + esc(p.id) + '">' + tbHs({ n: p.n, m: p.m, e: p.e }) +
-    '<div class="rdinfo"><b>' + esc(p.n) + '</b><span>' + rdMlbLogo(p.mlb) + ' ' + esc([p.pos, p.mlb, p.age ? 'Age ' + p.age : ''].filter(String).join(' · ')) + '</span>' +
-    '<span style="margin-top:3px"><span class="rdtag">From ' + esc(p.team) + '</span>' + (/off 40/i.test(p.sec) ? '<span class="rdtag off">Off 40</span>' : '') + (p.r5 ? '<span class="rdtag r5">R5 ' + esc(p.r5) + '</span>' : '') + (p.taken ? '<span class="rdtag tk">Taken by ' + esc(p.taken) + '</span>' : '') + '</span></div>' +
+    '<div class="rdinfo"><b>' + esc(p.n) + '</b><span>' + rdMlbLogo(p.mlb) + ' ' + esc([p.pos, p.mlb, p.age ? 'Age ' + p.age : '', 'from ' + p.team].filter(String).join(' · ')) + '</span>' +
+    '<span style="margin-top:3px">' + (/off 40/i.test(p.sec) ? '<span class="rdtag off">Off 40</span>' : '') + (p.r5 ? '<span class="rdtag r5">R5 ' + esc(p.r5) + '</span>' : '') + (p.taken ? '<span class="rdtag tk">Taken by ' + esc(p.taken) + '</span>' : '') + '</span></div>' +
     '<div class="rdbtns">' + (p.taken ? '' : '<button type="button" class="q' + (inQ ? ' on' : '') + '" data-rdqt="' + esc(p.id) + '" aria-label="' + (inQ ? 'Remove from queue' : 'Add to queue') + '">' + (inQ ? '✓' : '+') + '</button>') +
     (can ? '<button type="button" data-rdpick="' + esc(p.id) + '">Pick</button>' : '') + '</div></div>';
   if (RD.conf === p.id) h += '<div class="rdconf">Take ' + esc(p.n) + ' from the ' + esc(rdNm(p.team)) + '? <button type="button" data-rdyes="' + esc(p.id) + '"' + (RD.busy ? ' disabled' : '') + '>' + (RD.busy ? 'Saving…' : 'Yes, take him') + '</button><button type="button" class="no" data-rdno="1">Cancel</button></div>';
@@ -6211,7 +6240,7 @@ function rdQueueHtml() {
   h += '<div class="rdlist" style="margin-top:8px">';
   ids.forEach(function (id, i) {
     var p = by[id];
-    h += '<div class="rdp"><div class="rdrow" style="cursor:default"><span style="flex:0 0 22px;font-weight:700;color:var(--mute)">' + (i + 1) + '</span>' + tbHs({ n: p.n, m: p.m, e: p.e }) +
+    h += '<div class="rdp"><div class="rdrow rdqr" style="cursor:default"><span style="flex:0 0 22px;font-weight:700;color:var(--mute)">' + (i + 1) + '</span>' + tbHs({ n: p.n, m: p.m, e: p.e }) +
       '<div class="rdinfo"><b' + (p.taken ? ' style="text-decoration:line-through;color:var(--mute)"' : '') + '>' + esc(p.n) + '</b><span>' + esc([p.pos, p.mlb, 'from ' + p.team].join(' · ')) + (p.taken ? ' · taken by ' + esc(p.taken) : '') + '</span></div>' +
       '<div class="rdbtns"><button type="button" class="q" data-rdup="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="q" data-rddn="' + i + '" aria-label="Move down"' + (i < ids.length - 1 ? '' : ' disabled') + '>↓</button><button type="button" class="q" data-rdqt="' + esc(id) + '" aria-label="Remove">✕</button>' +
       (rdCanPick() && !p.taken ? '<button type="button" data-rdpick="' + esc(id) + '">Pick</button>' : '') + '</div></div>' +
@@ -6397,7 +6426,7 @@ function cdCanPick() {
 function cdMyKey() { var D = CD.d; return D.status === 'live' && D.cur >= 0 && D.slots[D.cur].team === D.team ? D.slots[D.cur].key : D.me.makeup; }
 function cdHtml() {
   var D = CD.d;
-  if (!D) return '<div class="empty">Loading comp picks…</div>';
+  if (!D) return lkSkel('Loading comp picks…');
   if (D.off) return '<div class="empty">Comp picks aren’t on for your team yet.</div>';
   var h = '<div class="vh"><h2>' + esc(D.year) + ' comp picks</h2><span class="note" style="margin:0">End of FYPD rounds, made here once that round is over on Fantrax · ' + esc(D.clockH) + ' hours a pick · clock pauses midnight to 8 AM ET</span></div>';
   h += '<div class="rdtop">' + cdTopHtml() + '</div>';
@@ -6486,7 +6515,7 @@ function cdQueueHtml() {
   h += '<div class="rdlist" style="margin-top:8px">';
   ids.forEach(function (id, i) {
     var p = by[id];
-    h += '<div class="rdp"><div class="rdrow" style="cursor:default"><span style="flex:0 0 22px;font-weight:700;color:var(--mute)">' + (i + 1) + '</span>' + tbHs({ n: p.n, m: p.m, e: p.e }) +
+    h += '<div class="rdp"><div class="rdrow rdqr" style="cursor:default"><span style="flex:0 0 22px;font-weight:700;color:var(--mute)">' + (i + 1) + '</span>' + tbHs({ n: p.n, m: p.m, e: p.e }) +
       '<div class="rdinfo"><b>' + esc(p.n) + '</b><span>' + esc([p.pos, p.mlb].join(' · ')) + '</span></div>' +
       '<div class="rdbtns"><button type="button" class="q" data-cdup="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="q" data-cddn="' + i + '" aria-label="Move down"' + (i < ids.length - 1 ? '' : ' disabled') + '>↓</button><button type="button" class="q" data-cdqt="' + esc(id) + '" aria-label="Remove">✕</button>' +
       (cdCanPick() ? '<button type="button" data-cdpick="' + esc(id) + '">Pick</button>' : '') + '</div></div>' +
