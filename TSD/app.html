@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 32c27f2cd843b4cf for TSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html ea09f1e38c9cd6bb for TSD.
 (function () {
-  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = '32c27f2cd843b4cf';
+  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = 'ea09f1e38c9cd6bb';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -274,9 +274,9 @@
   @media (max-width: 999px) { .lkchip { flex-basis:100%; } }
   .lkslot .trade.twait { border:0; padding:0; margin:0; } .lkslot .twh { display:none; } .lkslot > .card > label:first-of-type { margin-top:0; }
   #lkSide[data-p=fa] .aglist { max-height:none; }
-  /* cards on their own page: Free agency, Make a move, Trades, Contract calculator (LKPAGES) */
-  #lkSide[data-p] > .card, #lkSide.fa:not([data-p]) > :is(#agCard, #iaCard, #ccCard) { display:none; }
-  #lkSide[data-p=fa] > :is(#agCard, #iaCard, #ccCard):not(.hide), #lkSide[data-p=mv] > :is(#mvCard, #rcCard), #lkSide[data-p=tr] > #trCard, #lkSide[data-p=cc] > #ccCard:not(.hide) { display:block; }
+  /* cards on their own page: Free agency, Make a move, Trades, Contract calculator, Draft lottery (LKPAGES) */
+  #lkSide[data-p] > .card, #lkSide.fa:not([data-p]) > :is(#agCard, #iaCard, #ccCard), #lkSide.lt:not([data-p]) > #ltCard { display:none; }
+  #lkSide[data-p=fa] > :is(#agCard, #iaCard, #ccCard):not(.hide), #lkSide[data-p=mv] > :is(#mvCard, #rcCard), #lkSide[data-p=tr] > #trCard, #lkSide[data-p=cc] > #ccCard:not(.hide), #lkSide[data-p=lt] > #ltCard:not(.hide) { display:block; }
   #lkSide[data-p=mv] .pgh { display:block; }
   #lkSide[data-p=cc] #ccToggle { display:none; }
   #lkSide[data-p] > .card { margin-top:0; }
@@ -341,6 +341,7 @@
     body.lkon main > #lkSide { grid-row:4; grid-column:2; }
     body.lkon main > #lkView { grid-row:5; }
     body.lkon main > #lkSide[data-p] { grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) 400px; column-gap:20px; align-items:start; }
+    body.lkon main > #lkSide[data-p=lt] { grid-template-columns:minmax(0,720px); }
     body.lkon #lkSide[data-p] > .card { grid-column:1; }
     body.lkon #lkSide[data-p] > #ccCard { grid-column:2; grid-row:1 / span 3; }
     body.lkon .lknav { position:static; background:transparent; border:0; padding:0; margin-bottom:14px; justify-content:flex-start; }
@@ -440,6 +441,9 @@
   .tvi .nm span, .tvrow .nm span { font-size:12px; color:var(--mute); }
   .tvx { width:30px !important; height:30px; margin:0 !important; padding:0 !important; border-radius:15px; background:#f2f2f6 !important; color:#444 !important; border:0 !important; font-size:18px; line-height:1; flex:0 0 30px; }
   .tvpk { flex:0 0 40px; font-size:12px; font-weight:700; text-align:center; color:#44444e; }
+  .tvaf { padding:10px 12px; border:1px solid var(--line); border-radius:12px; margin-top:8px; font-size:14px; }
+  .tvaf > div:first-child { display:flex; justify-content:space-between; gap:8px; } .tvaf .bad { color:var(--bad); }
+  .tvay { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:8px; font-weight:600; font-variant-numeric:tabular-nums; } .tvay small { display:block; font-size:12px; font-weight:500; color:var(--mute); }
   .tvnote { padding:10px 12px; font-size:13px; color:var(--mute); border-top:1px solid var(--line2); }
   .tvadd { display:flex; gap:6px; flex-wrap:wrap; padding:8px 12px; border-top:1px solid var(--line2); }
   .tvadd button.small { margin:0; }
@@ -646,6 +650,7 @@ html body .lkv .pills.seg.plseg .pill.on { background:transparent; box-shadow:no
     <button type="button" data-lktab="comp" id="lkCdBtn" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"></path><path d="M12 10v6"></path><path d="M9 13h6"></path></svg>Comp picks</button>
     <button type="button" data-lktab="rules" id="lkRulesBtn" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v16H5.5A1.5 1.5 0 0 0 4 20.5z"></path><path d="M4 20.5A1.5 1.5 0 0 0 5.5 22H20"></path><path d="M8 7h8M8 11h6"></path></svg>Rules</button>
     <button type="button" data-lktab="commish" id="lkCmBtn" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></svg>Commish</button>
+    <button type="button" data-lktab="lt" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Draft lottery</button>
     <button type="button" data-lktab="mv" class="tool"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Make a move</button>
     <button type="button" data-lktab="tr" class="tool"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13"/></svg>Trades</button>
     <button type="button" data-lktab="cc" class="tool"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>Contract calculator</button>
@@ -2016,7 +2021,7 @@ function ltRender() {
   if (LT_RP) LT = ltRpView();
   var on = !!(LT && LT.on);
   // Dec 2, 2026: from an hour before the draw to an hour after, the card sits at the top of the page (on every tab);
-  // the rest of the time it sits at the bottom of My Team (Nov 16, 2026)
+  // before that it's under Also open on My Team, and after that it's under More until the draft (Dec 26, 2026)
   var ltc = $('ltCard'), main = document.querySelector('main'), side = $('lkSide'), nav = $('lkNav');
   var tw = on ? ltTopWin() : null, tn = Date.now() + LTOFF;
   var top = !!(on && tn >= tw.from && tn < tw.to && side && main && nav);
@@ -2024,7 +2029,7 @@ function ltRender() {
   if (ltc && top && ltc.previousElementSibling !== nav) main.insertBefore(ltc, nav.nextSibling);
   else if (ltc && !top && ltc.parentNode.id !== 'lkSlot') { var home = side || ltc.parentNode; if (home && home.lastElementChild !== ltc) home.appendChild(ltc); }
   show('ltCard', on);
-  var attK = [on, top, !!(LT && LT.order)].join(); if (attK !== LT_ATT) { LT_ATT = attK; if (LK) lkRenderAtt(); }
+  var attK = [on, top, !!(LT && LT.order)].join(); if (attK !== LT_ATT) { LT_ATT = attK; ltSync(); if (LK) lkRenderAtt(); }
   if (!on) return;
   ltPreload();
   var now = Date.now() + LTOFF, h = '';
@@ -2074,7 +2079,7 @@ function ltRender() {
     LT_LASTPICK = last ? last.pick : 0;
   } else {
     if (LT_RP) { LT = LT_RP.full; LT_RP = null; LT_SAWLIVE = false; $('ltTitle').textContent = LT.year + ' FYPD Draft Lottery' + (LT.test ? ' (practice)' : ''); }
-    if (now < tw.to) LTT = setTimeout(ltRender, tw.to - now + 50); // back to the bottom of My Team when the hour is up
+    if (now < tw.to) LTT = setTimeout(ltRender, tw.to - now + 50); // off the top of the page and under More when the hour is up
     var top = LT.order[0];
     if (LT.revealed && LT.revealed.length) h += '<button type="button" class="ltrp" data-lt="replay">&#9654; Watch the Replay</button>';
     if (one) { LT_LASTPICK = 1; h += ltHero(one, true); }
@@ -3356,19 +3361,27 @@ function lkOff() {
 // ----- My Team on phones (Dec 26, 2026): to-dos open in place and nothing sits under the roster -----
 // The action cards live in #lkSide. On computers they stay beside the roster. On phones a card shows inside the to-do
 // that opened it, or on its own page. It's moved, never copied, so what's typed in it and its buttons keep working.
-var LKPAGES = { fa: 1, mv: 1, tr: 1, cc: 1 };
+var LKPAGES = { fa: 1, mv: 1, tr: 1, cc: 1, lt: 1 };
 var LKWIDE = window.matchMedia('(min-width: 1000px)');
 var LKATT = { open: '', item: null, at: 0, quiet: false, order: [], lists: [[], []] };
 function lkFaOn() { return !!((FA && FA.on) || (typeof IA !== 'undefined' && IA && IA.on)); }
 function lkFaKnown() { return !!FA && (lkFaOn() || typeof IA === 'undefined' || !!IA); }
+/** Dec 26, 2026 (Tyler): once the lottery is over its results have their own page, listed under More until the draft. */
+function ltDone() { return !!(LT && LT.on && (LT.order || LT_RP)) && !document.body.classList.contains('lttop'); }
+function ltSync() {
+  if (!document.body.classList.contains('lkon')) return;
+  if (LKV.tab === 'lt') { if (LT && !ltDone()) lkTab('team'); else show('lkView', !LT); }
+  lkToolNav(); lkSideFit();
+}
 function lkToolNav() {
-  var on = lkFaOn(), set = function (t, v) { var b = $('lkNav').querySelector('[data-lktab="' + t + '"]'), d = v && !BOOT.ro ? '' : 'none'; if (b.style.display !== d) b.style.display = d; };
-  set('fa', on || (LKV.tab === 'fa' && !lkFaKnown())); set('mv', true); set('tr', true); set('cc', !on);
+  var on = lkFaOn(), set = function (t, v) { var b = $('lkNav').querySelector('[data-lktab="' + t + '"]'), d = v && (!BOOT.ro || t === 'lt') ? '' : 'none'; if (b.style.display !== d) b.style.display = d; };
+  set('fa', on || (LKV.tab === 'fa' && !lkFaKnown())); set('mv', true); set('tr', true); set('cc', !on); set('lt', ltDone() || (LKV.tab === 'lt' && !LT));
 }
 /** Which cards #lkSide shows: beside the roster on a computer, one page's cards, or nothing. */
 function lkSideFit() {
   var t = LKV.tab, sd = $('lkSide'); if (!sd || !document.body.classList.contains('lkon')) return;
   if (LKPAGES[t]) sd.setAttribute('data-p', t); else sd.removeAttribute('data-p');
+  sd.classList.toggle('lt', ltDone());
   sd.classList.toggle('fa', lkFaOn()); // while free agency is on it has its own tab
   sd.style.display = LKPAGES[t] || (t === 'team' && LKWIDE.matches) ? '' : 'none';
 }
@@ -3433,25 +3446,25 @@ function lkAttQuiet(items) {
   });
   if (!has('opt') && S && S.opt && lkUp('optCard')) q.push(['opt', S.opt.year + ' team options', 'All decided. Change them until the deadline', 'quiet']);
   if (!has('ft') && lkUp('ftCard')) q.push(['ft', 'Franchise tag contract', ((FT && FT.list) || []).some(function (x) { return x.st === 'Waiting'; }) ? 'Waiting on a commissioner' : 'Enter it once he signs', 'quiet']);
-  var T = ((S && S.trades) || []).filter(function (t) { return !(t.status === 'Proposed' && t.side === 'B'); });
+  var T = ((S && S.trades) || []).filter(function (t) { return (t.status === 'Proposed' && t.side === 'A') || t.status === 'Confirmed' || t.status === 'Veto vote'; }); // finished trades are on the Trades page
   if (T.length) q.push(['trades', T.length === 1 ? 'Your trade' : 'Your trades (' + T.length + ')', T.slice(0, 3).map(function (t) {
     var o = t.side === 'A' ? t.b : t.a;
     return (LKN[o] || o) + ': ' + (t.status === 'Proposed' ? 'waiting on them' : t.status === 'Confirmed' && t.processes ? 'processes ' + t.processes : String(t.status).toLowerCase());
   }).join(' · '), 'quiet']);
-  if (LT && LT.on && lkUp('ltCard')) q.push(['lt', LT.year + ' FYPD Draft Lottery', LT.order ? 'See the results' : LT.at || '', 'quiet']);
+  if (LT && LT.on && !ltDone() && lkUp('ltCard')) q.push(['lt', LT.year + ' FYPD Draft Lottery', LT.at || '', 'quiet']);
   return q;
 }
 
 // Bottom bar on phones (Dec 6, 2026): the 4 most-used sections that are switched on stay on the bar, the rest go under More.
 // The Draft tab jumps onto the bar whenever it's showing.
-var LK_NAVPRI = ['team', 'league', 'draft', 'fa', 'comp', 'moves', 'waivers', 'block', 'rules', 'commish', 'mv', 'tr', 'cc'];
+var LK_NAVPRI = ['team', 'league', 'draft', 'fa', 'comp', 'moves', 'waivers', 'block', 'rules', 'commish', 'lt', 'mv', 'tr', 'cc'];
 function lkNavFit() {
   var nav = $('lkNav'); if (!nav) return;
   var bs = [].slice.call(nav.querySelectorAll('button[data-lktab]'));
   var avail = bs.filter(function (b) { return b.style.display !== 'none'; });
   avail.sort(function (a, b) { return LK_NAVPRI.indexOf(a.getAttribute('data-lktab')) - LK_NAVPRI.indexOf(b.getAttribute('data-lktab')); });
-  // Comp picks (Tyler, Dec 10 2026) and the tools (Dec 26 2026) always sit under More
-  var main = avail.filter(function (b) { return b.getAttribute('data-lktab') !== 'comp' && !b.classList.contains('tool'); });
+  // Comp picks (Tyler, Dec 10 2026), the lottery and the tools (Dec 26 2026) always sit under More
+  var main = avail.filter(function (b) { return ['comp', 'lt'].indexOf(b.getAttribute('data-lktab')) < 0 && !b.classList.contains('tool'); });
   var keep = main.length > 5 || main.length < avail.length ? main.slice(0, 4) : main, more = false, moreOn = false;
   bs.forEach(function (b) {
     var o = keep.indexOf(b) < 0 && avail.indexOf(b) >= 0;
@@ -3486,7 +3499,8 @@ function lkMenuOpen() {
 function lkTab(t) {
   if (t === 'cc' && lkFaOn()) t = 'fa';
   if (t === 'fa' && lkFaKnown() && !lkFaOn()) t = 'team';
-  if (LKWIDE.matches && LKPAGES[t] && t !== 'fa') t = 'team'; // computers have these cards beside the roster
+  if (t === 'lt' && LT && !ltDone()) t = 'team';
+  if (LKWIDE.matches && LKPAGES[t] && t !== 'fa' && t !== 'lt') t = 'team'; // computers have these cards beside the roster
   LKV.tab = t;
   try { sessionStorage.setItem(LKTABKEY, t); } catch (e) {}
   usEnter(t);
@@ -3504,7 +3518,7 @@ function lkTab(t) {
   show('lkView', !team && !LKPAGES[t]);
   if (team) { show('lkView', false); lkRender(); return; }
   show('lkAtt', false);
-  if (LKPAGES[t]) { if (t === 'cc' && !CC.open) ccToggle(true); if (t === 'fa') lkFaWait(); return; }
+  if (LKPAGES[t]) { if (t === 'cc' && !CC.open) ccToggle(true); if (t === 'fa') lkFaWait(); if (t === 'lt' && !LT) { $('lkView').innerHTML = lkSkel('Loading the lottery…'); show('lkView', true); } return; }
   lkRenderView();
   if ((t === 'league' || t === 'waivers' || t === 'moves') && AB_OLD.lg && !AB_PEND.lg) { var lt = CURTEAM; abBatch(function () { abLg(lt); }); } // Dec 3, 2026: refresh the phone copy, one request
   var lgWait = AB_PEND.lg;
@@ -6160,6 +6174,30 @@ function tvSideHtml(side) {
     '<button type="button" class="small" data-tvcash="' + side + '">+ Cap money</button></div></div>';
   return h;
 }
+/** Each team's cap room and 40-man count once this trade goes through: salaries, cap money sent, and who moves. */
+function tvAfterHtml() {
+  var A = LK, B = TV.them; if (!A || !A.pay || !A.pay.room || !B || !B.pay || !B.pay.room) return '';
+  var ys = tvYears(), on40 = { ACTIVE: 1, FORTY: 1, IL: 1 }, any = false;
+  var sum = function (side) {
+    var D = tvSideData(side), out = { m: ys.map(function () { return 0; }), n: 0 };
+    D.secs.forEach(function (s) { if (s.key !== 'RELEASED') s.rows.forEach(function (p) {
+      if (TV[side].p.indexOf(p.v) < 0) return;
+      any = true; if (on40[s.key]) out.n++;
+      ys.forEach(function (y, i) { var x = p.sal && p.sal[(D.years || []).indexOf(y)]; if (lkIsMoney(x)) out.m[i] += lkNum(x); });
+    }); });
+    // cap money sent leaves the sender's room and adds to the other team's, so it counts like salary going the other way
+    TV[side].cash.forEach(function (c) { var i = ys.indexOf(String(c.year)), n = Math.round(lkNum(c.amount)); if (i >= 0 && n > 0) { any = true; out.m[i] -= n; } });
+    return out;
+  };
+  var g = sum('give'), r = sum('get'); if (!any) return '';
+  var row = function (code, D, n0, out, inn) {
+    var n = n0 - out.n + inn.n;
+    return '<div class="tvaf"><div><b>' + esc(LKN[code] || code) + '</b><span' + (n > 40 ? ' class="bad"' : '') + '>40-man: ' + n + ' of 40' + (n > 40 ? ', ' + (n - 40) + ' over' : '') + '</span></div><div class="tvay">' +
+      ys.map(function (y, i) { var v = lkNum(D.pay.room[(D.years || []).indexOf(y)]) + out.m[i] - inn.m[i]; return '<div><small>' + esc(y) + '</small><span' + (v < 0 ? ' class="bad"' : '') + '>' + esc(lkM(v)) + '</span></div>'; }).join('') + '</div></div>';
+  };
+  return '<div class="gh" style="margin-top:12px">Cap room after this trade</div>' + row(CURTEAM, A, S && S.counts ? S.counts.forty : lkNum(A.forty), g, r) + row(TV.other, B, lkNum(B.forty), r, g);
+}
+function tvAfter() { var b = $('tvAfter'); if (b && TV) b.innerHTML = tvAfterHtml(); }
 function tvPickerHtml() {
   var side = TV.pick, S2 = TV[side], team = tvSideTeam(side), q = TV.q.trim().toLowerCase();
   var h = '<div class="tvhd"><button type="button" class="tvback" data-tvdone="1">‹ Done</button><b>' + esc(side === 'get' ? 'From the ' + (LKN[team] || team) : 'From your team') + '</b><span class="ct">' + (S2.p.length + S2.k.length) + ' picked</span></div>';
@@ -6231,7 +6269,7 @@ function tvRender() {
     box.innerHTML = h; return;
   }
   if (S && S.tradesOpen === false) h += '<div class="msg bad">Trading is closed right now.</div>';
-  h += tvOpenOffers() + tvSideHtml('get') + tvSideHtml('give') + tvR5Note();
+  h += tvOpenOffers() + tvSideHtml('get') + tvSideHtml('give') + '<div id="tvAfter" aria-live="polite">' + tvAfterHtml() + '</div>' + tvR5Note();
   h += '<div class="gh" style="margin-top:12px">Why you accept this trade</div><textarea id="tvReason" aria-label="Why you accept this trade" rows="2" placeholder="A sentence or two. The league requires it.">' + esc(TV.reason) + '</textarea>';
   var lkn = tvLockedNames();
   if (lkn.length) h += '<div class="msg bad">' + esc(lkn.join(', ')) + (lkn.length === 1 ? ' can’t' : ' can’t') + ' be traded until June 1. Take ' + (lkn.length === 1 ? 'him' : 'them') + ' out to send this trade.</div>';
@@ -6297,12 +6335,12 @@ function tvSend() {
     if (t.id === 'tvReason') { TV.reason = t.value; return; }
     if (t.id === 'tvQ') { TV.q = t.value; var pos = t.selectionStart; tvRender(); var q2 = $('tvQ'); if (q2) { q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (er) {} } return; }
     var c = t.getAttribute && t.getAttribute('data-tvc');
-    if (c) { var m = c.split('|'); var row = TV[m[0]].cash[Number(m[1])]; if (row) row[m[2]] = t.value; }
+    if (c) { var m = c.split('|'); var row = TV[m[0]].cash[Number(m[1])]; if (row) row[m[2]] = t.value; tvAfter(); }
   });
   document.addEventListener('change', function (e) {
     if (!TV || !e.target || !e.target.getAttribute) return;
     var c = e.target.getAttribute('data-tvc');
-    if (c) { var m = c.split('|'); var row = TV[m[0]].cash[Number(m[1])]; if (row) row[m[2]] = e.target.value; }
+    if (c) { var m = c.split('|'); var row = TV[m[0]].cash[Number(m[1])]; if (row) row[m[2]] = e.target.value; tvAfter(); }
   });
   document.addEventListener('keydown', function (e) { if (TV && e.key === 'Escape') { if (TV.pick) { TV.pick = ''; tvRender(); } else tvClose(); } });
 })();
