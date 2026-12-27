@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html f22ccc23d39b7f84 for OSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 7c3d108ed9a5e2b1 for OSD.
 (function () {
-  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = 'f22ccc23d39b7f84';
+  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '7c3d108ed9a5e2b1';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -330,6 +330,7 @@
     .lknav.hasmore #lkMoreBtn { display:flex; }
   }
   @media (min-width: 1000px) { .lkmenu, .lknav .tool { display:none !important; } }
+  @media (max-width: 999px) { header #signOut { display:none !important; } } /* Dec 26, 2026: phones sign out from More */
   @media (min-width: 1000px) {
     body.lkon { padding-bottom:0; }
     body.lkon main { max-width:1280px; display:grid; grid-template-columns:minmax(0,1fr) 400px; column-gap:20px; align-items:start; }
@@ -988,10 +989,12 @@ function initLeagueSwitch() {
 }
 
 // Nov 25, 2026: sign out (only shown when signed in with a Slack code, not on an old team link).
+var SO_ON = false; // signed in with a Slack code, so Sign out is offered (header on computers, More on phones)
 function initSignOut() {
   if (!/^[0-9a-f]{64}$/.test(String(BOOT.k || ''))) return;
   var b = $('signOut');
   b.classList.remove('hide');
+  SO_ON = true; if (typeof lkNavFit === 'function') lkNavFit();
   b.onclick = function () {
     if ($('soBox')) return;
     var box = document.createElement('div');
@@ -3324,7 +3327,8 @@ function lkNavFit() {
   avail.sort(function (a, b) { return LK_NAVPRI.indexOf(a.getAttribute('data-lktab')) - LK_NAVPRI.indexOf(b.getAttribute('data-lktab')); });
   // Comp picks (Tyler, Dec 10 2026), the lottery and the tools (Dec 26 2026) always sit under More
   var main = avail.filter(function (b) { return ['comp', 'lt'].indexOf(b.getAttribute('data-lktab')) < 0 && !b.classList.contains('tool'); });
-  var keep = main.length > 5 || main.length < avail.length ? main.slice(0, 4) : main, more = false, moreOn = false;
+  // Dec 26, 2026: on phones Sign out lives at the bottom of More, so a signed-in phone always has More
+  var keep = main.length > 5 || main.length < avail.length || (SO_ON && main.length === 5) ? main.slice(0, 4) : main, more = SO_ON, moreOn = false;
   bs.forEach(function (b) {
     var o = keep.indexOf(b) < 0 && avail.indexOf(b) >= 0;
     if (b.classList.contains('ovf') !== o) b.classList.toggle('ovf', o);
@@ -3344,6 +3348,13 @@ function lkMenuOpen() {
       var x = b.cloneNode(true); x.removeAttribute('id'); x.removeAttribute('style'); x.classList.remove('ovf', 'tool'); x.setAttribute('role', 'menuitem'); m.appendChild(x);
     });
   });
+  if (SO_ON) { // Dec 26, 2026: Sign out moved here from the phone header (rarely used, easy to hit by accident up top)
+    var sd = document.createElement('div'); sd.setAttribute('role', 'presentation'); sd.textContent = 'Account'; m.appendChild(sd);
+    var so = document.createElement('button'); so.type = 'button'; so.setAttribute('role', 'menuitem');
+    so.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>Sign out';
+    so.onclick = function () { lkMenuClose(); $('signOut').onclick(); };
+    m.appendChild(so);
+  }
   document.body.appendChild(m); $('lkMoreBtn').setAttribute('aria-expanded', 'true');
 }
 (function () {
