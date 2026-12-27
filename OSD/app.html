@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html e7a6dac918622131 for OSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html f22ccc23d39b7f84 for OSD.
 (function () {
-  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = 'e7a6dac918622131';
+  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = 'f22ccc23d39b7f84';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -554,17 +554,18 @@ html body .lk .acts { gap:8px; align-items:center; }
 html body .lk .wi div em { display:block; margin-left:0; }
 /* 6. Breathing room between sections */
 html body main > .card { margin-bottom:18px; }
-/* 7. Phone header: buttons share the top line with the league name, so the team name and
-   roster counts get the full width next to the logo (no wrapping onto extra lines). */
+/* 7. Phone header (Dec 26 2026, Tyler): buttons stacked on the right side, league name / team name / counts
+   on the left with even spacing. The top line is now a short text line, so the space it saves goes above the
+   text, which keeps it clear of the iPhone's frosted status bar without making the header taller. */
 @media (max-width: 700px) {
-  html body header { display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:0; row-gap:2px; align-items:center; }
+  html body header { display:grid; grid-template-columns:auto minmax(0,1fr) auto; column-gap:0; row-gap:4px; align-items:center; padding:34px 16px 16px; }
   html body header .htext { display:contents; }
-  html body header > img#logo { grid-column:1; grid-row:1 / span 3; width:44px; height:44px; margin-right:12px; align-self:center; }
-  html body header .htext > div[style] { grid-column:2; grid-row:1; margin:0 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  html body header > div:last-child { grid-column:3; grid-row:1; margin:0 0 0 8px !important; align-self:center !important; }
-  html body header > div:last-child button { padding:5px 9px !important; font-size:13px !important; }
-  html body header h1 { grid-column:2 / span 2; grid-row:2; margin-top:4px; }
-  html body header .counts { grid-column:2 / span 2; grid-row:3; margin-top:2px; }
+  html body header > img#logo { grid-column:1; grid-row:1 / span 3; width:44px; height:44px; margin-right:10px; align-self:center; }
+  html body header .htext > div[style] { grid-column:2; grid-row:1; margin:0 !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.2; }
+  html body header > div:last-child { grid-column:3; grid-row:1 / span 3; margin:0 0 0 10px !important; align-self:center !important; flex-direction:column; gap:6px !important; }
+  html body header > div:last-child button { padding:5px 10px !important; font-size:13px !important; width:100% !important; text-align:center; }
+  html body header h1 { grid-column:2; grid-row:2; margin:0; font-size:20px; }
+  html body header .counts { grid-column:2; grid-row:3; margin:0; line-height:1.2; white-space:nowrap; font-size:min(13px, 3.3vw); }
 }
 </style>
 <style>
@@ -898,6 +899,17 @@ function opt(sel, value, text, disabled) {
 function clear(sel) { while (sel.firstChild) sel.removeChild(sel.firstChild); }
 function show(id, on) { $(id).classList.toggle('hide', !on); }
 function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+
+// Dec 26, 2026: on phones the team name sits beside the stacked header buttons; a long name (Arizona Diamondbacks
+// on a small iPhone) steps its font down a little so it stays on one line instead of wrapping.
+function hdrFit() {
+  var h = $('title'); if (!h) return;
+  h.style.fontSize = '';
+  if (window.innerWidth > 700) return;
+  var px = parseFloat(getComputedStyle(h).fontSize) || 20, lh = px * 1.4;
+  while (h.getBoundingClientRect().height > lh && px > 15) { px -= 0.5; h.style.fontSize = px + 'px'; lh = px * 1.4; }
+}
+window.addEventListener('resize', function () { clearTimeout(hdrFit.t); hdrFit.t = setTimeout(hdrFit, 150); });
 
 // Nov 27, 2026: league switch. The launcher page answers only when this phone also has a sign-in for the
 // other leagues; then the button shows, and tapping it asks the launcher to make the jump.
@@ -1444,6 +1456,7 @@ function render() {
   NM = {}; indexNames(S.sec);
   noSync();
   $('title').textContent = S.teamName; // Nov 27, 2026: team name only (Tyler)
+  hdrFit();
   $('counts').textContent = '26-man: ' + S.counts.active + '/26  ·  40-man: ' + S.counts.forty + '/40' +
     (S.quiet ? '  ·  Paused 2–4 AM while the sheet re-sorts' : '');
   var w = $('waivers'); w.innerHTML = '';
