@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 51e6efe7e0fc6bfa for TSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 95ae0921eb5bf4b4 for TSD.
 (function () {
-  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = '51e6efe7e0fc6bfa';
+  var LG = 'tsd', EXEC = 'https://script.google.com/macros/s/AKfycbxJVkcXxg35MGjc4CH3zGvu2IlbJkNAIMR4GC-IlRKc4PdrALRs1NnC8-8d-Jbd_ata_w/exec', PV = '95ae0921eb5bf4b4';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -568,6 +568,22 @@ html body main > .card { margin-bottom:18px; }
   html body header h1 { grid-column:2; grid-row:2; margin:0; font-size:20px; }
   html body header .counts { grid-column:2; grid-row:3; margin:0; line-height:1.2; white-space:nowrap; font-size:min(13px, 3.3vw); }
 }
+  /* Dec 27, 2026: live lineups and matchups (lv_Live.js). The screens draw themselves inside #lvHost. */
+  #lvSeg { display:grid; grid-template-columns:1fr 1fr; gap:0; padding:3px; margin-bottom:12px; border-radius:10px; background:#e9ebf0; }
+  #lvSeg button { margin:0; padding:0 12px; min-height:40px; font-size:14px; background:transparent; color:var(--mute); border-radius:8px; }
+  #lvSeg button.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(16,24,40,.16); }
+  #lvSeg.hide { display:none; }
+  #lvHost { min-width:0; min-height:60vh; }
+  @media (min-width: 1000px) {
+    /* rows 3 and 4 are left for the to-dos and, on draw night, the lottery card above them */
+    html body.lkon.lvon main { grid-template-rows:auto auto auto auto auto 1fr auto; }
+    html body.lkon.lvon main > #lvSeg { grid-row:5; grid-column:1; width:320px; }
+    html body.lkon.lvon main > #lkCard { grid-row:6; }
+    html body.lkon.lvon main > #lvHost { grid-row:6; grid-column:1; }
+    html body.lkon.lvon main > #lvHost.wide { grid-column:1 / -1; }
+    html body.lkon.lvon main > #lkSide { grid-row:5 / span 2; }
+    html body.lkon.lvon main > #lkView { grid-row:7; }
+  }
 </style>
 <style>
 /* Design cleanup: "10 rules" pass (Dec 2026). */
@@ -643,6 +659,7 @@ html body .lkv .pills.seg.plseg .pill.on { background:transparent; box-shadow:no
 <main>
   <nav class="lknav hide" id="lkNav" aria-label="Sections">
     <button type="button" data-lktab="team" class="on" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>My Team</button>
+    <button type="button" data-lktab="mu" id="lvBtn" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M12 5v14M7 10v4M17 10v4"></path></svg>Matchups</button>
     <button type="button" data-lktab="league"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>League</button>
     <button type="button" data-lktab="fa" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.2c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2.1 0 3 6 1.5 6 4.4 0 1.3-1.3 2.1-3 2.1-1.5 0-2.7-.6-3.2-1.7M12 6v12"/></svg>Free agency</button>
     <button type="button" data-lktab="waivers"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Waivers</button>
@@ -659,6 +676,8 @@ html body .lkv .pills.seg.plseg .pill.on { background:transparent; box-shadow:no
     <button type="button" id="lkMoreBtn" aria-haspopup="true" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg>More</button>
   </nav>
   <div class="card hide" id="lkAtt"></div>
+  <div id="lvSeg" class="hide" role="group" aria-label="My Team view"><button type="button" data-lv="lineup" aria-pressed="false">Lineup</button><button type="button" data-lv="contracts" aria-pressed="false">Contracts</button></div>
+  <div id="lvHost" class="hide"></div>
   <div class="card lk hide" id="lkCard">
     <div class="lkpay" id="lkPay"></div>
     <div class="lkctl">
@@ -1031,6 +1050,7 @@ function initSignOut() {
       '<button type="button" id="soNo" style="margin-top:0;width:100%;padding:10px;border:0;background:none;color:#2563eb;font-size:14px">Cancel</button></div>';
     document.body.appendChild(box);
     var go = function (all) {
+      lvForget();
       $('soThis').disabled = true; $('soAll').disabled = true; $('soThis').textContent = 'Signing out...';
       var done = function () {
         ['https://base-commish.github.io', 'https://littlebigleague01-app.github.io'].forEach(function (o) { try { window.top.postMessage({ type: 'tsd-signout' }, o); } catch (e) {} });
@@ -1084,7 +1104,7 @@ rvInit();
 var AB_Q = null, AB_STALE = false, AB_FULL = false; // AB_FULL: a request was turned away while opening (a crowd)
 var AB_FNS = ['tx_state', 'lk_state', 'ag_state', 'po_state', 'qo_state', 'rv_state', 'lk_rulesOk', 'lk_commishOk', 'tb_ok',
   'lk_rules', 'rp_list', 'tb_list', 'lk_commish', 'lk_league', 'lk_schedule', 'lk_waivers', 'lk_moves',
-  'lk_view', 'ab_histMany', 'ab_statsMany', 'rd_ok', 'rd_view', 'cd_ok', 'cd_view', 'bm_list', 'dl_owes', 'ft_state'];
+  'lk_view', 'ab_histMany', 'ab_statsMany', 'rd_ok', 'rd_view', 'cd_ok', 'cd_view', 'bm_list', 'dl_owes', 'ft_state', 'lv_pass'];
 function run() {
   if (!AB_Q) return google.script.run;
   var q = AB_Q, ok = null, bad = null, r = {};
@@ -1462,6 +1482,7 @@ function load() {
       try { tbCheck(); } catch (e) {}
       try { rdCheck(); } catch (e) {}
       try { cdCheck(); } catch (e) {}
+      try { lvLoad(); } catch (e) {} // Dec 27, 2026: live lineups and matchups (lv_Live.js)
     }, both, 6); // Dec 3, 2026: then Rules, Trade Block and Commish quietly in the background
   };
   // Dec 2, 2026: in the hour around the lottery the lottery loads first and the rest of the page a few seconds later,
@@ -3340,6 +3361,103 @@ function lkIn(ms) {
   return 'in ' + Math.max(1, Math.round(s / 60)) + ' min';
 }
 
+// ----- Live lineups and matchups (Dec 27, 2026; lv_Live.js on the script side, server/ and scoring/ in the repo) -----
+// Only teams listed in LV_TEAMS get a pass, so for everyone else nothing here shows. The screens' code comes from the live
+// server the first time one is opened. Off while a commissioner looks at another team: a pass is only for the owner's own.
+var LVKEY = 'lv_' + location.pathname + '_' + BOOT.t;
+var LV = { on: false, known: false, pass: '', url: '', until: 0, api: null, busy: null, err: '', sub: '', season: null };
+function lvMine() { return !BOOT.ro && !!BOOT.t && CURTEAM === BOOT.t && /^[0-9a-f]{64}$/.test(String(BOOT.k || '')); }
+function lvSave() { try { FS_LS.setItem(LVKEY, JSON.stringify({ url: LV.url, pass: LV.pass, until: LV.until, season: LV.season })); } catch (e) {} }
+function lvForget() { try { FS_LS.removeItem(LVKEY); } catch (e) {} }
+function lvToday() { return new Date(Date.now() - 5 * 36e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }); } // the baseball day turns over at 5 AM ET
+/** Lineup first during the season, contracts first the rest of the year. The owner's own choice wins until the app is closed. */
+function lvSub() {
+  if (!LV.sub) { try { LV.sub = sessionStorage.getItem(LVKEY) || ''; } catch (e) {} }
+  var d = lvToday(), s = LV.season || [d.slice(0, 4) + '-03-20', d.slice(0, 4) + '-09-30']; // about right until the screens have opened once
+  return LV.sub || (d >= s[0] && d <= s[1] ? 'lineup' : 'contracts');
+}
+function lvLoad() {
+  if (!lvMine()) { LV.on = false; LV.known = true; lvFit(); return; }
+  if (!LV.known) { // this phone's pass from earlier today, so the screens open right away
+    var d = null;
+    try { d = JSON.parse(FS_LS.getItem(LVKEY) || 'null'); } catch (e) {}
+    if (d && d.pass && d.until > Date.now() + 6e4) { LV.season = d.season || null; lvOn(d); }
+  }
+  run().withSuccessHandler(lvGot).withFailureHandler(function () { LV.known = true; if (!LV.on && LKV.tab === 'mu') lkTab('team'); }).lv_pass({ k: BOOT.k });
+}
+function lvGot(r) {
+  LV.known = true;
+  if (r && r.pass) { lvOn(r); lvSave(); return; }
+  LV.on = false; LV.pass = ''; lvForget();
+  if (LV.api) { LV.api.stop(); LV.api = null; }
+  if (LKV.tab === 'mu') lkTab('team'); else lvFit();
+}
+function lvOn(r) { LV.on = true; LV.url = r.url; LV.pass = r.pass; LV.until = r.until; if (LK || LKV.tab === 'mu') lvFit(); else $('lvBtn').style.display = ''; }
+/** Shows or hides the switch, the lineup and the matchups for the tab that's open. */
+function lvFit() {
+  var on = LV.on && lvMine(), team = LKV.tab === 'team' && !!LK, sub = on && lvSub(), mine = on && team && sub === 'lineup', mu = on && LKV.tab === 'mu';
+  if ($('lvBtn').style.display !== (on ? '' : 'none')) $('lvBtn').style.display = on ? '' : 'none';
+  document.body.classList.toggle('lvon', !!on);
+  show('lvSeg', on && team);
+  [].forEach.call($('lvSeg').children, function (b) { var y = b.getAttribute('data-lv') === sub; b.classList.toggle('on', y); b.setAttribute('aria-pressed', y); });
+  show('lkCard', team && !mine);
+  $('lvHost').classList.toggle('wide', mu);
+  show('lvHost', mine || mu);
+  if (mine || mu) lvOpen(mine ? 'lu' : 'mu');
+}
+/** A to-do that points at the roster needs the roster showing. */
+function lvContracts() { if (LV.on) { LV.sub = 'contracts'; lvFit(); } }
+function lvLift() { var n = $('lkNav'); $('lvHost').style.setProperty('--lift', getComputedStyle(n).position === 'fixed' ? n.offsetHeight + 'px' : '0px'); }
+function lvOpen(tab) {
+  LV.want = tab; lvLift();
+  if (LV.api) { LV.api.show(tab); return; }
+  if (LV.busy) return;
+  var box = document.createElement('div'); // a new box each time the screens start
+  $('lvHost').innerHTML = lkSkel('Loading…');
+  LV.busy = lvScript().then(function () {
+    return LiveScreens.start(box, { server: LV.url, pass: LV.pass, tab: LV.want, renew: lvRenew, card: lvCard, newDay: function () { lvAgain(); },
+      unsaved: function (y) { var b = $('lvSeg').firstChild; if (b) b.textContent = y ? 'Lineup •' : 'Lineup'; } });
+  }).then(function (api) {
+    LV.busy = null; LV.api = api; LV.season = api.season; lvSave();
+    $('lvHost').innerHTML = ''; $('lvHost').appendChild(box);
+    api.show(LV.want);
+  }).catch(function () {
+    LV.busy = null;
+    $('lvHost').innerHTML = '<div class="card">Couldn’t load your lineup. Check your connection and try again.<button type="button" class="small" data-lvagain="1" style="display:block">Try again</button></div>';
+  });
+}
+function lvAgain() { if (LV.api) { LV.api.stop(); LV.api = null; } lvFit(); }
+function lvScript() {
+  if (window.LiveScreens) return Promise.resolve();
+  return new Promise(function (ok, bad) {
+    var s = document.createElement('script'); s.src = LV.url + '/app.js'; s.onload = ok;
+    s.onerror = function () { s.remove(); bad(new Error('app.js')); };
+    document.head.appendChild(s);
+  });
+}
+/** A new pass when the old one has run out (the app was left open). '' when this phone can't have one any more. */
+function lvRenew() {
+  return new Promise(function (ok) {
+    google.script.run.withSuccessHandler(function (r) { if (r && r.pass) { LV.pass = r.pass; LV.until = r.until; lvSave(); ok(r.pass); } else ok(''); })
+      .withFailureHandler(function () { ok(''); }).lv_pass({ k: BOOT.k });
+  });
+}
+/** After a roster move: asking for a pass sends the new roster to the live server, then the lineup reads it. */
+function lvMoved() { if (LV.on && lvMine()) lvRenew().then(function (p) { if (p && LV.api) LV.api.moved(); }); }
+/** A player tapped on the lineup: his card in the app, with the moves he can make and his contract. */
+function lvCard(name) {
+  var hit = null;
+  ((LK && LK.secs) || []).forEach(function (s) { s.rows.forEach(function (p) { if (!hit && p.n === name) hit = p; }); });
+  if (hit) pcOpen(hit.v);
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-lv],[data-lvagain]'); if (!b) return;
+  if (b.hasAttribute('data-lvagain')) { lvAgain(); return; }
+  LV.sub = b.getAttribute('data-lv'); try { sessionStorage.setItem(LVKEY, LV.sub); } catch (x) {}
+  lvFit();
+});
+window.addEventListener('resize', function () { if (LV.on) lvLift(); });
+
 // ----- loading and tabs -----
 function lkLoad() {
   if (!AB_STALE) LK = null; // keep the last-visit copy on screen until the fresh one lands
@@ -3366,12 +3484,13 @@ function lkAfterMove(mv, v) {
     if (LKV.tab === 'team') lkRender();
   }
   lkRefresh();
+  lvMoved();
 }
 function lkOn() { document.body.classList.add('lkon'); lkToolNav(); show('lkNav', true); lkTab(LKV.tab); } // Dec 2, 2026: Rules / Commish / Trade Block checks now go with the app-open request (abBatch in load)
 function lkOff() {
   lkAttShut();
   document.body.classList.remove('lkon');
-  ['lkNav', 'lkCard', 'lkAtt', 'lkView'].forEach(function (id) { show(id, false); });
+  ['lkNav', 'lkCard', 'lkAtt', 'lkView', 'lvSeg', 'lvHost'].forEach(function (id) { show(id, false); });
   var sd = $('lkSide'); if (sd) { sd.style.display = ''; sd.className = ''; sd.removeAttribute('data-p'); }
 }
 // ----- My Team on phones (Dec 26, 2026): to-dos open in place and nothing sits under the roster -----
@@ -3473,7 +3592,7 @@ function lkAttQuiet(items) {
 
 // Bottom bar on phones (Dec 6, 2026): the 4 most-used sections that are switched on stay on the bar, the rest go under More.
 // The Draft tab jumps onto the bar whenever it's showing.
-var LK_NAVPRI = ['team', 'league', 'draft', 'fa', 'comp', 'moves', 'waivers', 'block', 'rules', 'commish', 'lt', 'mv', 'tr', 'cc'];
+var LK_NAVPRI = ['team', 'mu', 'league', 'draft', 'fa', 'comp', 'moves', 'waivers', 'block', 'rules', 'commish', 'lt', 'mv', 'tr', 'cc'];
 function lkNavFit() {
   var nav = $('lkNav'); if (!nav) return;
   var bs = [].slice.call(nav.querySelectorAll('button[data-lktab]'));
@@ -3524,6 +3643,7 @@ function lkTab(t) {
   if (t === 'cc' && lkFaOn()) t = 'fa';
   if (t === 'fa' && lkFaKnown() && !lkFaOn()) t = 'team';
   if (t === 'lt' && LT && !ltDone()) t = 'team';
+  if (t === 'mu' && LV.known && !LV.on) t = 'team';
   if (LKWIDE.matches && LKPAGES[t] && t !== 'fa' && t !== 'lt') t = 'team'; // computers have these cards beside the roster
   LKV.tab = t;
   try { sessionStorage.setItem(LKTABKEY, t); } catch (e) {}
@@ -3536,12 +3656,13 @@ function lkTab(t) {
   }
   lkMenuClose(); lkNavFit();
   var team = t === 'team';
-  show('lkCard', team && !!LK);
+  show('lkCard', team && !!LK); lvFit();
   if (!team) lkAttShut();
   lkSideFit();
   show('lkView', !team && !LKPAGES[t]);
   if (team) { show('lkView', false); lkRender(); return; }
   show('lkAtt', false);
+  if (t === 'mu') { show('lkView', !LV.on); if (!LV.on) $('lkView').innerHTML = lkSkel('Loading…'); return; }
   if (LKPAGES[t]) { if (t === 'cc' && !CC.open) ccToggle(true); if (t === 'fa') lkFaWait(); if (t === 'lt' && !LT) { $('lkView').innerHTML = lkSkel('Loading the lottery…'); show('lkView', true); } return; }
   lkRenderView();
   if ((t === 'league' || t === 'waivers' || t === 'moves') && AB_OLD.lg && !AB_PEND.lg) { var lt = CURTEAM; abBatch(function () { abLg(lt); }); } // Dec 3, 2026: refresh the phone copy, one request
@@ -3907,7 +4028,7 @@ function lkRender() {
   lkPlanLoad();
   if (!LK) return;
   if (LKV.tab !== 'team') { lkRenderView(); return; }
-  show('lkCard', true);
+  lvFit();
   $('lkPay').innerHTML = lkPayHtml(LK);
   $('lkPos').innerHTML = lkPills(LKF, 'me');
   var counts = { ACTIVE: S ? S.counts.active + ' / 26' : '', FORTY: S ? S.counts.forty + ' / 40' : '', MINORS: S && S.counts.minorsLimit ? S.counts.minors + ' / ' + S.counts.minorsLimit : '' };
@@ -4051,9 +4172,9 @@ function lkAttGo(k) {
   else if (k === 'nodrop') { $('move').value = 'NO_DROP'; onMove(); lkScrollTo($('move').closest('.card')); }
   else if (k.indexOf('ft:') === 0) lkScrollTo($('ftCard'));
   else if (k === 'tag') { $('move').value = 'FRANCHISE'; onMove(); lkScrollTo($('move').closest('.card')); }
-  else if (k === 'r5') { LKF.open.MINORS = 1; lkRender(); lkScrollTo($('lkCard')); }
+  else if (k === 'r5') { LKF.open.MINORS = 1; lvContracts(); lkRender(); lkScrollTo($('lkCard')); }
   else if (k === 'waivers') lkTab('waivers');
-  else if (k === 'me') lkScrollTo($('lkCard'));
+  else if (k === 'me') { lvContracts(); lkScrollTo($('lkCard')); }
 }
 
 // ----- league / waivers / moves / other team -----
@@ -4295,7 +4416,7 @@ function lkMovesHtml(M) {
 (function () {
   var main = document.querySelector('main'), side = document.createElement('div');
   side.id = 'lkSide';
-  var keep = { lkNav: 1, lkAtt: 1, lkCard: 1, lkView: 1, adminCard: 1 };
+  var keep = { lkNav: 1, lkAtt: 1, lkCard: 1, lkView: 1, adminCard: 1, lvSeg: 1, lvHost: 1 };
   Array.prototype.slice.call(main.children).forEach(function (el) { if (!keep[el.id]) side.appendChild(el); });
   main.appendChild(side);
   LKATT.order = [].map.call(side.children, function (x) { return x.id; }).filter(function (id) { return id !== 'ltCard'; }).concat('ltCard'); // the lottery sits last
