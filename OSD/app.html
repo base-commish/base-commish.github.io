@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 8db965dd9e80affe for OSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html fd0f5c43b67d9fa2 for OSD.
 (function () {
-  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '8db965dd9e80affe';
+  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = 'fd0f5c43b67d9fa2';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -568,6 +568,17 @@ html body main > .card { margin-bottom:18px; }
   html body header h1 { grid-column:2; grid-row:2; margin:0; font-size:20px; }
   html body header .counts { grid-column:2; grid-row:3; margin:0; line-height:1.2; white-space:nowrap; font-size:min(13px, 3.3vw); }
 }
+  /* Dec 28, 2026 (Tyler): "Updating" and a spinning baseball show beside the header buttons while the app updates. It takes no room, so nothing moves. */
+  #abBall { display:flex; align-items:center; gap:7px; align-self:flex-start; margin:4px 0 0 auto; font-size:13px; line-height:1; opacity:0; transition:opacity .25s; pointer-events:none; }
+  #abBall.on { opacity:1; }
+  #abBall svg { display:block; flex:none; width:22px; height:22px; }
+  #abBall + div { margin-left:0 !important; }
+  @media (max-width: 700px) {
+    #abBall { grid-column:2; grid-row:1; justify-self:end; align-self:center; margin:-4px 0; font-size:12px; gap:5px; }
+    #abBall svg { width:20px; height:20px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { #abBall.on svg { animation:abspin .9s linear infinite; } }
+  @keyframes abspin { to { transform:rotate(360deg); } }
   /* Dec 27, 2026: live lineups and matchups (lv_Live.js). The screens draw themselves inside #lvHost. */
   #lvSeg { display:grid; grid-template-columns:1fr 1fr; gap:0; padding:3px; margin-bottom:12px; border-radius:10px; background:#e9ebf0; }
   #lvSeg button { margin:0; padding:0 12px; min-height:40px; font-size:14px; background:transparent; color:var(--mute); border-radius:8px; }
@@ -651,6 +662,7 @@ html body .lkv .pills.seg.plseg .pill.on { background:transparent; box-shadow:no
   <h1 id="title">OSD</h1>
   <div class="counts" id="counts">Loading…</div>
   </div>
+  <span id="abBall" aria-hidden="true">Updating<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff"/><g fill="none" stroke="#c8102e" stroke-linecap="round"><path d="M5.2 3.6C9.4 8.6 9.4 15.4 5.2 20.4M18.8 3.6C14.6 8.6 14.6 15.4 18.8 20.4" stroke-width="1"/><path d="M6.1 7.6l2.6-1M7 10.8l2.8-.3M7 13.2l2.8.3M6.1 16.4l2.6 1M17.9 7.6l-2.6-1M17 10.8l-2.8-.3M17 13.2l-2.8.3M17.9 16.4l-2.6 1" stroke-width="1.1"/></g></svg></span>
   <div style="margin:0 0 0 auto;flex:0 0 auto;align-self:flex-start;display:flex;gap:8px">
   <button type="button" id="lgSwitch" class="hide" style="margin:0;width:auto;background:none;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap">Switch</button>
   <button type="button" id="signOut" class="hide" style="margin:0;width:auto;background:none;border:1px solid rgba(255,255,255,.55);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap">Sign out</button>
@@ -1131,9 +1143,14 @@ function abShowLast(team) {
   } catch (e) { AB_STALE = false; }
   setTimeout(function () { if (team === CURTEAM) abShowTabs(team); }, 0); // after the whole page script has run (TB, RPV)
 }
+/** The spinning baseball in the header: on while the newest roster is on its way. */
+function abBusy(on) {
+  var b = $('abBall'); if (b.classList.contains('on') === on) return;
+  b.classList.toggle('on', on); b.setAttribute('aria-hidden', !on);
+}
 function abStale() {
   if (!AB_STALE) return;
-  $('counts').textContent = ($('counts').textContent || '') + '  ·  Updating…';
+  abBusy(true);
   $('go').disabled = true;
 }
 
@@ -1422,8 +1439,8 @@ function cmUsSec() {
 function load() {
   lkAttShut();
   teamStyle(CURTEAM);
-  if (!CURTEAM) { $('counts').textContent = 'Pick a team'; return; }
-  $('counts').textContent = 'Loading…';
+  if (!CURTEAM) { $('counts').textContent = 'Pick a team'; abBusy(false); return; }
+  $('counts').textContent = 'Loading…'; abBusy(true);
   $('optResult').className = 'msg hide';
   ltLoad();
   var team = CURTEAM;
@@ -1443,7 +1460,7 @@ function load() {
     abBatch(function () {
       lkLoad();
       run().withSuccessHandler(function (st) { S = st; AB_STALE = false; render(); abSave(team); usOpened(); })
-        .withFailureHandler(function (e) { $('counts').textContent = e.message; }) // move form stays locked: the roster on screen may be old
+        .withFailureHandler(function (e) { $('counts').textContent = e.message; abBusy(false); }) // move form stays locked: the roster on screen may be old
         .tx_state({ t: BOOT.t, k: BOOT.k, team: CURTEAM });
     }, both, 6);
     abBatch(function () {
@@ -1478,7 +1495,7 @@ function noSync() {
 }
 function render() {
   NM = {}; indexNames(S.sec);
-  noSync();
+  noSync(); abBusy(AB_STALE);
   $('title').textContent = S.teamName; // Nov 27, 2026: team name only (Tyler)
   hdrFit();
   $('counts').textContent = '26-man: ' + S.counts.active + '/26  ·  40-man: ' + S.counts.forty + '/40' +
@@ -3261,7 +3278,7 @@ function lvOpen(tab) {
   var box = document.createElement('div'); // a new box each time the screens start
   $('lvHost').innerHTML = lkSkel('Loading…');
   LV.busy = lvScript().then(function () {
-    return LiveScreens.start(box, { server: LV.url, pass: LV.pass, tab: LV.want, renew: lvRenew, card: lvCard, newDay: function () { lvAgain(); },
+    return LiveScreens.start(box, { server: LV.url, pass: LV.pass, tab: LV.want, renew: lvRenew, card: lvCard, held: lvHeld, newDay: function () { lvAgain(); },
       unsaved: function (y) { var b = $('lvSeg').firstChild; if (b) b.textContent = y ? 'Lineup •' : 'Lineup'; } });
   }).then(function (api) {
     LV.busy = null; LV.api = api; LV.season = api.season; lvSave();
@@ -3290,11 +3307,21 @@ function lvRenew() {
 }
 /** After a roster move: asking for a pass sends the new roster to the live server, then the lineup reads it. */
 function lvMoved() { if (LV.on && lvMine()) lvRenew().then(function (p) { if (p && LV.api) LV.api.moved(); }); }
-/** A player tapped on the lineup: his card in the app, with the moves he can make and his contract. */
-function lvCard(name) {
+function lvFind(name) {
   var hit = null;
   ((LK && LK.secs) || []).forEach(function (s) { s.rows.forEach(function (p) { if (!hit && p.n === name) hit = p; }); });
-  if (hit) pcOpen(hit.v);
+  return hit;
+}
+/** The day a player who was sent down can come back up, or ''. */
+function lvHeld(name) { var p = lvFind(name); return (p && p.lock) || ''; }
+/** A player tapped on the lineup: his card in the app, with the moves he can make and his contract. go: straight to one move's confirmation, with who goes down. */
+function lvCard(name, go) {
+  var hit = lvFind(name), out = go && go.swap ? lvFind(go.swap) : null;
+  if (!hit) return;
+  pcOpen(hit.v);
+  if (!go) return;
+  pcGo(go.move);
+  if (out && PC.mode === 'confirm') { $('swap').value = out.v; if ($('swap').value !== out.v) $('swap').value = ''; refresh(); pcRender(); }
 }
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-lv],[data-lvagain]'); if (!b) return;
