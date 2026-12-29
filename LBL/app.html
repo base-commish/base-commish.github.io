@@ -3,9 +3,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html cbe50fa85c3052bd for LBL.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 2266bfae10901ac3 for LBL.
 (function () {
-  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = 'cbe50fa85c3052bd';
+  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = '2266bfae10901ac3';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -593,7 +593,7 @@ html body main > .card { margin-bottom:18px; }
   .pc .vsnone { margin:16px 0; }
   .pc .stat > .vsnote:first-child { margin-top:0; }
   .pc .gmx { overflow-x:auto; margin:0 -12px; padding-right:12px; } .pc .gm i { font-style:normal; color:var(--mute); } .pc .gm .z { color:var(--mute); } .pc .mi.gm th, .pc .mi.gm td { padding-left:12px; } .pc .mi.gm td:first-child, .pc .mi.gm th:first-child { position:sticky; left:0; padding-left:12px; background:var(--gmbg, #fff); }
-  .pc .mi.mv td { text-align:left; vertical-align:top; } .pc .mi.mv td:first-child { color:var(--mute); font-size:12px; padding-right:4px; } .pc .mi.mv td:last-child { white-space:normal; padding-left:8px; }
+  .pc .mi.mv td { text-align:left; vertical-align:top; } .pc .mi.mv td:first-child { color:var(--mute); font-size:12px; padding-right:4px; } .pc .mi.mv a { display:block; margin:-4px 0; padding:8px 0; color:var(--navy); text-decoration:none; } .pc .mi.mv tr:has(a) td:first-child { padding-top:8px; } .pc .mi.mv td:last-child { white-space:normal; padding-left:8px; }
   .pc .vst td:first-child { white-space:normal; } .pc .vst small { display:block; color:var(--ok); font-size:11px; font-weight:600; }
   .pc .own > div { display:flex; justify-content:space-between; gap:12px; padding:4px 0; }
   .pc .own .free { color:var(--ok); }
@@ -3929,12 +3929,35 @@ function lkMlbYears(m) {
   var got = LKMI[m], f = function (x) { var y = {}; (x.hit || []).concat(x.pit || []).forEach(function (r) { if (r.lv === 'MLB') y[r.y] = 1; }); return Object.keys(y).sort().reverse(); };
   return got && got.hit ? Promise.resolve(f(got)) : lkMiGet(m).then(f, function () { return []; });
 }
-/** A promise of one feed's HTML for a player. kind: 'g' game log, 's' splits, 'm' MLB moves. '' when there's nothing to show. year: a past season for the log. */
+/** His headlines from MLB Trade Rumors (nw_News.js). Their pages go by name, so a player who shares his name only gets stories tagged with his club,
+ *  and one in the minors gets none while a big leaguer has the name. */
+function lkNews(m) {
+  return lkApi('people/' + m + '?hydrate=currentTeam').then(function (j) {
+    var p = j.people[0], t = p.currentTeam || {}, plain = function (n) { return lkOwnPlain(n).replace(/ (jr|sr|ii|iii|iv)$/, '').replace(/\s+/g, ' '); };
+    var same = [];
+    return lkApi('people/search?names=' + encodeURIComponent(p.fullName.replace(/ (Jr\.?|Sr\.?|II|III|IV)$/, '')) + '&sportIds=1,11,12,13,14,16&hydrate=currentTeam').then(function (s) {
+      same = (s.people || []).filter(function (x) { return String(x.id) !== m && plain(x.fullName) === plain(p.fullName); });
+      return new Promise(function (ok, bad) { google.script.run.withSuccessHandler(ok).withFailureHandler(bad).nw_news(lkReq({ n: p.fullName, y: same.length ? String(p.birthDate || '').slice(0, 4) : '' })); });
+    }).then(function (r) {
+      if (!r || !r.ok) throw new Error('news');
+      var L = r.list;
+      if (!r.own && (same.length || r.loose)) {
+        var club = LKCLUBS[t.id] ? t.name : LKCLUBS[t.parentOrgId] ? t.parentOrgName : '';
+        if (!LKCLUBS[t.id] && same.some(function (x) { return x.active && LKCLUBS[(x.currentTeam || {}).id]; })) club = '';
+        L = club ? L.filter(function (n) { return n.c.indexOf(club) >= 0; }) : [];
+      }
+      return !L.length ? '' : '<table class="mi mv">' + L.map(function (n, i) {
+        return '<tr' + (i > 4 ? ' class="old"' : '') + '><td>' + new Date(n.d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</td><td><a href="' + esc(n.u).replace(/"/g, '&quot;') + '" target="_blank" rel="noopener">' + esc(n.t) + '</a></td></tr>';
+      }).join('') + '</table>' + lkMore(L.length, 5);
+    });
+  });
+}
+/** A promise of one feed's HTML for a player. kind: 'g' game log, 's' splits, 'm' MLB moves, 'n' news. '' when there's nothing to show. year: a past season for the log. */
 function lkFeedGet(kind, m, year) {
   m = String(m).replace(/\D/g, '');
   var y = Number(year) || lkSeason(), key = kind + m + '|' + y;
   if (LKFEED[key]) return LKFEED[key];
-  var p = kind === 'm' ? lkApi('transactions?playerId=' + m + '&startDate=2010-01-01&endDate=' + new Date().toISOString().slice(0, 10) + '&fields=transactions,date,typeDesc,description').then(lkMvBody)
+  var p = kind === 'n' ? lkNews(m) : kind === 'm' ? lkApi('transactions?playerId=' + m + '&startDate=2010-01-01&endDate=' + new Date().toISOString().slice(0, 10) + '&fields=transactions,date,typeDesc,description').then(lkMvBody)
     : lkApi('people/' + m + '/stats?stats=' + (kind === 'g' ? 'gameLog' : 'statSplits&sitCodes=vl,vr,h,a') + '&group=hitting,pitching&season=' + y + '&gameType=R').then(function (j) {
       return kind === 's' ? lkSpBody(lkTwo(j)) : lkMlbYears(m).then(function (all) { return lkGmPick(all, y) + lkGmBody(lkTwo(j), y); });
     });
@@ -5121,7 +5144,7 @@ function pcCardHtml(hit, D) {
   if (PC.msg) h += '<div class="msg bad">' + esc(PC.msg) + '</div>';
   if (me && LKQO.v === p.v && LKQO.msg) h += '<div class="note" style="color:' + (LKQO.bad ? 'var(--bad)' : 'var(--ok)') + '">' + esc(LKQO.msg) + '</div>';
   if (me) h += '<div class="note">You’ll confirm a move before it goes through.</div>';
-  return h + lkOwnHtml(p.m, p.n) + pcHistHtml(p) + (p.m ? lkFeedHtml('m', p.m, 'MLB moves') : '');
+  return h + lkOwnHtml(p.m, p.n) + pcHistHtml(p) + (p.m ? lkFeedHtml('n', p.m, 'News from MLB Trade Rumors') + lkFeedHtml('m', p.m, 'MLB moves') : '');
 }
 function pcConfirmHtml(hit) {
   var p = hit.p, mv = BOOT.moves[PC.move] || { label: PC.move }, dis = PC.busy ? ' disabled' : '';
@@ -5272,7 +5295,7 @@ function pcFaHtml() {
   if (m) { if (LKMI[m] === undefined) lkMiHtml(m, false); pit = lkIsPit(m, PC.fa.pos || ''); } // his career says whether he pitches
   var x = PC.fa, ini = String(x.n || '').split(' '), init = ((ini[0] || '').charAt(0) + (ini[ini.length - 1] || '').charAt(0)).toUpperCase();
   return '<div class="pch"><span class="hs">' + esc(init) + '</span><div><h2>' + esc(x.n) + '</h2><div class="mt">' + (x.free ? 'Not on a team in the league right now' : 'Couldn’t find him on a team roster') + '</div></div></div>' + wnTools(wnCard({ m: m, f: x.id || '', n: x.n, pos: x.pos || '' })) +
-    (m ? pcTabs(pit) : '') + (m && PC.tab === 'g' ? lkFeedHtml('g', m) : m && PC.tab === 's' ? lkFeedHtml('s', m, lkSeason() + ' splits') + lkMiHtml(m, false) : m && PC.tab === 'v' ? lkVsHtml(m, pit) : (x.n ? lkOwnHtml(m, x.n) : '') + pcHistHtml({ v: x.v }) + (m ? lkFeedHtml('m', m, 'MLB moves') : ''));
+    (m ? pcTabs(pit) : '') + (m && PC.tab === 'g' ? lkFeedHtml('g', m) : m && PC.tab === 's' ? lkFeedHtml('s', m, lkSeason() + ' splits') + lkMiHtml(m, false) : m && PC.tab === 'v' ? lkVsHtml(m, pit) : (x.n ? lkOwnHtml(m, x.n) : '') + pcHistHtml({ v: x.v }) + (m ? lkFeedHtml('n', m, 'News from MLB Trade Rumors') + lkFeedHtml('m', m, 'MLB moves') : ''));
 }
 document.addEventListener('click', function (e) {
   var t = e.target.closest && e.target.closest('[data-lkmp]');
