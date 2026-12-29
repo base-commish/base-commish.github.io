@@ -3,9 +3,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 80a9e5031248f712 for LBL.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 80f42c85a65ee888 for LBL.
 (function () {
-  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = '80a9e5031248f712';
+  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = '80f42c85a65ee888';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -558,8 +558,24 @@ html body main > .card { margin-bottom:18px; }
   html body header .counts { grid-column:2; grid-row:3; margin:0; line-height:1.2; white-space:nowrap; font-size:min(13px, 3.3vw); }
 }
   /* Dec 28, 2026 (Tyler): "Updating" and a spinning baseball show beside the header buttons while the app updates. It takes no room, so nothing moves. */
+  .pc.tabbed { height:min(92vh, 720px); }
+  .pctabs { display:grid; grid-template-columns:repeat(3, 1fr) auto; position:sticky; top:-18px; z-index:2; margin:14px 0 4px; padding:3px; border-radius:10px; background:#e9ebf0; box-shadow:0 0 0 4px #fff; }
+  .pctabs button { margin:0; padding:0 8px; min-height:40px; width:auto; border:0; border-radius:8px; background:transparent; color:var(--mute); font-size:14px; font-weight:600; }
+  .pctabs button[aria-pressed=true] { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(16,24,40,.16); }
+  .pctabs + .stat { margin-top:14px; }
+  .pc .vspick { width:100%; margin:0; min-height:44px; font-size:16px; }
+  .pc .vsnote { margin:8px 0; color:var(--mute); font-size:13px; }
+  .pc .vsnone { margin:16px 0; }
+  .pc .stat > .vsnote:first-child { margin-top:0; }
+  .pc .gmx { overflow-x:auto; margin:0 -12px; padding-right:12px; } .pc .gm i { font-style:normal; color:var(--mute); } .pc .gm .z { color:var(--mute); } .pc .mi.gm th, .pc .mi.gm td { padding-left:12px; } .pc .mi.gm td:first-child, .pc .mi.gm th:first-child { position:sticky; left:0; padding-left:12px; background:var(--gmbg, #fff); }
+  .pc .mi.mv td { text-align:left; vertical-align:top; } .pc .mi.mv td:first-child { color:var(--mute); font-size:12px; padding-right:4px; } .pc .mi.mv td:last-child { white-space:normal; padding-left:8px; }
+  .pc .vst td:first-child { white-space:normal; } .pc .vst small { display:block; color:var(--ok); font-size:11px; font-weight:600; }
+  .pc .own > div { display:flex; justify-content:space-between; gap:12px; padding:4px 0; }
+  .pc .own .free { color:var(--ok); }
   .pc .mi { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
-  .pc .mi + .mi { margin-top:10px; }
+  .pc .mi ~ .mi, .pc .line + .mi, .pc .note + .mi, .pc .who + .mi { margin-top:10px; }
+  .pc .mi:not(.all) .old { display:none; }
+  .pc .mimore { display:block; width:100%; min-height:40px; margin:4px 0 -6px; padding:0; border:0; background:none; color:var(--navy); font:inherit; font-size:13px; font-weight:600; }
   .pc .mi th, .pc .mi td { padding:4px 0 4px 6px; border:0; text-align:right; white-space:nowrap; background:none; }
   .pc .mi th { color:var(--mute); font-size:11px; font-weight:500; padding-top:0; text-transform:none; letter-spacing:0; }
   .pc .mi td:first-child { text-align:left; padding-left:0; }
@@ -1008,7 +1024,8 @@ function initLeagueSwitch() {
   tellTop({ type: 'league-switch-ask' });
   // Owners with teams in other leagues (matched by Fantrax email) get the switch even without those sign-ins here.
   if (signed) google.script.run.withSuccessHandler(function (r) {
-    if (r && r.others && Object.keys(r.others).length) tellTop({ type: 'league-switch-ask', others: r.others, other: r.other });
+    XLO = (r && r.others) || null;
+    if (XLO && Object.keys(XLO).length) tellTop({ type: 'league-switch-ask', others: r.others, other: r.other });
   }).xl_peer({ k: BOOT.k });
 }
 
@@ -3268,7 +3285,7 @@ function lvOpen(tab) {
   var box = document.createElement('div'); // a new box each time the screens start
   $('lvHost').innerHTML = lkSkel('Loading…');
   LV.busy = lvScript().then(function () {
-    return LiveScreens.start(box, { server: LV.url, pass: LV.pass, tab: LV.want, renew: lvRenew, card: lvCard, held: lvHeld, minors: lkMiGet, newDay: function () { lvAgain(); },
+    return LiveScreens.start(box, { server: LV.url, pass: LV.pass, tab: LV.want, renew: lvRenew, card: lvCard, held: lvHeld, minors: lkMiGet, elsewhere: lkOwnFor, versus: lkVsFor, feed: lkFeedGet, newDay: function () { lvAgain(); },
       unsaved: function (y) { var b = $('lvSeg').firstChild; if (b) b.textContent = y ? 'Lineup •' : 'Lineup'; } });
   }).then(function (api) {
     LV.busy = null; LV.api = api; LV.season = api.season; lvSave();
@@ -3622,6 +3639,9 @@ function lkGo(move, v) {
 }
 
 // ----- roster drawing (own team and read-only views) -----
+/** True from Opening Day (about Mar 24) through September: this season has its own box on a card, apart from the past ones (Tyler, Dec 29, 2026). */
+function lkInSeason() { var d = LKDAY || new Date(), n = d.getMonth() * 100 + d.getDate(); return n >= 224 && n < 901; }
+var LKDAY = null; // tests set a day here
 function lkStatsHtml(m) {
   if (!m) return '';
   var s = LKS[m];
@@ -3631,23 +3651,23 @@ function lkStatsHtml(m) {
       .withFailureHandler(function () { LKS[m] = { none: true }; lkRerender(); }).lk_stats(lkReq({ mid: m }));
     s = 'loading';
   }
-  if (s === 'loading') return '<div class="sub">Stats</div><div class="stat">Loading stats…</div>';
-  if (s.off) return '';
-  var h = '<div class="sub">' + esc(String(s.season || '')) + ' MLB stats</div><div class="stat">';
+  if (s === 'loading') return lkInSeason() ? '<div class="sub">Stats</div><div class="stat">Loading stats…</div>' : '';
+  if (s.off || !lkInSeason()) return ''; // after the season it's the first line of his stats by season
+  var h = '<div class="sub">' + esc(String(s.season || '')) + ' stats</div><div class="stat">';
   h += '<div>' + (s.age ? 'Age ' + esc(String(s.age)) : '') + (s.team ? (s.age ? ' · ' : '') + esc(s.team) : '') + '</div>';
   var cell = function (lab, val) { return '<span><b>' + esc(val == null ? '—' : String(val)) + '</b>' + lab + '</span>'; };
   if (s.hit) h += '<div class="line">' + cell('G', s.hit.g) + cell('PA', s.hit.pa) + cell('AVG', s.hit.avg) + cell('HR', s.hit.hr) + cell('RBI', s.hit.rbi) + cell('SB', s.hit.sb) + cell('OPS', s.hit.ops) + '</div>';
   if (s.pit) h += '<div class="line">' + cell('G', s.pit.g) + cell('GS', s.pit.gs) + cell('IP', s.pit.ip) + cell('ERA', s.pit.era) + cell('WHIP', s.pit.whip) + cell('K', s.pit.k) + cell('SV', s.pit.sv) + '</div>';
   if (!s.hit && !s.pit) h += '<div class="note" style="margin-top:4px">No MLB games in ' + esc(String(s.season || 'the last season')) + '.</div>';
-  return h + '</div>';
+  return h + (s.season ? lkMiNow(m, s.season) : '') + '</div>';
 }
-// ----- Minor league stats on a player's card (Dec 28, 2026, Tyler) -----
-// Straight from MLB's public feed to the phone when a card opens, kept until the app is closed. His last two seasons with minor league
-// games, a line per level. On every card, rostered or not, but never a list to sort (Tyler, Dec 29).
+// ----- Career stats on a player's card (Dec 29, 2026, Tyler) -----
+// Straight from MLB's public feed to the phone when a card opens, kept until the app is closed. Every season he's played, majors
+// and minors, a line per level. On every card, rostered or not, but never a list to sort (Tyler, Dec 29).
 var LKMI = {}, LKMID = {};
-/** His minor league lines as {hit, pit}, asked for once. */
+/** His lines as {hit, pit}, asked for once. */
 function lkMiGet(m) {
-  return fetch('https://statsapi.mlb.com/api/v1/people/' + String(m).replace(/\D/g, '') + '/stats?stats=yearByYear&group=hitting,pitching&leagueListId=milb_all&gameType=R')
+  return fetch('https://statsapi.mlb.com/api/v1/people/' + String(m).replace(/\D/g, '') + '/stats?stats=yearByYear&group=hitting,pitching&leagueListId=mlb_milb&gameType=R')
     .then(function (r) { if (!r.ok) throw new Error('MLB ' + r.status); return r.json(); }).then(lkMiRows);
 }
 /** The MLB ID of a player who isn't on a team, by name. '' unless exactly one player in the majors and minors has it, so nobody gets someone else's stats. */
@@ -3662,43 +3682,296 @@ function lkMiFind(name) {
     }).catch(function () { delete LKMID[name]; });
   return '';
 }
-function lkMiHtml(m, minors) {
+var LKMICOLS = { hit: [['G', 'gamesPlayed'], ['PA', 'plateAppearances'], ['AVG', 'avg'], ['HR', 'homeRuns'], ['SB', 'stolenBases'], ['OPS', 'ops']],
+  pit: [['G', 'gamesPlayed'], ['GS', 'gamesStarted'], ['IP', 'inningsPitched'], ['ERA', 'era'], ['WHIP', 'whip'], ['K', 'strikeOuts']] };
+/** One table. year: say the season on each line. The newest five show, and a button opens the rest. */
+function lkMiTable(rows, k, year) {
+  if (!rows.length) return '';
+  return '<table class="mi"><tr><th></th>' + LKMICOLS[k].map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>' +
+    rows.map(function (r, i) { return '<tr' + (i > 4 ? ' class="old"' : '') + '><td>' + (year ? '<b>' + esc(r.y) + '</b> ' : '') + esc(r.lv) + '</td>' + LKMICOLS[k].map(function (c) { var v = r.st[c[1]]; return '<td>' + esc(v == null ? '–' : String(v)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' +
+    (rows.length > 5 ? '<button type="button" class="mimore" data-mimore="1">Show all ' + rows.length + '</button>' : '');
+}
+/** This season's minor league lines, for the season box. */
+function lkMiNow(m, y) {
+  var s = LKMI[m], f = function (r) { return r.y === String(y) && r.lv !== 'MLB'; };
+  return s && s.hit ? lkMiTable(s.hit.filter(f), 'hit') + lkMiTable(s.pit.filter(f), 'pit') : '';
+}
+/** Every earlier season, majors and minors together. boxed: his card has the season box above, so that season stays out of here. */
+function lkMiHtml(m, boxed) {
   if (!m) return '';
-  var s = LKMI[m];
+  var s = LKMI[m], b = LKS[m];
   if (s === undefined) {
     s = LKMI[m] = 'loading';
     lkMiGet(m).then(function (x) { LKMI[m] = x; }, function () { LKMI[m] = 'err'; setTimeout(function () { delete LKMI[m]; }, 3e4); })
       .then(function () { if (PC.mode === 'card' || PC.mode === 'fa') pcRender(); });
   }
-  var head = '<div class="sub">Minor league stats</div>';
-  if (s === 'loading') return minors ? head + '<div class="stat">Loading stats…</div>' : '';
-  if (s === 'err') return minors ? head + '<div class="stat">Couldn’t load his stats just now.</div>' : '';
-  var tb = function (rows, cols) {
-    return !rows.length ? '' : '<table class="mi"><tr><th></th>' + cols.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>' +
-      rows.map(function (r) { return '<tr><td><b>' + esc(r.y) + '</b> ' + esc(r.lv) + '</td>' + cols.map(function (c) { var v = r.st[c[1]]; return '<td>' + esc(v == null ? '–' : String(v)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
-  };
-  var h = tb(s.hit, [['G', 'gamesPlayed'], ['PA', 'plateAppearances'], ['AVG', 'avg'], ['HR', 'homeRuns'], ['SB', 'stolenBases'], ['OPS', 'ops']]) +
-    tb(s.pit, [['G', 'gamesPlayed'], ['GS', 'gamesStarted'], ['IP', 'inningsPitched'], ['ERA', 'era'], ['WHIP', 'whip'], ['K', 'strikeOuts']]);
-  return h ? head + '<div class="stat">' + h + '</div>' : minors ? head + '<div class="stat">No minor league games on record.</div>' : '';
+  boxed = boxed && lkInSeason();
+  var now = boxed && b && b.season ? String(b.season) : '', head = '<div class="sub">' + (boxed ? 'Past seasons' : 'Stats by season') + '</div>';
+  if (s === 'loading' || (boxed && (b === undefined || b === 'loading'))) return head + '<div class="stat">Loading stats…</div>';
+  if (s === 'err') return head + '<div class="stat">Couldn’t load his stats just now.</div>';
+  var f = function (r) { return !now || r.y !== now; }, h = lkMiTable(s.hit.filter(f), 'hit', true) + lkMiTable(s.pit.filter(f), 'pit', true);
+  var who = !boxed && b && b.age ? '<div class="who">Age ' + esc(String(b.age)) + (b.team ? ' · ' + esc(b.team) : '') + '</div>' : '';
+  return h ? head + '<div class="stat">' + who + h + '</div>' : now && (s.hit.length || s.pit.length) ? '' : head + '<div class="stat">No games on record.</div>';
 }
-/** MLB's answer as {hit, pit}: newest season first, highest level first. A season from more than two years ago is left out. */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-mimore]');
+  if (!b) return;
+  var t = b.previousElementSibling, all; t = t.querySelector('table') || t; all = t.classList.toggle('all');
+  b.textContent = all ? 'Show fewer' : 'Show all ' + (t.rows.length - 1);
+});
+/** MLB's answer as {hit, pit}: a line per season and level, newest season first, majors first. Two clubs at one level in a season are one line. */
 function lkMiRows(j) {
-  var out = { hit: [], pit: [] }, lvl = { AAA: 1, AA: 2, 'A+': 3, A: 4 }, all = [], since = new Date().getFullYear() - 2;
+  var out = { hit: [], pit: [] }, by = {}, lvl = { MLB: 0, AAA: 1, AA: 2, 'A+': 3, A: 4, 'A-': 5 }, was = { 'A(Adv)': 'A+', 'A(Full)': 'A', 'A(Short)': 'A-' }, vol = { hit: 0, pit: 0 };
   (j.stats || []).forEach(function (g) {
     var k = (g.group || {}).displayName === 'pitching' ? 'pit' : 'hit';
     (g.splits || []).forEach(function (x) {
-      var ab = (x.sport || {}).abbreviation || '', st = x.stat || {};
-      if (!x.team || ab === 'Minors' || Number(x.season) < since || !(k === 'hit' ? st.plateAppearances : st.battersFaced || parseFloat(st.inningsPitched))) return;
-      all.push({ k: k, y: x.season, lv: lvl[ab] ? ab : 'Rookie', o: lvl[ab] || 5, st: st });
+      var ab = (x.sport || {}).abbreviation || '', st = x.stat || {}, n = k === 'hit' ? st.plateAppearances : st.battersFaced || parseFloat(st.inningsPitched);
+      if (ab === 'Minors' || !n) return; // his minor league total for the year
+      ab = was[ab] || ab;
+      var lv = lvl[ab] === undefined ? 'Rookie' : ab, key = k + x.season + lv;
+      if (!by[key] || !x.team) by[key] = { k: k, y: String(x.season), lv: lv, o: lvl[lv] === undefined ? 6 : lvl[lv], st: st, n: n }; // MLB adds a line with no club for the year at that level
     });
   });
-  var pa = function (k) { return all.reduce(function (n, r) { return n + (r.k !== k ? 0 : k === 'hit' ? r.st.plateAppearances : r.st.battersFaced || 1); }, 0); }, pit = pa('pit'), hit = pa('hit');
-  if (pit && hit < 30) all = all.filter(function (r) { return r.k === 'pit'; }); // a pitcher who batted a few times
-  else if (hit && pit < 30) all = all.filter(function (r) { return r.k === 'hit'; }); // a hitter who mopped up an inning
-  var yrs = all.map(function (r) { return r.y; }).filter(function (y, i, a) { return a.indexOf(y) === i; }).sort().reverse().slice(0, 2);
-  all.filter(function (r) { return yrs.indexOf(r.y) >= 0; }).sort(function (a, b) { return b.y - a.y || a.o - b.o; }).forEach(function (r) { out[r.k].push(r); });
+  var all = Object.keys(by).map(function (x) { return by[x]; });
+  all.forEach(function (r) { vol[r.k] += r.n; });
+  if (vol.pit && vol.hit < vol.pit * 0.15) all = all.filter(function (r) { return r.k === 'pit'; }); // a pitcher who had to bat
+  else if (vol.hit && vol.pit < vol.hit * 0.15) all = all.filter(function (r) { return r.k === 'hit'; }); // a hitter who mopped up an inning
+  all.sort(function (a, b) { return b.y - a.y || a.o - b.o; }).forEach(function (r) { out[r.k].push(r); });
   return out;
 }
+// ----- Who has him in your other leagues (Dec 29, 2026, Tyler) -----
+// Only for an owner with a team in more than one league. The first card opened asks once for every roster there (lv_elsewhere), and later cards use that.
+var XLO = null, LKO = null; // XLO: his team in each other league, {osd: 'TB'}. LKO: {at, by: {osd: {id: {MLB ID: team}, name: {name: team}}}}
+var LKONAME = { lbl: 'Little Big League', osd: 'Offspeed Dynasty', tsd: 'The Show Dynasty' };
+function lkOwnPlain(n) { return String(n || '').normalize('NFD').replace(/[^a-zA-Z ]/g, '').toLowerCase().trim(); }
+function lkOwnAsk() {
+  if (LKO && (LKO.wait || Date.now() - LKO.at < 6e5)) return LKO.wait || Promise.resolve();
+  var old = LKO && LKO.by, end;
+  LKO = { at: Date.now(), by: old || null };
+  LKO.wait = new Promise(function (ok) { end = ok; });
+  var done = function (r) {
+    var by = old || {};
+    Object.keys((r && r.leagues) || {}).forEach(function (lg) {
+      var x = r.leagues[lg], o = by[lg] = { id: {}, name: {} };
+      Object.keys(x.ids).forEach(function (t) { x.ids[t].forEach(function (m) { o.id[m] = t; }); });
+      Object.keys(x.names).forEach(function (t) { x.names[t].forEach(function (n) { o.name[lkOwnPlain(n)] = t; }); });
+    });
+    LKO = { at: r ? Date.now() : Date.now() - 57e4, by: by }; // no answer: a card opened in half a minute asks again
+    end();
+  };
+  google.script.run.withSuccessHandler(done).withFailureHandler(function () { done(null); }).lv_elsewhere({ k: BOOT.k });
+  return LKO.wait;
+}
+/** [{league, team}] for a player by MLB ID, or by name when MLB hasn't matched him there. team '' is available. A league we can't answer for is left out. */
+function lkOwnRows(m, name) {
+  return Object.keys(XLO || {}).filter(function (lg) { return LKONAME[lg]; }).sort().map(function (lg) {
+    var o = LKO && LKO.by && LKO.by[lg], t = o ? o.id[m] || o.name[lkOwnPlain(name)] : '';
+    return !o || (!t && !m) ? null : { league: LKONAME[lg], team: !t ? '' : (LKN[t] || (/^(CAA|LAA)$/.test(t) ? 'Angels' : t)) + (t === XLO[lg] ? ' (yours)' : '') };
+  }).filter(Boolean);
+}
+function lkOwnHtml(m, name) {
+  if (!XLO || !Object.keys(XLO).length) return '';
+  var had = LKO && LKO.by, wait = lkOwnAsk(), rows = lkOwnRows(m, name), box = function (h) { return '<div class="sub">Your other leagues</div><div class="stat own">' + h + '</div>'; };
+  if (!had) {
+    wait.then(function () { if (PC.mode === 'card' || PC.mode === 'fa') pcRender(); });
+    return box(Object.keys(XLO).sort().map(function (lg) { return '<div><span>' + esc(LKONAME[lg] || lg) + '</span><b>…</b></div>'; }).join(''));
+  }
+  return rows.length ? box(rows.map(function (r) { return '<div><span>' + esc(r.league) + '</span><b' + (r.team ? '' : ' class="free"') + '>' + esc(r.team || 'Available') + '</b></div>'; }).join('')) : '';
+}
+/** The same rows for a card on the live screens' Players tab. */
+function lkOwnFor(m, name) { return XLO && Object.keys(XLO).length ? lkOwnAsk().then(function () { return lkOwnRows(m, name); }) : Promise.resolve([]); }
+// ----- Tabs on a player's card, and how he's done against a club's pitchers or hitters (Dec 29, 2026, Tyler) -----
+// Career regular season numbers from MLB's public feed, against everyone on that club's 40-man now. Opens on the club he plays next.
+var LKCLUBS = { 109: 'Diamondbacks', 133: 'Athletics', 144: 'Braves', 110: 'Orioles', 111: 'Red Sox', 112: 'Cubs', 145: 'White Sox', 113: 'Reds', 114: 'Guardians', 115: 'Rockies', 116: 'Tigers', 117: 'Astros', 118: 'Royals', 108: 'Angels', 119: 'Dodgers', 146: 'Marlins', 158: 'Brewers', 142: 'Twins', 121: 'Mets', 147: 'Yankees', 143: 'Phillies', 134: 'Pirates', 135: 'Padres', 137: 'Giants', 136: 'Mariners', 138: 'Cardinals', 139: 'Rays', 140: 'Rangers', 141: 'Blue Jays', 120: 'Nationals' };
+var LKVS = { next: {}, got: {}, club: {} }; // next: his next game. got: answers by player and club. club: the club picked for each player
+function lkApi(path) { return fetch('https://statsapi.mlb.com/api/v1/' + path).then(function (r) { if (!r.ok) throw new Error('MLB ' + r.status); return r.json(); }); }
+/** His club's next game: {club: opponent, day, who: their probable starter}. {} when he has no club or nothing is scheduled. */
+function lkVsNext(m) {
+  if (LKVS.next[m]) return LKVS.next[m];
+  var day = function (n) { return new Date(Date.now() + n * 864e5).toISOString().slice(0, 10); };
+  var p = lkApi('people/' + m + '?hydrate=currentTeam&fields=people,currentTeam,id,parentOrgId').then(function (j) {
+    var t = (j.people[0] || {}).currentTeam || {}, club = t.parentOrgId || t.id;
+    if (!LKCLUBS[club]) return {};
+    var ask = function (days) {
+      return lkApi('schedule?sportId=1&teamId=' + club + '&gameType=R&startDate=' + day(0) + '&endDate=' + day(days) + '&hydrate=probablePitcher&fields=dates,games,gameDate,status,abstractGameState,teams,away,home,team,id,probablePitcher').then(function (s) {
+        var g = [].concat.apply([], (s.dates || []).map(function (d) { return d.games; })).filter(function (x) { return x.status.abstractGameState !== 'Final'; })[0];
+        if (!g) return null;
+        var o = g.teams.home.team.id === club ? g.teams.away : g.teams.home;
+        return { club: o.team.id, day: new Date(g.gameDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }), who: (o.probablePitcher || {}).id };
+      });
+    };
+    return ask(7).then(function (x) { return x || ask(150); }).then(function (x) { return x || {}; }); // before the season, his first game
+  });
+  p.catch(function () { delete LKVS.next[m]; });
+  return LKVS.next[m] = p;
+}
+/** {club, next, rows: [{name, next, st}]}, most at-bats first and the next starter on top. */
+function lkVsGet(m, pit, club) {
+  m = String(m).replace(/\D/g, '');
+  return lkVsNext(m).then(function (next) {
+    var c = club || next.club || 109, key = m + (pit ? 'p' : 'h') + c;
+    if (LKVS.got[key]) return LKVS.got[key];
+    var p = lkApi('teams/' + c + '/roster?rosterType=40Man&fields=roster,person,id,position,type').then(function (r) {
+      var ids = (r.roster || []).filter(function (x) { var t = (x.position || {}).type; return t === 'Two-Way Player' || (t === 'Pitcher') !== !!pit; }).map(function (x) { return x.person.id; });
+      if (!pit && next.club === c && next.who && ids.indexOf(next.who) < 0) ids.push(next.who);
+      return !ids.length ? { people: [] } : lkApi('people?personIds=' + ids.join(',') + '&hydrate=stats(group=[' + (pit ? 'hitting' : 'pitching') + '],type=[vsPlayerTotal],opposingPlayerId=' + m + ',sportId=1)&fields=people,id,fullName,stats,splits,stat,atBats,hits,homeRuns,rbi,baseOnBalls,strikeOuts,ops');
+    }).then(function (j) {
+      var rows = (j.people || []).map(function (x) {
+        var s = ((x.stats || [])[0] || {}).splits || [];
+        return { name: x.fullName, next: !pit && next.club === c && next.who === x.id, st: s[0] ? s[0].stat : null };
+      }).filter(function (x) { return x.st || x.next; });
+      rows.sort(function (a, b) { return b.next - a.next || (b.st.atBats - a.st.atBats) || (b.st.baseOnBalls - a.st.baseOnBalls); });
+      return { club: c, next: next.club === c ? next : null, rows: rows };
+    });
+    p.catch(function () { delete LKVS.got[key]; });
+    return LKVS.got[key] = p;
+  });
+}
+/** The tab itself: pick a club, then the table. d: lkVsGet's answer, 'loading' or 'err'. */
+function lkVsBody(d, pit, club) {
+  var on = String((d && d.club) || club || ''), cols = [['AB', 'atBats'], ['H', 'hits'], ['HR', 'homeRuns'], ['RBI', 'rbi'], ['BB', 'baseOnBalls'], ['K', 'strikeOuts'], ['OPS', 'ops']];
+  var h = '<select class="vspick" data-vsclub="1" aria-label="Club">' + (on ? '' : '<option value="">…</option>') + Object.keys(LKCLUBS).sort(function (a, b) { return LKCLUBS[a] < LKCLUBS[b] ? -1 : 1; }).map(function (c) { return '<option value="' + c + '"' + (c === on ? ' selected' : '') + '>' + LKCLUBS[c] + '</option>'; }).join('') + '</select>';
+  if (d === 'loading') return h + '<p class="vsnote">Loading…</p>';
+  if (d === 'err') return h + '<p class="vsnote">Couldn’t load his numbers just now.</p>';
+  h += '<p class="vsnote">' + (d.next ? 'Next game, ' + esc(d.next.day) + '. ' : '') + 'Career, regular season.</p>';
+  if (!d.rows.length) return h + '<p class="vsnone">' + (pit ? 'None of their hitters have faced him.' : 'He hasn’t faced any of their pitchers.') + '</p>';
+  return h + '<table class="mi vst"><tr><th></th>' + cols.map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>' + d.rows.map(function (r) {
+    return '<tr><td>' + esc(r.name) + (r.next ? '<small>Probable starter</small>' : '') + '</td>' + (r.st ? cols.map(function (c) { var v = r.st[c[1]]; return '<td>' + esc(v == null ? '–' : String(v)) + '</td>'; }).join('') : '<td colspan="7">Never faced</td>') + '</tr>';
+  }).join('') + '</table>';
+}
+/** The same tab for the live screens' Players tab: a promise of its HTML. */
+function lkVsFor(m, pit, club) { return lkVsGet(m, pit, club).then(function (d) { return lkVsBody(d, pit); }, function () { return lkVsBody('err', pit, club); }); }
+function lkVsHtml(m, pit) {
+  var club = LKVS.club[m], at = m + '|' + (club || ''), d = PC.vs && PC.vs.at === at ? PC.vs.d : null;
+  if (!d) {
+    PC.vs = { at: at, d: d = 'loading' };
+    var put = function (x) { if (PC.vs && PC.vs.at === at) { PC.vs.d = x; if (PC.tab === 'v') pcRender(); } };
+    lkVsGet(m, pit, club).then(put, function () { put('err'); });
+  }
+  return '<div class="stat">' + lkVsBody(d, pit, club) + '</div>';
+}
+/** A pitcher's card lists hitters. Goes by his position, or by his career when the card doesn't have one. */
+function lkIsPit(m, pos) { var s = LKMI[m]; return pos ? /^(SP|RP|P)\b/.test(pos) : !!(s && s.pit && s.pit.length && !s.hit.length); }
+function pcTabs(pit) {
+  return '<div class="pctabs" role="group" aria-label="Card">' + [['o', 'Overview'], ['g', 'Games'], ['s', 'Stats'], ['v', pit ? 'Vs hitters' : 'Vs pitchers']].map(function (t) { return '<button type="button" data-pctab="' + t[0] + '" aria-pressed="' + (PC.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-pctab]');
+  if (!b || PC.tab === b.getAttribute('data-pctab')) return;
+  PC.tab = b.getAttribute('data-pctab'); PC.vs = null; pcRender(); pcBox().scrollTop = 0;
+  var n = document.querySelector('[data-pctab="' + PC.tab + '"]'); if (n) n.focus({ preventScroll: true });
+});
+document.addEventListener('change', function (e) {
+  if (!e.target.matches || !e.target.matches('#pcBody [data-vsclub]')) return;
+  var m = PC.vs && PC.vs.at.split('|')[0]; if (!m) return;
+  LKVS.club[m] = Number(e.target.value); pcRender();
+});
+// ----- Game log with fantasy points, splits and MLB moves (Dec 29, 2026, Tyler) -----
+// All from MLB's public feed when a card opens. Point values are the Constitution's (3.1); flows.js checks them against scoring/engine.js.
+var LKPT = { hit: { '1B': 1, '2B': 2, '3B': 3, HR: 4, BB: 1, HBP: 1, R: 1, RBI: 1, SB: 3, CS: -1, SO: -0.5 }, pit: { OUT: 0.5, K: 1, BB: -0.5, H: 0, ER: -1, CG: 4, QS: 7, W: 5, L: -4, SV: 6, BS: -2, HLD: 3 } };
+var LKABBR = { 109: 'ARI', 133: 'ATH', 144: 'ATL', 110: 'BAL', 111: 'BOS', 112: 'CHC', 145: 'CHW', 113: 'CIN', 114: 'CLE', 115: 'COL', 116: 'DET', 117: 'HOU', 118: 'KC', 108: 'LAA', 119: 'LAD', 146: 'MIA', 158: 'MIL', 142: 'MIN', 121: 'NYM', 147: 'NYY', 143: 'PHI', 134: 'PIT', 135: 'SD', 137: 'SF', 136: 'SEA', 138: 'STL', 139: 'TB', 140: 'TEX', 141: 'TOR', 120: 'WSH' };
+var LKFEED = {}, LKGMY = {}; // answers by kind and player, and the season picked for each game log
+/** The season being played, or the last one until the next begins. */
+function lkSeason() { var d = LKDAY || new Date(); return d.getMonth() * 100 + d.getDate() < 224 ? d.getFullYear() - 1 : d.getFullYear(); }
+/** One game's fantasy points from MLB's line for it. */
+function lkGmPts(k, s, y) {
+  var n = function (f) { return Number(s[f]) || 0; }, v = LKPT[k], t = 0;
+  var hitsCost = String(BOOT.league || '').toUpperCase() !== 'OSD' ? 0 : y <= 2026 ? -0.5 : -0.25; // OSD charges for hits allowed: -0.5 in 2026, -0.25 from 2027 (vote 16-2)
+  var c = k === 'hit' ? { '1B': n('hits') - n('doubles') - n('triples') - n('homeRuns'), '2B': n('doubles'), '3B': n('triples'), HR: n('homeRuns'), BB: n('baseOnBalls'), HBP: n('hitByPitch'), R: n('runs'), RBI: n('rbi'), SB: n('stolenBases'), CS: n('caughtStealing'), SO: n('strikeOuts') }
+    : { OUT: n('outs'), K: n('strikeOuts'), BB: n('baseOnBalls'), H: 0, ER: n('earnedRuns'), CG: n('completeGames'), QS: n('gamesStarted') && n('outs') >= 18 && n('earnedRuns') <= 3 ? 1 : 0, W: n('wins'), L: n('losses'), SV: n('saves'), BS: n('blownSaves'), HLD: n('holds') };
+  Object.keys(c).forEach(function (x) { t += c[x] * v[x]; });
+  return t + (k === 'pit' ? n('hits') * hitsCost : 0);
+}
+/** MLB's stats answer as {hit: [], pit: []}, without the few at-bats of a pitcher or the odd inning of a hitter. */
+function lkTwo(j) {
+  var out = { hit: [], pit: [] }, vol = { hit: 0, pit: 0 };
+  (j.stats || []).forEach(function (g) {
+    var k = (g.group || {}).displayName === 'pitching' ? 'pit' : 'hit';
+    (g.splits || []).forEach(function (x) { out[k].push(x); vol[k] += Number(x.stat[k === 'hit' ? 'plateAppearances' : 'battersFaced']) || 0; });
+  });
+  if (vol.pit && vol.hit < vol.pit * 0.15) out.hit = []; else if (vol.hit && vol.pit < vol.hit * 0.15) out.pit = [];
+  return out;
+}
+/** The seasons he's played in the majors, newest first. */
+function lkMlbYears(m) {
+  var got = LKMI[m], f = function (x) { var y = {}; (x.hit || []).concat(x.pit || []).forEach(function (r) { if (r.lv === 'MLB') y[r.y] = 1; }); return Object.keys(y).sort().reverse(); };
+  return got && got.hit ? Promise.resolve(f(got)) : lkMiGet(m).then(f, function () { return []; });
+}
+/** A promise of one feed's HTML for a player. kind: 'g' game log, 's' splits, 'm' MLB moves. '' when there's nothing to show. year: a past season for the log. */
+function lkFeedGet(kind, m, year) {
+  m = String(m).replace(/\D/g, '');
+  var y = Number(year) || lkSeason(), key = kind + m + '|' + y;
+  if (LKFEED[key]) return LKFEED[key];
+  var p = kind === 'm' ? lkApi('transactions?playerId=' + m + '&startDate=2010-01-01&endDate=' + new Date().toISOString().slice(0, 10) + '&fields=transactions,date,typeDesc,description').then(lkMvBody)
+    : lkApi('people/' + m + '/stats?stats=' + (kind === 'g' ? 'gameLog' : 'statSplits&sitCodes=vl,vr,h,a') + '&group=hitting,pitching&season=' + y + '&gameType=R').then(function (j) {
+      return kind === 's' ? lkSpBody(lkTwo(j)) : lkMlbYears(m).then(function (all) { return lkGmPick(all, y) + lkGmBody(lkTwo(j), y); });
+    });
+  p.catch(function () { delete LKFEED[key]; });
+  return LKFEED[key] = p;
+}
+function lkPt(x) { return String(Math.round(x * 100) / 100); }
+function lkMore(n, max) { return n > max ? '<button type="button" class="mimore" data-mimore="1">Show all ' + n + '</button>' : ''; }
+/** The season menu over a game log, when he's played in more than one. */
+function lkGmPick(all, y) {
+  var L = all.indexOf(String(y)) < 0 ? [String(y)].concat(all) : all;
+  return L.length < 2 ? '' : '<select class="vspick" data-gmyear="1" aria-label="Season">' + L.map(function (x) { return '<option value="' + esc(x) + '"' + (Number(x) === y ? ' selected' : '') + '>' + esc(x) + ' season</option>'; }).join('') + '</select>';
+}
+/** Every game of a season, newest first, with what it was worth here. */
+function lkGmBody(d, y) {
+  var C = { hit: [['AB', 'atBats'], ['R', 'runs'], ['H', 'hits'], ['2B', 'doubles'], ['3B', 'triples'], ['HR', 'homeRuns'], ['RBI', 'rbi'], ['BB', 'baseOnBalls'], ['K', 'strikeOuts'], ['SB', 'stolenBases'], ['CS', 'caughtStealing'], ['HBP', 'hitByPitch'], ['AVG', 'avg'], ['OBP', 'obp'], ['SLG', 'slg']],
+    pit: [['IP', 'inningsPitched'], ['H', 'hits'], ['ER', 'earnedRuns'], ['HR', 'homeRuns'], ['BB', 'baseOnBalls'], ['K', 'strikeOuts'], ['ERA', 'era'], ['WHIP', 'whip']] };
+  var one = function (k) {
+    var L = d[k].slice().reverse(), sum = 0;
+    if (!L.length) return '';
+    var rows = L.map(function (g, i) {
+      var s = g.stat, p = lkGmPts(k, s, y), day = String(g.date).split('-'), o = (g.opponent || {}).id;
+      sum += p;
+      var dec = [Number(s.wins) ? 'W' : Number(s.losses) ? 'L' : '', Number(s.saves) ? 'SV' : Number(s.holds) ? 'HLD' : '', Number(s.blownSaves) ? 'BS' : ''].filter(Boolean).join(' ');
+      return '<tr' + (i > 9 ? ' class="old"' : '') + '><td>' + new Date(day[0], day[1] - 1, day[2]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' <i>' + (g.isHome ? '' : '@') + esc(LKABBR[o] || '') + '</i></td><td><b>' + lkPt(p) + '</b></td>' + (k === 'pit' ? '<td>' + dec + '</td>' : '') +
+        C[k].map(function (c) { var v = s[c[1]]; return '<td' + (Number(v) === 0 && !/\./.test(v) ? ' class="z"' : '') + '>' + esc(v == null ? '–' : String(v)) + '</td>'; }).join('') + '</tr>';
+    }).join('');
+    return '<p class="vsnote"><b>' + lkPt(sum) + ' points</b> in ' + L.length + (L.length === 1 ? ' game' : ' games, ' + (sum / L.length).toFixed(1) + ' a game') + '</p>' +
+      '<div class="gmx" tabindex="0" role="region" aria-label="Game log"><table class="mi gm"><tr><th></th><th>Pts</th>' + (k === 'pit' ? '<th></th>' : '') + C[k].map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>' + rows + '</table></div>' + lkMore(L.length, 10);
+  };
+  return one('hit') + one('pit') || '<p class="vsnone">No MLB games in ' + y + '.</p>';
+}
+function lkSpBody(d) {
+  var C = { hit: [['AB', 'atBats'], ['AVG', 'avg'], ['HR', 'homeRuns'], ['BB', 'baseOnBalls'], ['K', 'strikeOuts'], ['OPS', 'ops']], pit: [['IP', 'inningsPitched'], ['AVG', 'avg'], ['HR', 'homeRuns'], ['BB', 'baseOnBalls'], ['K', 'strikeOuts'], ['OPS', 'ops']] };
+  return ['hit', 'pit'].map(function (k) {
+    var by = {}; d[k].forEach(function (x) { if (!by[x.split.code] || !x.team) by[x.split.code] = x.stat; }); // a traded player also has a line with no club: the whole season
+    var L = [['vl', k === 'hit' ? 'vs lefties' : 'vs left bats'], ['vr', k === 'hit' ? 'vs righties' : 'vs right bats'], ['h', 'Home'], ['a', 'Away']].filter(function (r) { return by[r[0]]; });
+    return !L.length ? '' : '<table class="mi"><tr><th></th>' + C[k].map(function (c) { return '<th>' + c[0] + '</th>'; }).join('') + '</tr>' + L.map(function (r) { return '<tr><td>' + r[1] + '</td>' + C[k].map(function (c) { var v = by[r[0]][c[1]]; return '<td>' + esc(v == null ? '–' : String(v)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  }).join('');
+}
+/** His signings, trades, call-ups and injured list trips, newest first. Number changes, All-Star rosters and repeats are left out. */
+function lkMvBody(j) {
+  var seen = {}, L = (j.transactions || []).filter(function (t) {
+    var s = String(t.description || ''), key = t.date + s;
+    if (!s || !t.date || seen[key] || /Number Change/.test(t.typeDesc) || /All-Stars/.test(s) || (t.typeDesc === 'Status Change' && !/ list|suspen|rehab|retire/i.test(s))) return false;
+    return seen[key] = true;
+  }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+  return !L.length ? '' : '<table class="mi mv">' + L.map(function (t, i) {
+    var d = t.date.split('-');
+    return '<tr' + (i > 4 ? ' class="old"' : '') + '><td>' + new Date(d[0], d[1] - 1, d[2]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + '</td><td>' + esc(t.description) + '</td></tr>';
+  }).join('') + '</table>' + lkMore(L.length, 5);
+}
+/** One of them on a card, under a heading. Nothing shows for splits or moves until there's something to show. */
+function lkFeedHtml(kind, m, head) {
+  var y = kind === 'g' ? LKGMY[m] : 0, at = kind + m + (y || ''), d = PC.feed && PC.feed[at];
+  if (d === undefined || !PC.feed) {
+    PC.feed = PC.feed || {}; PC.feed[at] = d = null;
+    var box = PC.feed, put = function (x) { if (PC.feed === box) { box[at] = x; if (PC.mode === 'card' || PC.mode === 'fa') pcRender(); } };
+    lkFeedGet(kind, m, y).then(put, function () { put(kind === 'g' ? '<p class="vsnone">Couldn’t load his games just now.</p>' : ''); setTimeout(function () { delete box[at]; }, 3e4); });
+  }
+  if (kind === 'g') { PC.gm = m; if (d === null) d = '<p class="vsnote">Loading…</p>'; }
+  return d ? (head ? '<div class="sub">' + head + '</div>' : '') + '<div class="stat">' + d + '</div>' : '';
+}
+document.addEventListener('change', function (e) {
+  if (!e.target.matches || !e.target.matches('#pcBody [data-gmyear]')) return;
+  var m = PC.gm; if (!m) return;
+  LKGMY[m] = Number(e.target.value); pcRender();
+  var n = document.querySelector('#pcBody [data-gmyear]'); if (n) n.focus({ preventScroll: true });
+});
 // ----- arb projections + non-tender planning (Oct 31 2026; test teams first) -----
 var LK_ARB_TEST = ['NYM', 'COL', 'TB', 'ARI', 'BAL'];
 var LKPLAN = {}, LKPLANT = '';
@@ -4379,7 +4652,7 @@ init();
 // Tapping a player opens his card (contract, stats, cap room, transaction history). A move button
 // opens a confirmation in the same pop-up and submits through tx_submit, the same path as the form.
 // The confirmation mirrors the move form's own fields, so every rule and note stays in one place.
-var PC = { v: '', scope: 'me', mode: '', move: '', msg: '', res: null, hist: {}, claim: null, busy: false, hall: false };
+var PC = { tab: 'o', vs: null, v: '', scope: 'me', mode: '', move: '', msg: '', res: null, hist: {}, claim: null, busy: false, hall: false };
 var PC_TEXT = {
   OPTION: 'He moves from your 26 to your 40-man. He has to stay down 10 days unless he comes back up to replace an injured player.',
   RECALL: 'He moves from your 40-man up to your 26.',
@@ -4404,7 +4677,7 @@ function pcOpen(v, scope, D) {
   var sc = scope === 'view' || scope === 'tx' ? scope : 'me', hit = pcFind(sc === 'view' ? LKV.view : sc === 'tx' ? D : LK, v);
   if (!hit) return;
   usAdd('c', '', 0);
-  PC.v = v; PC.scope = sc; PC.D = sc === 'tx' ? D : null; PC.fa = null; PC.move = ''; PC.msg = ''; PC.res = null; PC.claim = null; PC.hall = false; PC.hopen = {}; PC.busy = false;
+  PC.v = v; PC.scope = sc; PC.D = sc === 'tx' ? D : null; PC.fa = null; PC.move = ''; PC.msg = ''; PC.res = null; PC.claim = null; PC.hall = false; PC.tab = 'o'; PC.vs = null; PC.hopen = {}; PC.busy = false;
   $('pcBg').classList.remove('hide'); document.body.classList.add('pcopen');
   pcShow('card');
   pcHist(hit.p);
@@ -4446,7 +4719,10 @@ function pcHistHtml(p) {
   rows.forEach(function (r, ri) {
     var d = r.t ? new Date(r.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
     var main, sub;
-    if (r.src === 'fx') {
+    if (r.what === 'Draft') { // a past FYPD pick: only the year is known. to: year|round|pick|overall
+      var fp = String(r.to || '').split('|'); d = fp[0];
+      main = 'Drafted by ' + T(r.team); sub = fp[0] + ' FYPD, round ' + parseInt(fp[1], 10) + (/C$/i.test(fp[1]) ? ' comp' : '') + ', pick ' + fp[2] + (fp[3] ? ' (' + fp[3] + ' overall)' : '') + (r.mlb ? ' · ' + r.mlb : '');
+    } else if (r.src === 'fx') {
       main = r.what === 'Trade' ? 'Traded: ' + T(r.team) + ' → ' + T(r.to) : (r.what === 'Add' ? 'Added by ' : 'Dropped by ') + T(r.team);
       sub = 'Fantrax' + (r.mlb ? ' · with ' + r.mlb + ' then' : '');
     } else {
@@ -4470,6 +4746,13 @@ function pcCardHtml(hit, D) {
   if (me && LK && (LK.qoif || []).indexOf(p.v) >= 0) bd += '<span class="bd tag">QO if declines</span>';
   if (me && LKPLAN[p.v]) bd += '<span class="bd" style="background:#fde8e8;color:var(--bad)">NT plan</span>';
   var h = pcHead(p, '<div class="mt">' + esc(LKN[D.team] || D.team || '') + ' · ' + esc(sec.label) + '</div>' + (bd ? '<div class="bds">' + bd + '</div>' : ''));
+  if (p.m) {
+    var pit = lkIsPit(p.m, p.pos);
+    h += pcTabs(pit);
+    if (PC.tab === 'g') return h + lkFeedHtml('g', p.m);
+    if (PC.tab === 's') return h + lkStatsHtml(p.m) + lkFeedHtml('s', p.m, lkSeason() + ' splits') + lkMiHtml(p.m, true);
+    if (PC.tab === 'v') return h + lkVsHtml(p.m, pit);
+  }
   if (sec.key !== 'MINORS') {
     h += '<div class="sub">Contract</div><div class="cg">';
     for (var k = 0; k < y.length; k++) {
@@ -4481,8 +4764,6 @@ function pcCardHtml(hit, D) {
   } else {
     h += '<div class="sub">Rule 5</div><div class="note" style="margin-top:0">' + esc(first || 'Not set') + '</div>';
   }
-  h += lkStatsHtml(p.m);
-  h += lkMiHtml(p.m, /^(MINORS|OFF40)$/.test(sec.key));
   h += lkWhatIf(p, D, me ? 'me' : 'view');
   h += '<div class="sub">' + (me ? 'Moves' : 'Trade') + '</div><div class="acts">';
   var acts = me ? lkActs(sec.key, p) : [];
@@ -4493,7 +4774,7 @@ function pcCardHtml(hit, D) {
   if (PC.msg) h += '<div class="msg bad">' + esc(PC.msg) + '</div>';
   if (me && LKQO.v === p.v && LKQO.msg) h += '<div class="note" style="color:' + (LKQO.bad ? 'var(--bad)' : 'var(--ok)') + '">' + esc(LKQO.msg) + '</div>';
   if (me) h += '<div class="note">You’ll confirm a move before it goes through.</div>';
-  return h + pcHistHtml(p);
+  return h + lkOwnHtml(p.m, p.n) + pcHistHtml(p) + (p.m ? lkFeedHtml('m', p.m, 'MLB moves') : '');
 }
 function pcConfirmHtml(hit) {
   var p = hit.p, mv = BOOT.moves[PC.move] || { label: PC.move }, dis = PC.busy ? ' disabled' : '';
@@ -4569,8 +4850,15 @@ function pcRender() {
     if (!hit) { PC.busy = false; pcClose(); return; }
     h = PC.mode === 'confirm' ? pcConfirmHtml(hit) : PC.mode === 'opt' ? pcOptHtml(hit) : pcCardHtml(hit, D);
   }
-  var box = pcBox(), top = box.scrollTop;
+  var box = pcBox(), top = box.scrollTop, key = PC.mode + '|' + PC.v, same = PC.drawn === key;
+  // The same card drawn again because stats came in: keep the open season list and the focused button.
+  var at = body.contains(document.activeElement) ? document.activeElement : null, sel = at ? at.tagName + [].map.call(at.attributes, function (a) { return /^data-/.test(a.name) ? '[' + a.name + '="' + String(a.value).replace(/["\\]/g, '\\$&') + '"]' : ''; }).join('') : '';
+  var wide = same ? [].map.call(body.querySelectorAll('.mi.all'), function (t) { return t.rows.length; }) : [];
+  PC.drawn = key;
   body.innerHTML = h;
+  box.classList.toggle('tabbed', /class="pctabs"/.test(h)); // one height for every tab, so they stay put
+  if (wide.length) [].forEach.call(body.querySelectorAll('[data-mimore]'), function (b) { var t = b.previousElementSibling; t = t.querySelector('table') || t; if (wide.indexOf(t.rows.length) >= 0) b.click(); });
+  if (at && same) { var back = body.querySelector(sel); if (back) back.focus({ preventScroll: true }); }
   [].forEach.call(body.querySelectorAll('select[data-pcf]'), function (s) { s.value = $(s.getAttribute('data-pcf')).value; });
   var n = $('pcInjNote'); if (n) n.value = $('injuredNote').value;
   box.scrollTop = top;
@@ -4598,7 +4886,7 @@ function lkMpOpen(id) {
   var team = x.cur === '-' ? '' : (x.cur || (x.pid ? '' : x.team));
   var fa = function () {
     PC.v = '@tx:' + (x.pid || x.player); PC.scope = 'fa'; PC.D = null; PC.fa = { n: x.player, id: x.pid || '', v: PC.v, free: x.cur === '-' };
-    PC.move = ''; PC.msg = ''; PC.res = null; PC.claim = null; PC.hall = false; PC.hopen = {}; PC.busy = false;
+    PC.move = ''; PC.msg = ''; PC.res = null; PC.claim = null; PC.hall = false; PC.tab = 'o'; PC.vs = null; PC.hopen = {}; PC.busy = false;
     $('pcBg').classList.remove('hide'); document.body.classList.add('pcopen');
     pcShow('fa');
     pcHist({ v: PC.v, id: x.pid || '', n: x.player, pos: '' });
@@ -4625,9 +4913,11 @@ function lkMpOpen(id) {
   }).withFailureHandler(function () { if (PC.v === tok) fa(); }).lk_view(lkReq({ other: team }));
 }
 function pcFaHtml() {
+  var m = PC.fa.n ? lkMiFind(PC.fa.n) : '', pit = false;
+  if (m) { if (LKMI[m] === undefined) lkMiHtml(m, false); pit = lkIsPit(m, ''); } // his career says whether he pitches
   var x = PC.fa, ini = String(x.n || '').split(' '), init = ((ini[0] || '').charAt(0) + (ini[ini.length - 1] || '').charAt(0)).toUpperCase();
   return '<div class="pch"><span class="hs">' + esc(init) + '</span><div><h2>' + esc(x.n) + '</h2><div class="mt">' + (x.free ? 'Not on a team in the league right now' : 'Couldn’t find him on a team roster') + '</div></div></div>' +
-    lkMiHtml(x.n ? lkMiFind(x.n) : '', false) + pcHistHtml({ v: x.v });
+    (m ? pcTabs(pit) : '') + (m && PC.tab === 'g' ? lkFeedHtml('g', m) : m && PC.tab === 's' ? lkFeedHtml('s', m, lkSeason() + ' splits') + lkMiHtml(m, false) : m && PC.tab === 'v' ? lkVsHtml(m, pit) : (x.n ? lkOwnHtml(m, x.n) : '') + pcHistHtml({ v: x.v }) + (m ? lkFeedHtml('m', m, 'MLB moves') : ''));
 }
 document.addEventListener('click', function (e) {
   var t = e.target.closest && e.target.closest('[data-lkmp]');
