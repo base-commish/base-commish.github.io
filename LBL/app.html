@@ -3,9 +3,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 80f42c85a65ee888 for LBL.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html cbe50fa85c3052bd for LBL.
 (function () {
-  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = '80f42c85a65ee888';
+  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = 'cbe50fa85c3052bd';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -558,6 +558,31 @@ html body main > .card { margin-bottom:18px; }
   html body header .counts { grid-column:2; grid-row:3; margin:0; line-height:1.2; white-space:nowrap; font-size:min(13px, 3.3vw); }
 }
   /* Dec 28, 2026 (Tyler): "Updating" and a spinning baseball show beside the header buttons while the app updates. It takes no room, so nothing moves. */
+  .pc .wnt { display:flex; gap:8px; margin-top:12px; }
+  .pc .wnt button { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; margin:0; padding:0 8px; min-height:44px; width:auto; border:1px solid #d4d4dc; border-radius:10px; background:#fff; color:var(--ink); font-size:14px; font-weight:600; }
+  .pc .wnt button:disabled { opacity:.5; }
+  .wnt svg, .wns svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; }
+  .wnt [aria-pressed=true] svg, .wns[aria-pressed=true] svg { fill:#e0a100; stroke:#e0a100; }
+  .pc .wnx { margin:10px 0 0; font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .pc .wnn { margin-top:10px; } .pc .wnn textarea { display:block; width:100%; margin:0; box-sizing:border-box; font:inherit; font-size:16px; resize:vertical; }
+  .pc .wnn button { margin:8px 0 0; min-height:44px; }
+  .pc .wne { margin-top:10px; font-size:13px; color:var(--bad); }
+  .pc .wne button, .wnb { display:inline; width:auto; margin:0; padding:8px 4px; border:0; background:none; color:var(--navy); font:inherit; font-weight:600; text-decoration:underline; }
+  .lkv .wnp { padding:14px 16px; } .lkv .wnp input { margin:0; }
+  .lkv .wnr { display:flex; align-items:stretch; border-top:1px solid var(--line2); } .lkv .gh + .wnr { border-top:0; }
+  .lkv .wnr .pr { display:flex; flex:1; min-width:0; border-top:0; }
+  .lkv .wnr .nm > span { display:block; } .lkv .wnr .nm em { display:block; margin-top:2px; font-style:normal; font-size:13px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lkv .wns { flex:none; width:52px; margin:0; padding:0; border:0; border-radius:0; background:none; color:var(--mute); display:flex; align-items:center; justify-content:center; }
+  .pc .cmph { margin:0 44px 8px 0; font-size:20px; } .pc .cmpb { width:auto; margin:-6px 44px 4px 0; padding:0; min-height:40px; border:0; background:none; color:var(--navy); font-size:14px; font-weight:600; }
+  .pc .cmp { width:100%; table-layout:fixed; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; } .pc .cmp .lab { width:86px; }
+  .pc .cmp th, .pc .cmp td { padding:6px 2px; border:0; background:none; text-align:center; font-weight:400; font-size:13px; text-transform:none; letter-spacing:0; color:var(--ink); overflow-wrap:anywhere; }
+  .pc .cmp th[scope=row] { text-align:left; color:var(--mute); } .pc .cmp .best { font-weight:700; color:var(--navy); }
+  .pc .cmp .hd th { padding-top:16px; text-align:left; font-weight:700; border-bottom:1px solid var(--line); }
+  .pc .cmp .who th { position:relative; vertical-align:top; font-weight:700; line-height:1.2; } .pc .cmp .who .hs { display:flex; position:relative; margin:0 auto 6px; }
+  .pc .cmp .who button { position:absolute; top:-8px; left:calc(50% + 6px); width:32px; height:32px; min-height:0; margin:0; padding:0; border:0; background:none; color:var(--mute); font-size:18px; line-height:1; }
+  #cmpa { margin-bottom:16px; } #cmpa input { margin:0; }
+  .pc .cmpo { display:flex; align-items:center; gap:10px; width:100%; min-height:56px; margin:0; padding:6px 0; border:0; border-top:1px solid var(--line2); border-radius:0; background:none; color:var(--ink); text-align:left; font-weight:400; }
+  .pc .sub + .cmpo { border-top:0; } .pc .cmpo b, .pc .cmpo small { display:block; } .pc .cmpo b { font-size:15px; } .pc .cmpo small { color:var(--mute); font-size:12px; }
   .pc.tabbed { height:min(92vh, 720px); }
   .pctabs { display:grid; grid-template-columns:repeat(3, 1fr) auto; position:sticky; top:-18px; z-index:2; margin:14px 0 4px; padding:3px; border-radius:10px; background:#e9ebf0; box-shadow:0 0 0 4px #fff; }
   .pctabs button { margin:0; padding:0 8px; min-height:40px; width:auto; border:0; border-radius:8px; background:transparent; color:var(--mute); font-size:14px; font-weight:600; }
@@ -686,6 +711,7 @@ html body .lkv .pills.seg.plseg .pill.on { background:transparent; box-shadow:no
     <button type="button" data-lktab="fa" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.2c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2.1 0 3 6 1.5 6 4.4 0 1.3-1.3 2.1-3 2.1-1.5 0-2.7-.6-3.2-1.7M12 6v12"/></svg>Free agency</button>
     <button type="button" data-lktab="waivers"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>Waivers</button>
     <button type="button" data-lktab="moves"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3"></path><path d="M20 17H7l3 3"></path></svg>Transactions</button>
+    <button type="button" data-lktab="watch" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"></path></svg>Watch list</button>
     <button type="button" data-lktab="block" id="lkTbBtn" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"></path><path d="M3 12l9 4 9-4"></path><path d="M3 17l9 4 9-4"></path></svg>Trade Block</button>
     <button type="button" data-lktab="draft" id="lkRdBtn" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 6h-6z"></path><path d="M12 9v6"></path><path d="M6 21h12"></path><path d="M9 21l3-6 3 6"></path></svg>Draft</button>
     <button type="button" data-lktab="comp" id="lkCdBtn" style="display:none"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"></path><path d="M12 10v6"></path><path d="M9 13h6"></path></svg>Comp picks</button>
@@ -1035,6 +1061,7 @@ function initSignOut() {
   if (!/^[0-9a-f]{64}$/.test(String(BOOT.k || ''))) return;
   var b = $('signOut');
   b.classList.remove('hide');
+  document.querySelector('#lkNav [data-lktab="watch"]').style.display = '';
   SO_ON = true; if (typeof lkNavFit === 'function') lkNavFit();
   b.onclick = function () {
     if ($('soBox')) return;
@@ -1049,7 +1076,7 @@ function initSignOut() {
       '<button type="button" id="soNo" style="margin-top:0;width:100%;padding:10px;border:0;background:none;color:#2563eb;font-size:14px">Cancel</button></div>';
     document.body.appendChild(box);
     var go = function (all) {
-      lvForget();
+      lvForget(); wnForget();
       $('soThis').disabled = true; $('soAll').disabled = true; $('soThis').textContent = 'Signing out...';
       var done = function () {
         ['https://base-commish.github.io', 'https://littlebigleague01-app.github.io'].forEach(function (o) { try { window.top.postMessage({ type: 'lbl-signout' }, o); } catch (e) {} });
@@ -3285,7 +3312,7 @@ function lvOpen(tab) {
   var box = document.createElement('div'); // a new box each time the screens start
   $('lvHost').innerHTML = lkSkel('Loading…');
   LV.busy = lvScript().then(function () {
-    return LiveScreens.start(box, { server: LV.url, pass: LV.pass, tab: LV.want, renew: lvRenew, card: lvCard, held: lvHeld, minors: lkMiGet, elsewhere: lkOwnFor, versus: lkVsFor, feed: lkFeedGet, newDay: function () { lvAgain(); },
+    return LiveScreens.start(box, { server: LV.url, pass: LV.pass, tab: LV.want, renew: lvRenew, card: lvCard, held: lvHeld, minors: lkMiGet, elsewhere: lkOwnFor, versus: lkVsFor, feed: lkFeedGet, tools: wnLive, watched: wnIds, newDay: function () { lvAgain(); },
       unsaved: function (y) { var b = $('lvSeg').firstChild; if (b) b.textContent = y ? 'Lineup •' : 'Lineup'; } });
   }).then(function (api) {
     LV.busy = null; LV.api = api; LV.season = api.season; lvSave();
@@ -3472,14 +3499,14 @@ function lkAttQuiet(items) {
 
 // Bottom bar on phones (Dec 6, 2026): the 4 most-used sections that are switched on stay on the bar, the rest go under More.
 // The Draft tab jumps onto the bar whenever it's showing.
-var LK_NAVPRI = ['team', 'mu', 'league', 'draft', 'fa', 'comp', 'moves', 'waivers', 'block', 'rules', 'commish', 'lt', 'mv', 'tr', 'cc'];
+var LK_NAVPRI = ['team', 'mu', 'league', 'draft', 'fa', 'comp', 'moves', 'waivers', 'watch', 'block', 'rules', 'commish', 'lt', 'mv', 'tr', 'cc'];
 function lkNavFit() {
   var nav = $('lkNav'); if (!nav) return;
   var bs = [].slice.call(nav.querySelectorAll('button[data-lktab]'));
   var avail = bs.filter(function (b) { return b.style.display !== 'none'; });
   avail.sort(function (a, b) { return LK_NAVPRI.indexOf(a.getAttribute('data-lktab')) - LK_NAVPRI.indexOf(b.getAttribute('data-lktab')); });
   // Comp picks (Tyler, Dec 10 2026), the lottery and the tools (Dec 26 2026) always sit under More
-  var main = avail.filter(function (b) { return ['comp', 'lt'].indexOf(b.getAttribute('data-lktab')) < 0 && !b.classList.contains('tool'); });
+  var main = avail.filter(function (b) { return ['comp', 'lt', 'watch'].indexOf(b.getAttribute('data-lktab')) < 0 && !b.classList.contains('tool'); });
   // Dec 26, 2026: on phones Sign out lives at the bottom of More, so a signed-in phone always has More
   var keep = main.length > 5 || main.length < avail.length || (SO_ON && main.length === 5) ? main.slice(0, 4) : main, more = SO_ON, moreOn = false;
   bs.forEach(function (b) {
@@ -3678,7 +3705,7 @@ function lkMiFind(name) {
   fetch('https://statsapi.mlb.com/api/v1/people/search?names=' + encodeURIComponent(name) + '&sportIds=1,11,12,13,14,16&fields=people,id,fullName')
     .then(function (r) { return r.json(); }).then(function (j) {
       var hit = (j.people || []).filter(function (p) { return plain(p.fullName) === plain(name); });
-      if (hit.length === 1) { LKMID[name] = String(hit[0].id); if (PC.mode === 'fa') pcRender(); }
+      if (hit.length === 1) { LKMID[name] = String(hit[0].id); if (PC.mode === 'fa' || PC.mode === 'cmp') pcRender(); }
     }).catch(function () { delete LKMID[name]; });
   return '';
 }
@@ -3744,6 +3771,13 @@ function lkMiRows(j) {
 var XLO = null, LKO = null; // XLO: his team in each other league, {osd: 'TB'}. LKO: {at, by: {osd: {id: {MLB ID: team}, name: {name: team}}}}
 var LKONAME = { lbl: 'Little Big League', osd: 'Offspeed Dynasty', tsd: 'The Show Dynasty' };
 function lkOwnPlain(n) { return String(n || '').normalize('NFD').replace(/[^a-zA-Z ]/g, '').toLowerCase().trim(); }
+/** The script's {ids: {TEAM: [MLB IDs]}, names: {TEAM: [names]}} turned around: {id: {MLB ID: team}, name: {name: team}}. */
+function lkOwnMap(x) {
+  var o = { id: {}, name: {} };
+  Object.keys(x.ids).forEach(function (t) { x.ids[t].forEach(function (m) { o.id[m] = t; }); });
+  Object.keys(x.names).forEach(function (t) { x.names[t].forEach(function (n) { o.name[lkOwnPlain(n)] = t; }); });
+  return o;
+}
 function lkOwnAsk() {
   if (LKO && (LKO.wait || Date.now() - LKO.at < 6e5)) return LKO.wait || Promise.resolve();
   var old = LKO && LKO.by, end;
@@ -3752,9 +3786,7 @@ function lkOwnAsk() {
   var done = function (r) {
     var by = old || {};
     Object.keys((r && r.leagues) || {}).forEach(function (lg) {
-      var x = r.leagues[lg], o = by[lg] = { id: {}, name: {} };
-      Object.keys(x.ids).forEach(function (t) { x.ids[t].forEach(function (m) { o.id[m] = t; }); });
-      Object.keys(x.names).forEach(function (t) { x.names[t].forEach(function (n) { o.name[lkOwnPlain(n)] = t; }); });
+      by[lg] = lkOwnMap(r.leagues[lg]);
     });
     LKO = { at: r ? Date.now() : Date.now() - 57e4, by: by }; // no answer: a card opened in half a minute asks again
     end();
@@ -3972,6 +4004,319 @@ document.addEventListener('change', function (e) {
   LKGMY[m] = Number(e.target.value); pcRender();
   var n = document.querySelector('#pcBody [data-gmyear]'); if (n) n.focus({ preventScroll: true });
 });
+// ----- Watch list, private notes and compare (Dec 29, 2026, Tyler) -----
+// The list and notes belong to the person signed in (wn_Watch.js). This phone keeps a copy so stars show at once, and a
+// change that didn't go through stays in line (WN.q) and goes with the next one or with Try again.
+var WN = { p: [], q: [], own: null, at: 0, wait: null, busy: false, off: false, err: '', ready: false, live: null, find: null }; // own: {id: {MLB ID: team}, name: {name: team}} in this league
+var WNKEY = 'wn_' + String(BOOT.league || '').toLowerCase();
+function wnMark() { return String(BOOT.k || '').slice(0, 8); }
+function wnCan() { return /^[0-9a-f]{64}$/.test(String(BOOT.k || '')) && !WN.off; }
+function wnKeep() { try { FS_LS.setItem(WNKEY, JSON.stringify({ k: wnMark(), p: WN.p, q: WN.q })); } catch (e) {} }
+function wnForget() { try { FS_LS.removeItem(WNKEY); } catch (e) {} }
+(function () { try { var c = JSON.parse(FS_LS.getItem(WNKEY) || 'null'); if (c && c.k === wnMark() && Array.isArray(c.p)) { WN.p = c.p; WN.q = c.q || []; WN.ready = true; } } catch (e) {} })();
+function wnSame(a, b) { return a.m && b.m ? String(a.m) === String(b.m) : a.f && b.f ? a.f === b.f : String(a.n).toLowerCase() === String(b.n).toLowerCase(); }
+function wnGet(x) { return WN.p.filter(function (y) { return wnSame(y, x); })[0] || null; }
+/** Puts one change on this phone's copy, the way the script will. */
+function wnPut(o) {
+  var e = wnGet(o);
+  if (!e) WN.p.push(e = {});
+  ['m', 'f', 'n', 'pos'].forEach(function (k) { if (o[k]) e[k] = o[k]; });
+  if (o.w !== undefined) e.w = o.w;
+  if (o.t !== undefined) e.t = o.t;
+  WN.p = WN.p.filter(function (y) { return y.w || y.t; });
+}
+function wnDraw() {
+  if (PC.mode === 'card' || PC.mode === 'fa' || PC.mode === 'cmp') pcRender();
+  if (LKV.tab === 'watch') wnList();
+  if (WN.live) WN.live.draw();
+}
+/** The list from the script, and who has each player now. Asked again after 10 minutes. */
+function wnLoad() {
+  if (!wnCan()) { WN.off = true; return Promise.resolve(); }
+  if (WN.wait || (WN.at && Date.now() - WN.at < 6e5)) return WN.wait || Promise.resolve();
+  return WN.wait = new Promise(function (ok) {
+    var done = function (r) {
+      WN.wait = null;
+      if (r && r.off) WN.off = true;
+      else if (r && r.ok) {
+        WN.at = Date.now(); WN.ready = true; WN.p = r.p; WN.q.forEach(wnPut); WN.own = r.own ? lkOwnMap(r.own) : WN.own; WN.fail = '';
+        wnKeep(); wnSend();
+      } else { WN.at = Date.now() - 57e4; WN.fail = (r && r.msg) || 'Couldn’t load your watch list just now.'; } // asked again by the next card opened after half a minute
+      ok(); wnDraw();
+    };
+    google.script.run.withSuccessHandler(done).withFailureHandler(function () { done(null); }).wn_state({ k: BOOT.k });
+  });
+}
+/** Sends what's in line, one at a time, oldest first. */
+function wnSend() {
+  if (WN.busy || !WN.q.length) return;
+  WN.busy = true;
+  var o = WN.q[0], bad = function (r) {
+    WN.busy = false; WN.err = (r && r.msg) || 'Couldn’t save that. Try again.';
+    if (r && r.full) { WN.q.shift(); WN.at = 0; wnLoad(); }
+    wnKeep(); wnDraw();
+  };
+  google.script.run.withSuccessHandler(function (r) {
+    if (!r || !r.ok) { bad(r); return; }
+    WN.busy = false; WN.err = ''; WN.q.shift(); WN.p = r.p; WN.q.forEach(wnPut);
+    wnKeep(); wnDraw(); wnSend();
+  }).withFailureHandler(function () { bad(null); }).wn_save(Object.assign({ k: BOOT.k }, o));
+}
+function wnSet(x, ch) {
+  var o = Object.assign({ m: x.m || '', f: x.f || '', n: x.n, pos: x.pos || '' }, ch);
+  WN.err = ''; wnPut(o); WN.q.push(o); wnKeep(); wnSend(); wnDraw();
+}
+/** His team in this league: a code, '' when he's available, null when we can't say. */
+function wnTeam(x) {
+  if (LK && LK.team === CURTEAM && lkMpFind(LK, { m: x.m, pid: x.f, player: x.n })) return CURTEAM;
+  if (!WN.own) return null;
+  var t = (x.m && WN.own.id[x.m]) || WN.own.name[lkOwnPlain(x.n)] || '';
+  return t || (x.m ? '' : null);
+}
+function wnTeamName(t) { return t === null ? '' : t ? LKN[t] || t : 'Available'; }
+function wnFace(x) {
+  var a = String(x.n || '').split(' '), out = ((LK && LK.secs) || []).some(function (s) { return s.rows.some(function (p) { return p.ef; }); }); // MLB's photos are down: only ESPN's, for players on a roster we've loaded
+  var p = x.p || (x.e || !out ? { m: x.m, e: x.e } : {});
+  return '<span class="hs">' + esc(((a[0] || '').charAt(0) + (a[a.length - 1] || '').charAt(0)).toUpperCase()) + (p.m ? lkHsImg(p, 120, true) : '') + '</span>';
+}
+var WNSTAR = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"></path></svg>';
+/** Watch, note and compare on a card. c: {x: the player, edit, draw}. */
+function wnTools(c) {
+  var e = wnGet(c.x), on = !!(e && e.w), t = (e && e.t) || '', h = '<div class="wnt">';
+  if (wnCan()) h += '<button type="button" data-wn="w" aria-pressed="' + on + '">' + WNSTAR + (on ? 'Watching' : 'Watch') + '</button>' +
+    '<button type="button" data-wn="n"' + (WN.ready && !c.edit ? '' : ' disabled') + '>' + (t ? 'Edit note' : 'Add note') + '</button>';
+  h += '<button type="button" data-wn="c">Compare</button></div>';
+  if (c.edit) h += '<div class="wnn"><textarea data-wn="t" rows="4" maxlength="1000" aria-label="Your note" placeholder="Only you see this">' + esc(c.text) + '</textarea><button type="button" data-wn="d">Done</button></div>';
+  else if (t) h += '<p class="wnx">' + esc(t) + '</p>';
+  if (WN.err) h += '<div class="wne" role="alert">' + esc(WN.err) + (WN.q.length ? ' <button type="button" data-wn="r">Try again</button>' : '') + '</div>';
+  return h;
+}
+/** Saves the note being typed, if it changed. */
+function wnDone(c) {
+  if (!c || !c.edit) return;
+  var e = wnGet(c.x), was = (e && e.t) || '', t = c.text.trim();
+  c.edit = false;
+  if (t !== was) wnSet(c.x, { t: t, was: was });
+}
+/** Taps and typing for the tools inside root. get(): the card's {x, edit, text, draw, compare}. */
+function wnWire(root, get) {
+  root.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('button[data-wn]'), c = b && get(), k = b && b.getAttribute('data-wn');
+    if (!c) return;
+    if (k === 'w') { var e = wnGet(c.x); wnSet(c.x, { w: e && e.w ? 0 : 1 }); }
+    if (k === 'n') { var n = wnGet(c.x); c.edit = true; c.text = (n && n.t) || ''; c.draw(); var a = root.querySelector('textarea[data-wn]'); if (a) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); } }
+    if (k === 'd') { wnDone(c); c.draw(); }
+    if (k === 'r') { WN.err = ''; wnSend(); c.draw(); }
+    if (k === 'c') { wnDone(c); c.compare(); }
+  });
+  root.addEventListener('input', function (ev) { var c = ev.target.matches('textarea[data-wn]') && get(); if (c) c.text = ev.target.value; });
+  // Tapping away saves too. The wait lets that tap land before the card is drawn again.
+  root.addEventListener('focusout', function (ev) { var c = ev.target.matches('textarea[data-wn]') && get(); if (c) setTimeout(function () { if (c.edit && !(root.getRootNode().activeElement === root.querySelector('textarea[data-wn]'))) { wnDone(c); if (get() === c) c.draw(); } }, 250); });
+}
+/** The player on the open card. */
+function wnCard(x) {
+  if (!PC.wn || PC.wn.v !== PC.v) PC.wn = { v: PC.v, edit: false, text: '', draw: pcRender, compare: function () { cmpOpen([PC.wn.x], true); } };
+  PC.wn.x = x; wnLoad();
+  return PC.wn;
+}
+/** The same tools on a card in the live screens' Players tab. x: {id, name, pos}. close(): shuts that card. */
+function wnLive(el, x, close) {
+  if (!el.wn) { el.wn = true; wnWire(el, function () { return WN.live; }); }
+  if (WN.live) wnDone(WN.live);
+  if (!x) { WN.live = null; return; }
+  var c = WN.live = { x: { m: String(x.id), n: x.name, pos: x.pos || '' }, edit: false, text: '', compare: function () { close(); cmpOpen([c.x]); },
+    draw: function () { var a = el.querySelector('textarea'); if (!(a && c.edit && el.getRootNode().activeElement === a)) el.innerHTML = wnTools(c); } };
+  c.draw(); wnLoad();
+}
+function wnIds() { wnLoad(); return WN.p.filter(function (e) { return e.w && e.m; }).map(function (e) { return Number(e.m); }); }
+
+// The Watch list page.
+function wnRowHtml(x, note) {
+  var t = wnTeam(x), e = wnGet(x), on = !!(e && e.w);
+  return '<div class="wnr"><button type="button" class="pr" data-wnopen="' + esc(x.m || x.n) + '">' + wnFace(x) + '<span class="nm"><b>' + esc(x.n) + '</b><span>' + esc([x.pos ? String(x.pos).replace(/,/g, ', ') : '', x.club || '', wnTeamName(t)].filter(Boolean).join(' · ')) + '</span>' +
+    (note && x.t ? '<em>' + esc(x.t) + '</em>' : '') + '</span></button>' + (wnCan() ? '<button type="button" class="wns" data-wnstar="' + esc(x.m || x.n) + '" aria-pressed="' + on + '" aria-label="Watch ' + esc(x.n) + '">' + WNSTAR + '</button>' : '') + '</div>';
+}
+function wnPageHtml() {
+  wnLoad();
+  if (WN.off) return '<div class="vh"><h2>Watch list</h2></div><div class="wnp">Sign in with your own code from Slack to keep a watch list and notes.</div>';
+  return '<div class="vh"><h2>Watch list</h2><div class="pills"><button type="button" class="pill" data-wncmp="1">Compare players</button></div></div>' +
+    '<div class="wnp"><input type="search" id="wnq" placeholder="Find any player" aria-label="Find any player" autocomplete="off" autocorrect="off" spellcheck="false"></div><div id="wnl"></div>';
+}
+/** Draws the list, or what the search found, without touching the search box. */
+function wnList() {
+  var box = $('wnl'); if (!box) { if (LKV.tab === 'watch') lkRenderView(); return; }
+  if (WN.off) { lkRenderView(); return; }
+  var q = $('wnq').value.trim(), h = '';
+  if (q.length > 1) {
+    var F = WN.find;
+    box.innerHTML = !F || F.q !== q ? '<div class="wnp" role="status">Looking…</div>' : F.err ? '<div class="wnp">Couldn’t search just now.</div>' : F.list.length ? F.list.map(function (x) { return wnRowHtml(x); }).join('') : '<div class="wnp">No players match.</div>';
+    return;
+  }
+  if (!WN.ready) { box.innerHTML = WN.fail ? '<div class="wnp">' + esc(WN.fail) + ' <button type="button" class="wnb" data-wnagain="1">Try again</button></div>' : lkSkel('Loading your watch list…'); return; }
+  if (WN.err) h += '<div class="wnp" role="alert">' + esc(WN.err) + (WN.q.length ? ' <button type="button" class="wnb" data-wnagain="1">Try again</button>' : '') + '</div>';
+  var last = function (x) { return lkOwnPlain(x.n).replace(/ (jr|sr|ii|iii|iv)$/, '').split(' ').pop() + ' ' + lkOwnPlain(x.n); };
+  var L = WN.p.slice().sort(function (a, b) { return last(a) < last(b) ? -1 : 1; }), G = [['Available', []], ['On your team', []], ['On other teams', []], ['Watching', []], ['Notes only', []]];
+  L.forEach(function (x) { var t = wnTeam(x); G[!x.w ? 4 : t === null ? 3 : t === '' ? 0 : t === CURTEAM ? 1 : 2][1].push(x); });
+  G.forEach(function (g) { if (g[1].length) h += '<div class="gh">' + g[0] + '</div>' + g[1].map(function (x) { return wnRowHtml(x, true); }).join(''); });
+  box.innerHTML = h || '<div class="wnp">Nobody yet. Tap Watch on any player’s card.</div>';
+}
+/** Players by name from MLB, majors and minors. done(list) gets [{m, n, pos, club}], or null when it failed. */
+function wnFind(q, done) {
+  lkApi('people/search?names=' + encodeURIComponent(q) + '&sportIds=1,11,12,13,14,16&hydrate=currentTeam&fields=people,id,fullName,active,isPlayer,primaryPosition,abbreviation,currentTeam,parentOrgId').then(function (j) {
+    var L = (j.people || []).filter(function (p) { return p.isPlayer !== false; }), act = L.filter(function (p) { return p.active; });
+    var rank = function (p) { var t = p.currentTeam || {}; return LKABBR[t.id] ? 0 : LKABBR[t.parentOrgId] ? 1 : 2; };
+    done((act.length ? act : L).map(function (p, i) { return [rank(p), i, p]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).slice(0, 12).map(function (r) {
+      var p = r[2], t = p.currentTeam || {}, pos = (p.primaryPosition || {}).abbreviation || '';
+      return { m: String(p.id), n: p.fullName.replace(/\s+/g, ' '), pos: pos === 'TWP' ? 'UT,SP' : pos, club: LKABBR[t.id] || (LKABBR[t.parentOrgId] ? LKABBR[t.parentOrgId] + ' minors' : '') };
+    }));
+  }).catch(function () { done(null); });
+}
+/** Runs a search box: waits for a pause in the typing and drops answers to old words. */
+function wnType(el, draw) {
+  var q = el.value.trim(); clearTimeout(WN.typing); draw();
+  if (q.length < 2 || (WN.find && WN.find.q === q && !WN.find.err)) return;
+  WN.typing = setTimeout(function () { wnFind(q, function (L) { if (el.value.trim() === q) { WN.find = { q: q, list: L || [], err: !L }; draw(); } }); }, 350);
+}
+function wnPick(id) { return WN.p.concat((WN.find && WN.find.list) || [], PC.cmp || []).filter(function (x) { return (x.m || x.n) === id; })[0]; }
+/** Opens a player's card from the list: his roster card when he's on a team, else the short one. */
+function wnOpen(x) {
+  var go = function () { var t = wnTeam(x); lkMpShow({ id: 'wn' + (x.m || x.n), player: x.n, pid: x.f || '', m: x.m || '', pos: x.pos || '', cur: t === '' ? '-' : t || '' }); };
+  if (WN.own || !WN.wait) { go(); return; }
+  var tok = '@load:wn' + (x.m || x.n);
+  PC.v = tok; PC.scope = 'fa'; PC.D = null; PC.fa = { n: x.n }; PC.msg = ''; PC.busy = false;
+  $('pcBg').classList.remove('hide'); document.body.classList.add('pcopen'); pcShow('load');
+  WN.wait.then(function () { if (PC.v === tok) go(); });
+}
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('[data-wnopen],[data-wnstar],[data-wncmp],[data-wnagain]'), x;
+  if (!t) return;
+  if (t.hasAttribute('data-wncmp')) { cmpOpen([]); return; }
+  if (t.hasAttribute('data-wnagain')) { WN.err = WN.fail = ''; if (WN.ready) wnSend(); else { WN.at = 0; wnLoad(); } wnList(); return; }
+  x = wnPick(t.getAttribute('data-wnopen') || t.getAttribute('data-wnstar')); if (!x) return;
+  if (t.hasAttribute('data-wnopen')) { wnOpen(x); return; }
+  var w = wnGet(x), id = t.getAttribute('data-wnstar'); wnSet(x, { w: w && w.w ? 0 : 1 });
+  [].forEach.call(document.querySelectorAll('[data-wnstar]'), function (b) { if (b.getAttribute('data-wnstar') === id) b.focus({ preventScroll: true }); });
+});
+document.addEventListener('focusin', function (e) { if (e.target.id === 'cmpq' && !PC.cmpAll) { PC.cmpAll = true; cmpAdds(); } });
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'wnq') wnType(e.target, wnList);
+  if (e.target.id === 'cmpq') wnType(e.target, cmpAdds);
+});
+
+// Compare: up to four players side by side, in the same pop-up as a card. PC.cmp: [{m, n, pos, p: his roster row, y: its years}].
+var CMPS = {}; // MLB's answers by player
+var CMP_MAX = 4;
+/** back: he came from his card, which is still there to go back to. */
+function cmpOpen(list, back) {
+  PC.cmpBack = back ? { mode: PC.mode, n: list[0].n } : null;
+  if (!back) { PC.v = '@cmp'; PC.scope = 'fa'; PC.D = null; PC.fa = { n: '' }; PC.msg = ''; PC.busy = false; $('pcBg').classList.remove('hide'); document.body.classList.add('pcopen'); }
+  usAdd('c', '', 0);
+  WN.find = null; PC.cmpAll = false; PC.cmp = list.map(function (x) { return Object.assign({}, x); });
+  pcShow('cmp'); wnLoad();
+}
+function cmpHtml() {
+  return (PC.cmpBack ? '<button type="button" class="cmpb" data-cmpback="1">← ' + esc(PC.cmpBack.n) + '</button>' : '') + '<h2 class="cmph">Compare</h2>' +
+    '<div id="cmpa"><input type="search" id="cmpq" placeholder="Add a player" aria-label="Add a player" autocomplete="off" autocorrect="off" spellcheck="false"><div id="cmpl"></div></div><div id="cmpt"></div>';
+}
+/** Who can be added: what the search found, or your watch list (once there are two players, only after a tap on the search box). */
+function cmpAdds() {
+  var box = $('cmpl'); if (!box) return;
+  show('cmpa', PC.cmp.length < CMP_MAX);
+  var q = $('cmpq').value.trim(), F = WN.find, inn = function (x) { return PC.cmp.some(function (y) { return wnSame(x, y); }); };
+  var L = q.length > 1 ? (F && F.q === q ? F.list : null) : PC.cmp.length < 2 || PC.cmpAll ? WN.p.filter(function (x) { return x.w; }) : [];
+  if (!L) { box.innerHTML = '<p class="vsnote" role="status">Looking…</p>'; return; }
+  L = L.filter(function (x) { return !inn(x); });
+  box.innerHTML = q.length > 1 && !L.length ? '<p class="vsnote">' + (F.err ? 'Couldn’t search just now.' : 'No players match.') + '</p>' : L.length ? (q.length > 1 ? '' : '<div class="sub">Your watch list</div>') + L.map(function (x) {
+    return '<button type="button" class="cmpo" data-cmpadd="' + esc(x.m || x.n) + '">' + wnFace(x) + '<span><b>' + esc(x.n) + '</b><small>' + esc([x.pos ? String(x.pos).replace(/,/g, ', ') : '', x.club || '', wnTeamName(wnTeam(x))].filter(Boolean).join(' · ')) + '</small></span></button>'; }).join('') : '';
+}
+/** His MLB numbers: age, club, this season (or the last one), MLB's projection and his latest minor league line. */
+function cmpGet(m) {
+  if (CMPS[m]) return CMPS[m];
+  var y = lkSeason(), next = lkInSeason() ? y : y + 1, out = CMPS[m] = { y: y, next: next };
+  var sum = function (d, year, whole) { // whole: one line for the season, which says its own quality starts
+    var p = 0, g = 0;
+    ['hit', 'pit'].forEach(function (k) { d[k].forEach(function (x) { p += whole && k === 'pit' ? lkGmPts(k, Object.assign({}, x.stat, { gamesStarted: 0 }), year) + (Number(x.stat.qualityStarts) || 0) * LKPT.pit.QS : lkGmPts(k, x.stat, year); }); });
+    if (whole) g = Math.max(Number((d.hit[0] || { stat: {} }).stat.gamesPlayed) || 0, Number((d.pit[0] || { stat: {} }).stat.gamesPlayed) || 0);
+    return { pts: p, g: g };
+  };
+  var pick = function (j, t) { return lkTwo({ stats: (j.stats || []).filter(function (s) { return (s.type || {}).displayName === t; }) }); }, one = function (L) { return L.filter(function (x) { return !x.team; })[0] || L[0]; };
+  var base = lkApi('people?personIds=' + m + '&hydrate=currentTeam,stats(group=[hitting,pitching],type=[season,gameLog],season=' + y + ',gameType=R)').then(function (j) {
+    var p = (j.people || [])[0] || {}, t = p.currentTeam || {}, s = pick(p, 'season'), g = pick(p, 'gameLog'), days = {};
+    out.age = p.currentAge; out.club = LKABBR[t.id] || LKABBR[t.parentOrgId] || '';
+    if (g.hit.length || g.pit.length) { g.hit.concat(g.pit).forEach(function (x) { days[x.date + (x.game || {}).gamePk] = 1; }); out.now = { pts: sum(g, y).pts, g: Object.keys(days).length, hit: s.hit.length ? one(s.hit).stat : null, pit: s.pit.length ? one(s.pit).stat : null }; }
+  });
+  var proj = lkApi('people/' + m + '/stats?stats=projectedRos&group=hitting,pitching&season=' + next).then(function (j) { return j.stats && j.stats.length ? j : lkApi('people/' + m + '/stats?stats=projected&group=hitting,pitching&season=' + next); }).then(function (j) {
+    var d = lkTwo(j), k; if (!d.hit.length && !d.pit.length) return;
+    k = { hit: d.hit.slice(0, 1), pit: d.pit.slice(0, 1) }; out.proj = sum(k, next, true);
+  }).catch(function () {});
+  var low = (LKMI[m] && LKMI[m].hit ? Promise.resolve(LKMI[m]) : lkMiGet(m)).then(function (s) {
+    out.low = {}; ['hit', 'pit'].forEach(function (k) { out.low[k] = s[k].filter(function (r) { return r.lv !== 'MLB'; })[0]; });
+  }).catch(function () {});
+  Promise.all([base, proj, low]).then(function () { out.done = true; }, function () { delete CMPS[m]; out.err = true; }).then(cmpDraw);
+  return out;
+}
+/** His contract here, from his team's roster. */
+function cmpDeal(x) {
+  if (x.p) return;
+  var t = wnTeam(x), find = function (D) { var p = D && lkMpFind(D, { m: x.m, pid: x.f, player: x.n }); if (p) { x.p = p; x.y = D.years || []; x.minors = pcFind(D, p.v).sec.key === 'MINORS'; } };
+  if (!t) return;
+  if (t === CURTEAM && LK) { find(LK); return; }
+  LKV.wteam = LKV.wteam || {};
+  if (typeof LKV.wteam[t] === 'object') { find(LKV.wteam[t]); return; }
+  if (x.ask) return;
+  x.ask = true;
+  google.script.run.withSuccessHandler(function (r) { if (r && !r.off) { LKV.wteam[t] = r; cmpDraw(); } }).lk_view(lkReq({ other: t }));
+}
+function cmpDraw() {
+  var box = $('cmpt'); if (!box || PC.mode !== 'cmp') return;
+  cmpAdds();
+  var L = PC.cmp, n = L.length, h = '', y = lkSeason(), next = lkInSeason() ? y : y + 1;
+  if (!n) { box.innerHTML = '<p class="vsnote">Pick two to four players.</p>'; return; }
+  var S = L.map(function (x) { if (!x.m) x.m = lkMiFind(x.n); cmpDeal(x); return x.m ? cmpGet(x.m) : {}; });
+  var head = function (t) { h += '<tr class="hd"><th colspan="' + (n + 1) + '" scope="colgroup">' + esc(t) + '</th></tr>'; };
+  /** One line. val(player, his stats, i) gives the text. good: 1 when more is better, -1 when less is. A line nobody has is left out. */
+  var row = function (name, val, good) {
+    var v = L.map(function (x, i) { var a = val(x, S[i], i); return a === undefined || a === null || a === '' ? null : a; });
+    if (!v.some(function (a) { return a !== null; })) return false;
+    var num = v.map(function (a) { return a === null ? NaN : parseFloat(String(a).replace(/[$,]/g, '')); }), real = num.filter(function (a) { return !isNaN(a); }), best = good && real.length > 1 ? (good > 0 ? Math.max : Math.min).apply(null, real) : NaN;
+    if (real.length > 1 && real.every(function (a) { return a === best; })) best = NaN;
+    h += '<tr><th scope="row">' + esc(name) + '</th>' + v.map(function (a, i) { return '<td' + (num[i] === best ? ' class="best"' : '') + '>' + (a === null ? (S[i].done || S[i].err || !L[i].m ? '–' : '…') : esc(String(a))) + '</td>'; }).join('') + '</tr>';
+    return true;
+  };
+  var part = function (t, f) { var was = h; head(t); var at = h; f(); if (h === at) h = was; };
+  h = '<table class="cmp"><colgroup><col class="lab">' + L.map(function () { return '<col>'; }).join('') + '</colgroup><tr class="who"><td></td>' + L.map(function (x, i) {
+    var a = x.n.replace(/ (Jr\.?|Sr\.?|II|III|IV)$/, '').split(' '), last = a.length > 1 ? a.slice(1).join(' ') : a[0];
+    return '<th scope="col">' + wnFace(x) + '<span>' + esc(last) + '</span><button type="button" data-cmpdel="' + i + '" aria-label="Remove ' + esc(x.n) + '">&times;</button></th>'; }).join('') + '</tr>';
+  row('Position', function (x) { return String((x.p && x.p.pos) || x.pos || '').split(',').slice(0, 2).join(', '); });
+  row('MLB club', function (x, s) { return s.club || (s.done ? '–' : null); });
+  row('Age', function (x, s) { return s.age; }, 0);
+  part(LKONAME[WNKEY.slice(3)] || 'League', function () {
+    row('Team', function (x) { var t = wnTeam(x); return t === null ? null : t || 'Available'; });
+    row(((LK && LK.years) || [])[0] ? LK.years[0] + ' salary' : 'Salary', function (x) { return !x.p ? null : x.minors ? 'Minors' : x.p.sal[0] ? lkMoney(x.p.sal[0]) : 'Expiring'; });
+    row('Through', function (x) { if (!x.p || x.minors) return null; var k = -1; x.y.forEach(function (_, i) { if (x.p.sal[i] || x.p.opt[i]) k = i; }); return k < 0 ? null : x.y[k] + (/^[TPM]$/i.test(x.p.opt[k] || '') ? ' ' + x.p.opt[k].toUpperCase() + 'O' : ''); });
+  });
+  part(next + ' projected by MLB', function () {
+    row('Points', function (x, s) { return s.proj && Math.round(s.proj.pts); }, 1);
+    row('Games', function (x, s) { return s.proj && s.proj.g; });
+    row('Per game', function (x, s) { return s.proj && s.proj.g ? (s.proj.pts / s.proj.g).toFixed(1) : null; }, 1);
+  });
+  var st = function (k, f) { return function (x, s) { var z = s.now && s.now[k]; return z ? z[f] : null; }; };
+  part(y + ' season', function () {
+    row('Points', function (x, s) { return s.now && lkPt(s.now.pts); }, 1);
+    row('Games', function (x, s) { return s.now && s.now.g; });
+    row('Per game', function (x, s) { return s.now && s.now.g ? (s.now.pts / s.now.g).toFixed(1) : null; }, 1);
+    [['AVG', 'avg', 1], ['OBP', 'obp', 1], ['SLG', 'slg', 1], ['HR', 'homeRuns', 1], ['RBI', 'rbi', 1], ['R', 'runs', 1], ['SB', 'stolenBases', 1], ['BB', 'baseOnBalls', 1], ['K', 'strikeOuts', -1]].forEach(function (c) { row(c[0], st('hit', c[1]), c[2]); });
+    var two = S.some(function (s) { return s.now && s.now.hit; });
+    [['Starts', 'gamesStarted', 0], ['IP', 'inningsPitched', 1], ['ERA', 'era', -1], ['WHIP', 'whip', -1], ['K', 'strikeOuts', 1], ['BB', 'baseOnBalls', -1], ['W', 'wins', 1], ['SV', 'saves', 1], ['HLD', 'holds', 1]].forEach(function (c) { if (/^(SV|HLD)$/.test(c[0]) && !S.some(function (s) { return s.now && s.now.pit && Number(s.now.pit[c[1]]); })) return; row((two && /^(K|BB)$/.test(c[0]) ? 'Pitching ' : '') + c[0], st('pit', c[1]), c[2]); });
+  });
+  if (S.some(function (s) { return s.done && !s.now; })) part('Latest minor league season', function () {
+    var lo = function (s) { return !s.now && s.low ? s.low.hit || s.low.pit : null; };
+    row('Level', function (x, s) { var r = lo(s); return r && r.lv + ' ’' + r.y.slice(2); });
+    [['Games', 'gamesPlayed', 0], ['AVG', 'avg', 1], ['HR', 'homeRuns', 1], ['SB', 'stolenBases', 1], ['OPS', 'ops', 1]].forEach(function (c) { row(c[0], function (x, s) { return !s.now && s.low && s.low.hit ? s.low.hit.st[c[1]] : null; }, c[2]); });
+    [['Starts', 'gamesStarted', 0], ['IP', 'inningsPitched', 0], ['ERA', 'era', -1], ['WHIP', 'whip', -1], ['K', 'strikeOuts', 1]].forEach(function (c) { row(c[0], function (x, s) { return !s.now && s.low && s.low.pit ? s.low.pit.st[c[1]] : null; }, c[2]); });
+  });
+  box.innerHTML = h + '</table>' + (S.some(function (s) { return s.err; }) ? '<p class="vsnote">Some stats didn’t load. <button type="button" class="wnb" data-cmpagain="1">Try again</button></p>' : '');
+}
 // ----- arb projections + non-tender planning (Oct 31 2026; test teams first) -----
 var LK_ARB_TEST = ['NYM', 'COL', 'TB', 'ARI', 'BAL'];
 var LKPLAN = {}, LKPLANT = '';
@@ -4354,6 +4699,7 @@ function lkRenderView() {
   if (t === 'moves') box.innerHTML = LKV.moves ? lkMovesHtml(LKV.moves) : lkSkel('Loading transactions…');
   if (t === 'rules') box.innerHTML = LKV.rules ? lkRulesHtml(LKV.rules) : lkSkel('Loading the constitution…');
   if (t === 'block') box.innerHTML = tbHtml();
+  if (t === 'watch') { box.innerHTML = wnPageHtml(); if (!WN.off) wnList(); }
   if (t === 'draft') box.innerHTML = rdHtml();
   if (t === 'comp') box.innerHTML = cdHtml();
   if (t === 'commish') box.innerHTML = LKV.cm ? lkCmHtml(LKV.cm) : lkSkel('Loading the commissioner view…');
@@ -4684,6 +5030,7 @@ function pcOpen(v, scope, D) {
 }
 function pcClose() {
   if (PC.busy) return;
+  wnDone(PC.wn); PC.wn = null; PC.cmp = null; PC.drawn = '';
   if (PC.mode === 'confirm') { try { $('move').value = ''; onMove(); } catch (e) {} }
   PC.v = ''; PC.mode = ''; PC.claim = null; PC.msg = ''; PC.D = null; PC.fa = null;
   $('pcBg').classList.add('hide'); document.body.classList.remove('pcopen');
@@ -4745,7 +5092,7 @@ function pcCardHtml(hit, D) {
   if (me && S && S.tag && S.tag.on && S.tag.on[p.v]) bd += '<span class="bd tag">' + (S.tag.on[p.v] === 'QO' ? 'QO' : 'TAG') + '</span>';
   if (me && LK && (LK.qoif || []).indexOf(p.v) >= 0) bd += '<span class="bd tag">QO if declines</span>';
   if (me && LKPLAN[p.v]) bd += '<span class="bd" style="background:#fde8e8;color:var(--bad)">NT plan</span>';
-  var h = pcHead(p, '<div class="mt">' + esc(LKN[D.team] || D.team || '') + ' · ' + esc(sec.label) + '</div>' + (bd ? '<div class="bds">' + bd + '</div>' : ''));
+  var h = pcHead(p, '<div class="mt">' + esc(LKN[D.team] || D.team || '') + ' · ' + esc(sec.label) + '</div>' + (bd ? '<div class="bds">' + bd + '</div>' : '')) + wnTools(wnCard({ m: p.m ? String(p.m) : '', f: String(p.id || ''), n: p.n, pos: String(p.pos || ''), p: p, y: y, minors: sec.key === 'MINORS' }));
   if (p.m) {
     var pit = lkIsPit(p.m, p.pos);
     h += pcTabs(pit);
@@ -4841,10 +5188,13 @@ function pcResultHtml() {
 function pcRender() {
   if (!PC.mode) return;
   var body = $('pcBody'), h;
+  if (PC.mode === 'cmp' && PC.drawn === 'cmp|' + PC.v && $('cmpt')) { cmpDraw(); return; } // keeps the search box as it is
+  if (PC.drawn === PC.mode + '|' + PC.v && PC.wn && PC.wn.edit && document.activeElement === body.querySelector('textarea[data-wn]')) return; // a note is being typed: drawn again when he's done
   if (PC.mode === 'claim') h = pcClaimHtml();
   else if (PC.mode === 'result') h = pcResultHtml();
   else if (PC.mode === 'load') h = '<div class="pch"><span class="hs"></span><div><h2>' + esc(PC.fa ? PC.fa.n : '') + '</h2><div class="mt">Loading his card…</div></div></div>';
   else if (PC.mode === 'fa') h = pcFaHtml();
+  else if (PC.mode === 'cmp') h = cmpHtml();
   else {
     var D = pcData(), hit = pcFind(D, PC.v);
     if (!hit) { PC.busy = false; pcClose(); return; }
@@ -4861,6 +5211,7 @@ function pcRender() {
   if (at && same) { var back = body.querySelector(sel); if (back) back.focus({ preventScroll: true }); }
   [].forEach.call(body.querySelectorAll('select[data-pcf]'), function (s) { s.value = $(s.getAttribute('data-pcf')).value; });
   var n = $('pcInjNote'); if (n) n.value = $('injuredNote').value;
+  if (PC.mode === 'cmp') cmpDraw();
   box.scrollTop = top;
 }
 // ----- Dec 19, 2026: tap a player on the Transactions screen to open his card -----
@@ -4874,18 +5225,22 @@ function lkMpName(x) {
 function lkMpFind(D, x) {
   var hit = null, key = String(x.player || '').trim().toLowerCase();
   ((D && D.secs) || []).forEach(function (s) { s.rows.forEach(function (p) {
-    if (!hit && (x.pid ? p.id === x.pid : String(p.n || '').trim().toLowerCase() === key)) hit = p;
+    if (!hit && (x.m && p.m ? String(p.m) === String(x.m) : x.pid ? p.id === x.pid : String(p.n || '').trim().toLowerCase() === key)) hit = p;
   }); });
   return hit;
 }
 function lkMpOpen(id) {
   var x = null;
   (LKV.moves || []).forEach(function (r) { if (!x && String(r.id) === String(id) && !r.p) x = r; });
-  if (!x) return;
+  if (x) lkMpShow(x);
+}
+/** x: {id: any label, player, pid: Fantrax ID, m: MLB ID, pos, cur: his team, '-' for none}. */
+function lkMpShow(x) {
+  var id = x.id;
   // Old rows with no ID: try the team that made the move
   var team = x.cur === '-' ? '' : (x.cur || (x.pid ? '' : x.team));
   var fa = function () {
-    PC.v = '@tx:' + (x.pid || x.player); PC.scope = 'fa'; PC.D = null; PC.fa = { n: x.player, id: x.pid || '', v: PC.v, free: x.cur === '-' };
+    PC.v = '@tx:' + (x.pid || x.m || x.player); PC.scope = 'fa'; PC.D = null; PC.fa = { n: x.player, id: x.pid || '', v: PC.v, free: x.cur === '-', m: x.m || '', pos: x.pos || '' };
     PC.move = ''; PC.msg = ''; PC.res = null; PC.claim = null; PC.hall = false; PC.tab = 'o'; PC.vs = null; PC.hopen = {}; PC.busy = false;
     $('pcBg').classList.remove('hide'); document.body.classList.add('pcopen');
     pcShow('fa');
@@ -4913,10 +5268,10 @@ function lkMpOpen(id) {
   }).withFailureHandler(function () { if (PC.v === tok) fa(); }).lk_view(lkReq({ other: team }));
 }
 function pcFaHtml() {
-  var m = PC.fa.n ? lkMiFind(PC.fa.n) : '', pit = false;
-  if (m) { if (LKMI[m] === undefined) lkMiHtml(m, false); pit = lkIsPit(m, ''); } // his career says whether he pitches
+  var m = PC.fa.m || (PC.fa.n ? lkMiFind(PC.fa.n) : ''), pit = false;
+  if (m) { if (LKMI[m] === undefined) lkMiHtml(m, false); pit = lkIsPit(m, PC.fa.pos || ''); } // his career says whether he pitches
   var x = PC.fa, ini = String(x.n || '').split(' '), init = ((ini[0] || '').charAt(0) + (ini[ini.length - 1] || '').charAt(0)).toUpperCase();
-  return '<div class="pch"><span class="hs">' + esc(init) + '</span><div><h2>' + esc(x.n) + '</h2><div class="mt">' + (x.free ? 'Not on a team in the league right now' : 'Couldn’t find him on a team roster') + '</div></div></div>' +
+  return '<div class="pch"><span class="hs">' + esc(init) + '</span><div><h2>' + esc(x.n) + '</h2><div class="mt">' + (x.free ? 'Not on a team in the league right now' : 'Couldn’t find him on a team roster') + '</div></div></div>' + wnTools(wnCard({ m: m, f: x.id || '', n: x.n, pos: x.pos || '' })) +
     (m ? pcTabs(pit) : '') + (m && PC.tab === 'g' ? lkFeedHtml('g', m) : m && PC.tab === 's' ? lkFeedHtml('s', m, lkSeason() + ' splits') + lkMiHtml(m, false) : m && PC.tab === 'v' ? lkVsHtml(m, pit) : (x.n ? lkOwnHtml(m, x.n) : '') + pcHistHtml({ v: x.v }) + (m ? lkFeedHtml('m', m, 'MLB moves') : ''));
 }
 document.addEventListener('click', function (e) {
@@ -4991,11 +5346,16 @@ function pcSubmit(req, name) {
   bg.id = 'pcBg'; bg.className = 'pcbg hide';
   bg.innerHTML = '<div class="pc lk" role="dialog" aria-modal="true" aria-label="Player card"><button type="button" class="pcx" data-pcx="1" aria-label="Close">&times;</button><div id="pcBody"></div></div>';
   document.body.appendChild(bg);
+  wnWire(bg, function () { return PC.mode === 'card' || PC.mode === 'fa' ? PC.wn : null; });
   bg.addEventListener('click', function (e) {
     if (e.target === bg) { pcClose(); return; }
-    var t = e.target.closest && e.target.closest('[data-pcx],[data-pcgo],[data-pcback],[data-pcok],[data-pcopt],[data-pchall],[data-pctf]');
+    var t = e.target.closest && e.target.closest('[data-pcx],[data-pcgo],[data-pcback],[data-pcok],[data-pcopt],[data-pchall],[data-pctf],[data-cmpback],[data-cmpadd],[data-cmpdel],[data-cmpagain]');
     if (!t || PC.busy) return;
     if (t.hasAttribute('data-pcx')) { pcClose(); return; }
+    if (t.hasAttribute('data-cmpback')) { pcShow(PC.cmpBack.mode); return; }
+    if (t.hasAttribute('data-cmpagain')) { cmpDraw(); return; }
+    if (t.hasAttribute('data-cmpadd')) { var cx = wnPick(t.getAttribute('data-cmpadd')); if (cx && PC.cmp.length < CMP_MAX) { PC.cmp.push(Object.assign({}, cx)); $('cmpq').value = ''; WN.find = null; PC.cmpAll = false; $('cmpq').blur(); cmpDraw(); pcBox().scrollTop = 0; } return; }
+    if (t.hasAttribute('data-cmpdel')) { PC.cmp.splice(Number(t.getAttribute('data-cmpdel')), 1); cmpDraw(); return; }
     if (t.hasAttribute('data-pchall')) { PC.hall = true; pcRender(); return; }
     if (t.hasAttribute('data-pctf')) { var D = pcData(), v = PC.v; pcClose(); if (D) tvOpen(D.team, v); return; }
     if (t.hasAttribute('data-pcgo')) { pcGo(t.getAttribute('data-pcgo')); return; }
