@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html c989ce4ca8fded0e for OSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 9ab84f45ae1e49f6 for OSD.
 (function () {
-  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = 'c989ce4ca8fded0e';
+  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '9ab84f45ae1e49f6';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -6134,6 +6134,50 @@ function cmR2Act(act) {
     CMR2V.msg = x ? { msg: x.msg, bad: !x.ok } : null; lkRenderView();
   }).withFailureHandler(function (e) { CMR2V.busy = ''; CMR2V.msg = { msg: e.message, bad: true }; lkRenderView(); }).r2_keys(lkReq(req));
 }
+// Side by side with Fantrax, 2027 (Dec 29, 2026; sb_SideBySide.js): what didn't match, in all three leagues. Tyler's own sign-in only.
+var CMSB = null;
+var SBSTAT = { hR: 'Runs', h1B: 'Singles', h2B: 'Doubles', h3B: 'Triples', hHR: 'Home runs', hRBI: 'RBI', hBB: 'Walks', hSO: 'Strikeouts (hitting)', hSB: 'Steals', hCS: 'Caught stealing', hHBP: 'Hit by pitch',
+  pIP: 'Innings', pW: 'Wins', pL: 'Losses', pSV: 'Saves', pBS: 'Blown saves', pCG: 'Complete games', pQS: 'Quality starts', pER: 'Earned runs', pBB: 'Walks allowed', pK: 'Strikeouts (pitching)', pHLD: 'Holds', pH: 'Hits allowed' };
+function sbLoad() {
+  CMSB = { busy: true };
+  var end = function (r) { CMSB = r || { failed: true }; if (LKV.tab === 'commish') lkRenderView(); };
+  google.script.run.withSuccessHandler(end).withFailureHandler(function () { end(null); }).sb_view(lkReq({}));
+}
+function sbDate(d) { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+function sbPeriod(p) {
+  var h = '<p class="sbp">' + sbDate(p.from) + ' to ' + sbDate(p.through) + '. ', n = p.bad.length, row = function (a, b, c, k) { return '<tr' + (k ? ' class="' + k + '"' : '') + '><th scope="row">' + a + '</th><td>' + b + '</td><td>' + c + '</td></tr>'; };
+  if (p.waiting.length) return h + 'Still adding up ' + p.waiting.map(sbDate).join(', ') + '.</p>';
+  if (!n) return h + 'All ' + p.teams + ' teams match.</p>';
+  h += (p.teams - n) + ' of ' + p.teams + ' teams match.' + (p.flips.length ? ' <b>Changes who wins: ' + p.flips.map(function (g) { return esc(g.join(' vs ')); }).join(', ') + '.</b>' : '') + '</p><table class="sbt"><thead><tr><td></td><th scope="col">Ours</th><th scope="col">Fantrax</th></tr></thead><tbody>';
+  p.bad.forEach(function (b) {
+    h += row(esc(b.team), b.ours, b.theirs, 'tm');
+    if (b.hand) h += '<tr><td colspan="3" class="why">Every stat matches, so the total was changed by hand on Fantrax.</td></tr>';
+    b.stats.forEach(function (s) {
+      h += row(esc(SBSTAT[s.k] || s.k), s.ours, s.theirs);
+      var why = b.days.map(function (d) { var x = d.stats.filter(function (y) { return y.k === s.k; })[0];
+        return x && !d.zero ? sbDate(d.date) + ': ' + x.ours + ' vs ' + x.theirs + ((x.who || []).length ? ' (ours: ' + x.who.map(function (w) { return esc(w[0]) + ' ' + w[1]; }).join(', ') + ')' : '') : ''; }).filter(Boolean);
+      if (why.length) h += '<tr><td colspan="3" class="why">' + why.join('<br>') + '</td></tr>';
+    });
+    var z = b.days.filter(function (d) { return d.zero; });
+    if (z.length) h += '<tr><td colspan="3" class="why">Fantrax gave the whole team 0 on ' + z.map(function (d) { return sbDate(d.date); }).join(', ') + '.</td></tr>';
+  });
+  return h + '</tbody></table>';
+}
+function cmSbSec() {
+  if (CMSB && CMSB.off) return '';
+  if (!CMSB) sbLoad();
+  if (CMSB.busy) return CMV.open.sb ? cmSec('sb', 'Fantrax check', '', '<div class="note">Loading…</div>', 'Loading…') : '';
+  if (CMSB.failed) return cmSec('sb', 'Fantrax check', '', '<div class="note">Couldn’t load it.</div><div class="acts"><button type="button" class="ghost" data-cmsb="1">Try again</button></div>', 'Couldn’t load it');
+  var bad = 0, any = false, b = ['lbl', 'osd', 'tsd'].map(function (l) {
+    var r = CMSB.leagues[l], h = '<h4 class="sbl">' + l.toUpperCase() + '</h4>', off = [], ids = [];
+    if (r.failed) return h + '<p class="sbp">Couldn’t load this league.</p>';
+    if (!r.periods.length) return h + '<p class="sbp">' + (r.last ? 'No scores yet. Last lineups read: ' + sbDate(r.last) + '.' : 'Nothing yet. It starts on Opening Day.') + '</p>';
+    any = true; r.periods.forEach(function (p) { bad += p.bad.length; });
+    r.fit.forEach(function (f) { (f[3] ? off : ids).push(esc(f[1]) + ' (' + esc(f[0]) + (f[3] ? ', ' + esc(f[2]) : '') + ')'); });
+    return h + r.periods.map(sbPeriod).join('') + (off.length ? '<p class="sbp"><b>Played where our app wouldn’t allow:</b> ' + off.join(', ') + '</p>' : '') + (ids.length ? '<p class="sbp"><b>No MLB ID, so not scored:</b> ' + ids.join(', ') + '</p>' : '');
+  }).join('');
+  return cmSec('sb', 'Fantrax check', '', '<div class="note" style="margin-top:0">Points for the lineups set on Fantrax, scored by our app and by Fantrax.</div>' + b, any ? (bad ? cmPl(bad, 'team', 'teams') + ' off' : 'All match') : 'Starts Opening Day', bad > 0);
+}
 function cmPl(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 function cmNudgeBtn(key, label) {
   var m = CMV.msg && CMV.msg.key === key ? '<div class="note" style="color:' + (CMV.msg.bad ? 'var(--bad)' : 'var(--ok)') + '">' + esc(CMV.msg.msg) + '</div>' : '';
@@ -6160,6 +6204,7 @@ function lkCmHtml(D) {
   h += cmLmSec();
   h += cmBmSec();
   h += cmUsSec();
+  h += cmSbSec();
   h += cmR2Sec();
 
   // Votes
@@ -6390,7 +6435,8 @@ function cmLogList(list) {
 }
 (function () {
   var css = document.createElement('style');
-  css.textContent = '.cms{border-bottom:1px solid var(--line)}.cmh{display:flex;align-items:center;gap:8px;width:100%;background:#f7f8fb;border:0;padding:12px 16px;font:inherit;font-size:15px;color:var(--navy);text-align:left;cursor:pointer}' +
+  css.textContent = '.sbl{margin:16px 0 4px;font-size:15px}.sbp{margin:4px 0;font-size:14px}.sbt{width:100%;margin:4px 0 12px;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.sbt th,.sbt td{border:0}.sbt th{padding:4px 0;font-weight:400;text-align:left}.sbt thead th,.sbt td{padding:4px 0 4px 12px;text-align:right}.sbt thead th{color:var(--mute);font-size:13px}.sbt tbody .tm th,.sbt tbody .tm td{border-top:1px solid var(--line);padding-top:8px;font-weight:700}.sbt .why{padding:0 0 4px;color:var(--mute);font-size:13px;text-align:left}' +
+    '.cms{border-bottom:1px solid var(--line)}.cmh{display:flex;align-items:center;gap:8px;width:100%;background:#f7f8fb;border:0;padding:12px 16px;font:inherit;font-size:15px;color:var(--navy);text-align:left;cursor:pointer}' +
     '.cmhl{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.cmsum{font-size:13px;font-weight:400;color:var(--mute)}.cmsum.warn{color:#b45309;font-weight:600}' +
     '.cmc{background:var(--navy);color:#fff;border-radius:10px;padding:1px 8px;font-size:12px}.cmx{margin-left:auto;font-size:18px;color:var(--mute)}.cmb{padding:8px 16px 14px}' +
     '.cmv{padding:8px 0;border-bottom:1px dashed #e4e4ec}.cmv:last-child{border-bottom:0}.cmt{font-weight:700;font-size:14px;margin-bottom:2px}.cmkv{font-size:13px;margin:3px 0;line-height:1.45}' +
@@ -6408,7 +6454,7 @@ function cmLogList(list) {
     '.bmd{padding:4px 0 10px;border-bottom:1px solid var(--line2)}.bmx{white-space:pre-wrap;font-size:12px;background:#f7f8fb;border-radius:8px;padding:8px;margin-top:4px;max-height:220px;overflow:auto}';
   document.head.appendChild(css);
   document.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-cmtog],[data-cmrefresh],[data-cmdl],[data-cmus],[data-cmnudge],[data-cmowners],[data-cmarb],[data-cmno],[data-cmtr],[data-cmrd],[data-cmcr],[data-cmpf],[data-cmft],[data-cmr2],[data-cmlm]');
+    var t = e.target.closest && e.target.closest('[data-cmtog],[data-cmrefresh],[data-cmdl],[data-cmus],[data-cmnudge],[data-cmowners],[data-cmarb],[data-cmno],[data-cmtr],[data-cmrd],[data-cmcr],[data-cmpf],[data-cmft],[data-cmr2],[data-cmsb],[data-cmlm]');
     if (!t) return;
     if (t.hasAttribute('data-cmpf')) { cmPfAct(t); return; }
     if (t.hasAttribute('data-cmlm')) { cmLmAct(t); return; }
@@ -6492,6 +6538,7 @@ function cmLogList(list) {
       }).lk_commishNewOwner(lkReq(nreq));
       return;
     }
+    if (t.hasAttribute('data-cmsb')) { sbLoad(); lkRenderView(); return; }
     if (t.hasAttribute('data-cmr2')) { cmR2Act(t.getAttribute('data-cmr2')); return; }
     if (t.hasAttribute('data-cmowners')) {
       var txt = ($('cmOwners') || {}).value || '';
