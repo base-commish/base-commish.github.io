@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 5683248fd272b890 for OSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html c989ce4ca8fded0e for OSD.
 (function () {
-  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '5683248fd272b890';
+  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = 'c989ce4ca8fded0e';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -570,8 +570,7 @@ html body main > .card { margin-bottom:18px; }
 }
   /* Dec 28, 2026 (Tyler): "Updating" and a spinning baseball show beside the header buttons while the app updates. It takes no room, so nothing moves. */
   .pc .adr { display:flex; align-items:center; gap:8px; min-height:44px; margin-top:12px; font-size:14px; } .pc .adr p { flex:1; margin:0; color:var(--mute, #667085); }
-  .pc .adr button { width:auto; min-height:44px; margin:0; padding:0 16px; border:1px solid #d4d4dc; border-radius:10px; background:#fff; color:var(--ink); font-size:14px; font-weight:600; } .pc .adr .go { background:var(--navy); border-color:var(--navy); color:#fff; } .pc .adr button:disabled { opacity:.5; }
-  .pc .adr.ask { flex-wrap:wrap; } .pc .adr.ask p { flex:1 0 100%; color:var(--ink); } .pc .adr.ask button { flex:1; } .pc .adr label { display:flex; flex:1 0 100%; align-items:center; justify-content:space-between; gap:12px; margin:0; font-weight:600; } .pc .adr select { width:auto; min-height:44px; margin:0; font-size:16px; }
+  .pc .adr button { width:auto; min-height:44px; margin:0; padding:0 16px; border:1px solid #d4d4dc; border-radius:10px; background:#fff; color:var(--ink); font-size:14px; font-weight:600; } .pc .adr .go { background:var(--navy); border-color:var(--navy); color:#fff; }
   .pc .wnt { display:flex; gap:8px; margin-top:12px; }
   .pc .wnt button { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; margin:0; padding:0 8px; min-height:44px; width:auto; border:1px solid #d4d4dc; border-radius:10px; background:#fff; color:var(--ink); font-size:14px; font-weight:600; }
   .pc .wnt button:disabled { opacity:.5; }
@@ -4154,7 +4153,6 @@ function wnWire(root, get) {
     if (k === 'r') { WN.err = ''; wnSend(); c.draw(); }
     if (k === 'c') { wnDone(c); c.compare(); }
   });
-  root.addEventListener('change', function (ev) { if (ev.target.matches('select[data-ad]') && AD && get()) { AD.y = ev.target.value; get().draw(); } });
   root.addEventListener('input', function (ev) { var c = ev.target.matches('textarea[data-wn]') && get(); if (c) c.text = ev.target.value; });
   // Tapping away saves too. The wait lets that tap land before the card is drawn again.
   root.addEventListener('focusout', function (ev) { var c = ev.target.matches('textarea[data-wn]') && get(); if (c) setTimeout(function () { if (c.edit && !(root.getRootNode().activeElement === root.querySelector('textarea[data-wn]'))) { wnDone(c); if (get() === c) c.draw(); } }, 250); });
@@ -4169,7 +4167,7 @@ function wnCard(x) {
 function wnLive(el, x, close) {
   if (!el.wn) { el.wn = true; wnWire(el, function () { return WN.live; }); }
   if (WN.live) wnDone(WN.live);
-  if (AD && !AD.busy) AD = null; // every card asks again
+  AD = null; // every card asks again
   if (!x) { WN.live = null; return; }
   var c = WN.live = { x: { m: String(x.id), n: x.name, pos: x.pos || '' }, edit: false, text: '', free: x.free, close: close, compare: function () { close(); cmpOpen([c.x]); },
     draw: function () { var a = el.querySelector('textarea'); if (!(a && c.edit && el.getRootNode().activeElement === a)) el.innerHTML = wnTools(c); } };
@@ -4177,11 +4175,11 @@ function wnLive(el, x, close) {
 }
 function wnIds() { wnLoad(); return WN.p.filter(function (e) { return e.w && e.m; }).map(function (e) { return Number(e.m); }); }
 
-// ----- Adding a free agent from his card (Dec 29, 2026; ad_Add.js) -----
-// Someone who has played in the majors opens in the bid form. Anyone else is the team's MiLB pickup for the week.
-// Only for teams with the live screens. AD: the player on the open card, {m, st: 'load' | the server's answer | null when it failed, ask, y, busy, msg, done}.
+// ----- A free agent's card: bid on him or nominate him (Dec 29, 2026; ad_Add.js) -----
+// Someone who has played in the majors opens in the bid form. Anyone else is a MiLB pickup, made in #milb-pickups only, so his card says that.
+// Only for teams with the live screens. AD: the player on the open card, {m, st: 'load' | the server's answer | null when it failed}.
 var AD = null, ADWANT = '';
-function adOn(c) { return LV.on && lvMine() && !!c.x.m && (AD && AD.m === c.x.m && AD.done || c.free || wnTeam(c.x) === ''); }
+function adOn(c) { return LV.on && lvMine() && !!c.x.m && (c.free || wnTeam(c.x) === ''); }
 function adLoad(c) {
   var a = AD = { m: c.x.m, st: 'load' }, draw = function () { if (AD === a && a.c) a.c.draw(); };
   google.script.run.withSuccessHandler(function (r) { a.st = r && r.ok ? r : null; draw(); }).withFailureHandler(function () { a.st = null; draw(); }).ad_state({ k: BOOT.k, m: a.m });
@@ -4190,40 +4188,18 @@ function adHtml(c) {
   if (!adOn(c)) return '';
   if (!AD || AD.m !== c.x.m) adLoad(c);
   AD.c = c;
-  var a = AD, s = a.st, row = function (h, k) { return '<div class="adr' + (k || '') + '" role="status">' + h + '</div>'; }, b = function (k, t, go) { return '<button type="button" data-ad="' + k + '"' + (go ? ' class="go"' : '') + (a.busy ? ' disabled' : '') + '>' + t + '</button>'; };
-  if (a.done) return row('<p>' + esc(a.done) + '</p>');
+  var a = AD, s = a.st, row = function (h) { return '<div class="adr" role="status">' + h + '</div>'; }, b = function (k, t, go) { return '<button type="button" data-ad="' + k + '"' + (go ? ' class="go"' : '') + '>' + t + '</button>'; };
   if (s === 'load') return row('<p>Checking if you can add him…</p>');
   if (!s) return row('<p>Couldn’t check if you can add him.</p>' + b('r', 'Try again'));
   if (s.off) return '';
   if (!s.kind) return row('<p>' + esc(s.msg) + '</p>');
-  if (s.kind !== 'pickup') return row('<p>' + esc(s.kind === 'bid' ? s.lead : 'Free agent') + '</p>' + b('bid', s.kind === 'bid' ? 'Bid' : 'Nominate', true));
-  if (!a.ask) return row('<p>' + esc(a.msg || 'Free for a MiLB pickup') + '</p>' + b('ask', 'Pick up', true));
-  var h = '<p>Use this week’s MiLB pickup on ' + esc(c.x.n) + '? It posts in #milb-pickups.</p>';
-  if (s.r5) {
-    h += '<label>Rule 5 year<select data-ad="y"><option value="">Pick a year</option>';
-    for (var y = new Date().getFullYear(), i = 0; i < 9; i++) h += '<option' + (String(y + i) === a.y ? ' selected' : '') + '>' + (y + i) + '</option>';
-    h += '</select></label>';
-  }
-  return row(h + b('no', 'Cancel') + '<button type="button" class="go" data-ad="yes"' + (a.busy || (s.r5 && !a.y) ? ' disabled' : '') + '>' + (a.busy ? 'Adding…' : 'Pick up') + '</button>', ' ask');
+  return row('<p>' + esc(s.kind === 'bid' ? s.lead : 'Free agent') + '</p>' + b('bid', s.kind === 'bid' ? 'Bid' : 'Nominate', true));
 }
 function adTap(c, k) {
   var a = AD;
-  if (!a || a.busy) return;
+  if (!a) return;
   if (k === 'r') { adLoad(c); c.draw(); return; }
   if (k === 'bid') { var s = a.st; AD = null; c.close(); adBid(s.pid, s.kind === 'nominate'); return; }
-  if (k === 'ask' || k === 'no') { a.ask = k === 'ask'; a.msg = ''; c.draw(); return; }
-  if (k !== 'yes' || (a.st.r5 && !a.y)) return;
-  a.busy = true; c.draw();
-  var end = function (r) {
-    a.busy = false; a.ask = false;
-    if (r && r.ok) {
-      a.done = r.msg;
-      if (WN.own) WN.own.id[a.m] = CURTEAM;
-      lkRefresh(); lvMoved();
-    } else a.st = { ok: true, kind: '', msg: (r && r.msg) || 'No answer, so it may have gone through. Check your minors before you try again.' };
-    if (AD === a) a.c.draw();
-  };
-  google.script.run.withSuccessHandler(end).withFailureHandler(function () { end(null); }).ad_pickup({ k: BOOT.k, m: a.m, r5: a.y || '' });
 }
 /** Opens the free agency tab's bid form on him. The form and the server do the rest. */
 function adBid(pid, nominate) {
@@ -5139,7 +5115,7 @@ function pcOpen(v, scope, D) {
 }
 function pcClose() {
   if (PC.busy) return;
-  if (AD && !AD.busy) AD = null;
+  AD = null;
   wnDone(PC.wn); PC.wn = null; PC.cmp = null; PC.drawn = '';
   if (PC.mode === 'confirm') { try { $('move').value = ''; onMove(); } catch (e) {} }
   PC.v = ''; PC.mode = ''; PC.claim = null; PC.msg = ''; PC.D = null; PC.fa = null;
