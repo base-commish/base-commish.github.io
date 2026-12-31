@@ -50,9 +50,11 @@
   var src;
   var fast = '';
   try { fast = localStorage.getItem('osd_fast') || ''; } catch (e) {}
+  var ver = ''; // Dec 30, 2026: the page version this phone last confirmed, so the browser's 10-minute copy is never an old one
+  try { ver = localStorage.getItem('osd_pv') || ''; ver = /^[0-9a-f]{16}$/.test(ver) ? '?v=' + ver : ''; } catch (e) {}
   // Dec 18, 2026: fast page (app.html on this site, plan #2). The app turns it on per team (message osd-fast); app.html
   // sends the phone back to the normal app by itself if anything is off. ?slow in the address skips it.
-  if (/^[0-9a-f]{64}$/.test(sess) && fast === '1' && !q.has('slow')) src = 'app.html';
+  if (/^[0-9a-f]{64}$/.test(sess) && fast === '1' && !q.has('slow')) src = 'app.html' + ver;
   else if (/^[0-9a-f]{64}$/.test(sess)) src = EXEC + '?s=' + sess;
   else if (team && k) src = EXEC + '?t=' + encodeURIComponent(t) + '&k=' + encodeURIComponent(k);
   else src = EXEC + '?signin=1' + (team ? '&t=' + t : '');
@@ -138,6 +140,8 @@
     var others = function () { return Object.keys(EXECS).filter(function (lg) { return lg !== cur && (has(lg) || peers[lg]); }); };
     var has = function (lg) { return /^[0-9a-f]{64}$/.test(get(lg + '_session')); };
     var srcFor = function (lg) {
+      // Dec 30, 2026: switching leagues opens the other league's fast page too, not the slow one
+      if (has(lg) && get(lg + '_fast') === '1') return '../' + lg.toUpperCase() + '/app.html' + (/^[0-9a-f]{16}$/.test(get(lg + '_pv')) ? '?v=' + get(lg + '_pv') : '');
       var t = String(get(lg + '_team')).toUpperCase();
       return has(lg) ? EXECS[lg] + '?s=' + get(lg + '_session') : EXECS[lg] + '?signin=1' + (t ? '&t=' + encodeURIComponent(t) : '');
     };
@@ -158,7 +162,8 @@
       try { host = new URL(e.origin).hostname; } catch (x) { return; }
       if (!/\.googleusercontent\.com$/.test(host) && e.origin !== location.origin) return; // Dec 18, 2026: the fast page is on this site
       var d = e.data || {};
-      if (d.type === 'osd-fast') { try { if (d.on) localStorage.setItem('osd_fast', '1'); else localStorage.removeItem('osd_fast'); } catch (x) {} return; }
+      var fm = /^(lbl|osd|tsd)-fast$/.exec(String(d.type || ''));
+      if (fm) { try { if (d.on) localStorage.setItem(fm[1] + '_fast', '1'); else localStorage.removeItem(fm[1] + '_fast'); } catch (x) {} return; }
       var m = /^(lbl|osd|tsd)-(session|signout)$/.exec(String(d.type || ''));
       if (d.type === 'league-switch-ask' && e.source) {
         if (iosGap) { try { e.source.postMessage({ type: 'app-layout', sab: 0, top: 20 }, e.origin); } catch (x) {} }
