@@ -3,9 +3,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 1db07495f0675074 for LBL.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html e28e82eb2e167e6e for LBL.
 (function () {
-  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = '1db07495f0675074';
+  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = 'e28e82eb2e167e6e';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -1167,7 +1167,7 @@ function abBatch(build, after, tries) {
 function abKey(team) { return 'ab_last_' + (BOOT.admin ? 'a_' : '') + team; }
 function abSave(team) {
   if (!BOOT.ab || team !== CURTEAM || !S) return;
-  try { FS_LS.setItem(abKey(team), JSON.stringify({ at: Date.now(), S: S, LK: LK })); } catch (e) {}
+  try { FS_LS.setItem(abKey(team), JSON.stringify({ at: Date.now(), S: MV.on && S === MV.S ? MV.bS : S, LK: MV.on && LK === MV.LK ? MV.bLK : LK })); } catch (e) {}
 }
 function abShowLast(team) {
   if (!BOOT.ab) return;
@@ -1498,7 +1498,7 @@ function load() {
     };
     abBatch(function () {
       lkLoad();
-      run().withSuccessHandler(function (st) { S = st; AB_STALE = false; render(); abSave(team); usOpened(); })
+      run().withSuccessHandler(function (st) { S = st; AB_STALE = false; render(); abSave(team); usOpened(); mvOpen(); })
         .withFailureHandler(function (e) { $('counts').textContent = e.message; abBusy(false); }) // move form stays locked: the roster on screen may be old
         .tx_state({ t: BOOT.t, k: BOOT.k, team: CURTEAM });
     }, both, 6);
@@ -1533,6 +1533,7 @@ function noSync() {
   if (!(S && S.buyoutOpen) && ob) { if (sel.value === 'BUYOUT') sel.value = ''; ob.parentNode.removeChild(ob); }
 }
 function render() {
+  mvFit(); // unsaved moves on top of the server's roster
   NM = {}; indexNames(S.sec);
   noSync(); abBusy(AB_STALE);
   $('title').textContent = S.teamName; // Nov 27, 2026: team name only (Tyler)
@@ -1586,6 +1587,7 @@ function onMove() {
     if (m === 'ADD40' && frz('add')) names = names.filter(function (it) { return (S.freeze.ok || []).indexOf(it.v) >= 0; });
     if (m === 'LOCKIN') names = names.filter(function (it) { return S.arbLock && S.arbLock.ok.indexOf(it.v) >= 0; });
     if (tagF) names = names.filter(function (it) { return tagF.indexOf(it.v) >= 0; });
+    names = names.filter(function (it) { return !mvWhy(m, it.v); }); // Dec 31, 2026: only moves the rules allow
     if (!names.length) return;
     var g = document.createElement('optgroup'); g.label = BOOT.secLabel[key];
     names.forEach(function (it) {
@@ -1605,7 +1607,10 @@ function onMove() {
   });
 
   clear($('dest'));
-  if (mv.dest) mv.dest.forEach(function (k) { opt($('dest'), k, BOOT.secLabel[k]); });
+  if (mv.dest) mv.dest.forEach(function (k) {
+    if ((k === 'ACTIVE' ? S.activeFull : S.fortyFull) && (m === 'IL_ACTIVATE' || S.counts.forty < 40)) return; // that section is full
+    opt($('dest'), k, BOOT.secLabel[k]);
+  });
 
   $('swap').setAttribute('data-for', '');
 
@@ -1627,10 +1632,10 @@ function refresh() {
     clear($('swap'));
     if (swapMode === 'OPTION') {
       opt($('swap'), '', needSwap ? 'Pick a player' : 'No one, just send him down');
-      (S.sec.FORTY || []).forEach(function (it) { var n = it.v; opt($('swap'), n, lab(it) + (S.locks[n] ? '  (locked until ' + S.locks[n] + ')' : '')); });
+      (S.sec.FORTY || []).forEach(function (it) { var n = it.v; if (mvPend(n)) return; opt($('swap'), n, lab(it) + (S.locks[n] ? '  (locked until ' + S.locks[n] + ')' : '')); });
     } else {
       opt($('swap'), '', needSwap ? 'Pick a player' : 'No one, there\'s room on the 26');
-      (S.sec.ACTIVE || []).forEach(function (it) { opt($('swap'), it.v, lab(it)); });
+      (S.sec.ACTIVE || []).forEach(function (it) { if (!mvPend(it.v)) opt($('swap'), it.v, lab(it)); });
     }
     $('swap').value = keepSw;
     if ($('swap').value !== keepSw) $('swap').value = '';
@@ -1661,7 +1666,8 @@ function refresh() {
   if (m === 'LOCKIN') tn = 'For players who signed a real-life extension. Locks his real salary for next season (Spotrac base salary) onto your books in place of the ARB year. In exchange he can\'t be non-tendered this offseason. A commissioner approves it, and it can\'t be undone after that.';
   if (m === 'UNTAG') tn = 'Takes the franchise tag or qualifying offer back off and restores his line. Allowed until the deadline.';
   $('tagNote').textContent = tn; show('tagNote', !!tn);
-  var ready = !!m && (m === 'CLAIM' ? !!$('waiver').value : !!p) && (!needSwap || !!$('swap').value);
+  var ready = !!m && (m === 'CLAIM' ? !!$('waiver').value : !!p) && (!needSwap || !!$('swap').value) &&
+    (!lockedName || !!$('injured').value); // 10-day rule: only to replace an injured player
   $('go').disabled = !ready || AB_STALE;
   show('go', !!m);
   $('go').textContent = goText(m, m === 'CLAIM' ? wvName($('waiver').value) : p ? nm(p) : '');
@@ -1677,34 +1683,12 @@ function goText(m, who) {
 }
 
 function submit() {
-  var req = { t: BOOT.t, k: BOOT.k, team: CURTEAM, move: $('move').value, player: $('player').value,
+  var m = $('move').value, req = { t: BOOT.t, k: BOOT.k, team: CURTEAM, move: m, player: $('player').value,
     link: $('waiver').value, dest: $('dest').value, swap: $('swapWrap').classList.contains('hide') ? '' : $('swap').value,
-    injured: $('injWrap').classList.contains('hide') ? '' : $('injured').value, injuredNote: $('injuredNote').value }; // Dec 21, 2026: no both:1, so the answer comes back right after the move (roster reloads after)
-  $('go').disabled = true; $('go').textContent = 'Working…';
-  var wait = $('result'); wait.className = 'msg pending';
-  wait.textContent = 'Processing your move. This takes a few seconds, so please don\'t refresh or submit again.';
-  google.script.run.withSuccessHandler(function (res) {
-    var box = $('result'); box.classList.remove('hide', 'done', 'pending', 'flagged', 'bad');
-    box.classList.add(res.ok ? (res.kind || 'done') : 'bad');
-    box.textContent = res.msg;
-    if (res.needSwap && S) { if ($('move').value === 'RECALL') S.activeFull = true; else S.fortyFull = true; $('swap').setAttribute('data-for', ''); refresh(); return; }
-    $('go').textContent = goText('', '');
-    if (res.ok) {
-      var apply = function (st) {
-        S = st; var saved = { cls: box.className, txt: box.textContent };
-        $('move').value = ''; render(); box.className = saved.cls; box.textContent = saved.txt;
-      };
-      if (res.state) apply(res.state);
-      else google.script.run.withSuccessHandler(apply).tx_state({ t: BOOT.t, k: BOOT.k, team: CURTEAM });
-      // Dec 19, 2026: the updated roster comes back with the move (req.both), so no second trip
-      if (res.lk && !res.lk.off && LK) { LK = res.lk; LKV.moves = null; LKV.waivers = null; LKV.league = null; if (LKV.tab === 'team') lkRender(); else lkTab(LKV.tab); }
-      else lkAfterMove(req.move, req.player); // Nov 5, 2026: the roster card updates right away, then reloads
-    } else {
-      refresh();
-    }
-  }).withFailureHandler(function (e) {
-    var box = $('result'); box.className = 'msg bad'; box.textContent = e.message; refresh();
-  }).tx_submit(req);
+    injured: $('injWrap').classList.contains('hide') ? '' : $('injured').value, injuredNote: $('injuredNote').value };
+  var name = m === 'CLAIM' ? wvName(req.link) : nm(req.player);
+  $('move').value = ''; onMove();
+  mvSend(req, name); // Dec 31, 2026: on screen right away, saved in the background
 }
 
 // ---- Team options ----
@@ -1719,7 +1703,8 @@ function renderOpts() {
   o.list.forEach(function (x) {
     h += '<div class="trade"><b>' + esc(x.n) + '</b>' + (x.i ? ', ' + esc(x.i) : '') +
       '<div class="muted">' + esc(x.sec) + (x.sal ? ' · ' + esc(x.sal) + ' for ' + esc(o.year) : '') + '</div>';
-    if (x.st === 'open') {
+    if (mvPend(x.v)) h += '<div class="muted">Saving…</div>';
+    else if (x.st === 'open') {
       h += '<button type="button" class="small" data-opt="OPT_YES" data-id="' + esc(x.v) + '">Exercise</button>' +
         '<button type="button" class="small" data-opt="OPT_NO" data-id="' + esc(x.v) + '">Decline</button>';
     } else {
@@ -1737,20 +1722,8 @@ function optInit() {
     if (!b || !b.getAttribute || !b.getAttribute('data-opt')) return;
     var mv = b.getAttribute('data-opt');
     if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = 'Click again to confirm'; return; }
-    [].forEach.call($('optList').querySelectorAll('button'), function (x) { x.disabled = true; });
-    b.textContent = 'Working…';
-    var box = $('optResult'); box.className = 'msg pending';
-    box.textContent = 'Saving your decision. This takes a few seconds, so please don\'t refresh or click again.';
-    var say = function (ok, msg) { box.className = 'msg ' + (ok ? 'done' : 'bad'); box.textContent = msg; };
-    google.script.run.withSuccessHandler(function (res) {
-      if (res.ok) lkAfterMove(mv, b.getAttribute('data-id'));
-      if (res.ok && res.state) { S = res.state; render(); say(true, res.msg); }
-      else if (res.ok) {
-        google.script.run.withSuccessHandler(function (st) { S = st; render(); say(true, res.msg); })
-          .tx_state({ t: BOOT.t, k: BOOT.k, team: CURTEAM });
-      } else { renderOpts(); say(false, res.msg); }
-    }).withFailureHandler(function (e) { renderOpts(); say(false, e.message); })
-      .tx_submit({ t: BOOT.t, k: BOOT.k, team: CURTEAM, move: mv, player: b.getAttribute('data-id') });
+    var v = b.getAttribute('data-id'), x = ((S && S.opt && S.opt.list) || []).filter(function (o) { return o.v === v; })[0];
+    mvSend({ t: BOOT.t, k: BOOT.k, team: CURTEAM, move: mv, player: v }, x ? x.n : nm(v));
   });
 }
 
@@ -1914,6 +1887,8 @@ function dfInit() {
   $('dfGo').onclick = function () {
     var b = this, amt = agParse($('dfAmt').value), box = $('dfResult');
     if (!amt) { box.className = 'msg bad'; box.textContent = 'Enter an amount, like 10m or 10,000,000.'; return; }
+    var dd = (S && S.defer) || {}, most = Math.min(dd.left || 0, dd.space == null ? Infinity : dd.space);
+    if (amt < 100000 || amt > most) { box.className = 'msg bad'; box.textContent = amt < 100000 ? 'The least you can defer is $100,000.' : 'The most you can defer right now is $' + Math.max(0, Math.round(most)).toLocaleString('en-US') + '.'; return; }
     if (!b.getAttribute('data-sure')) { b.setAttribute('data-sure', '1'); b.textContent = 'Click again to defer $' + Math.round(amt).toLocaleString('en-US') + ' to ' + $('dfTo').value; return; }
     b.removeAttribute('data-sure'); b.disabled = true; b.textContent = 'Working…';
     box.className = 'msg pending'; box.textContent = 'Saving. This takes a few seconds, so please don\'t refresh.';
@@ -3384,16 +3359,6 @@ function lkRefresh() {
   LKV.moves = null; LKV.waivers = null; LKV.league = null;
   google.script.run.withSuccessHandler(function (r) { if (r && !r.off) { LK = r; if (LKV.tab === 'team') lkRender(); else lkTab(LKV.tab); } }).lk_state(lkReq({ fresh: 1 }));
 }
-/** Right after a move: take a player who left the roster off the card now, then reload it. */
-function lkAfterMove(mv, v) {
-  if (LK && v && /^(DROP|NO_DROP|OPT_NO|DFA|BUYOUT)$/.test(String(mv))) {
-    (LK.secs || []).forEach(function (s) { s.rows = s.rows.filter(function (p) { return p.v !== v; }); });
-    if (LKF.exp === v) LKF.exp = '';
-    if (LKV.tab === 'team') lkRender();
-  }
-  lkRefresh();
-  lvMoved();
-}
 function lkOn() { document.body.classList.add('lkon'); lkToolNav(); show('lkNav', true); lkTab(LKV.tab); } // Dec 2, 2026: Rules / Commish / Trade Block checks now go with the app-open request (abBatch in load)
 function lkOff() {
   lkAttShut();
@@ -3617,6 +3582,7 @@ function lkActs(key, p) {
   // Dec 17, 2026: no Add to 40-man during the Rule 5 roster freeze, no DFA after the DFA cutoff (the server refuses them too)
   var fyOk = !!(S && S.freeze && (S.freeze.ok || []).indexOf(p.v) >= 0); // TSD 6.1 FYPD picks before the holiday break
   a = a.filter(function (x) { return !(x[0] === 'ADD40' && frz('add') && !fyOk) && !(x[0] === 'DFA' && frz('dfa')); });
+  a = mvPend(p.v) ? [] : a.filter(function (x) { return x[0].charAt(0) === '@' || !mvWhy(x[0], p.v); }); // Dec 31, 2026: only moves the rules allow
   var seen = {};
   return a.filter(function (x) { var k = x[0] + x[1]; if (seen[k]) return false; seen[k] = 1; return true; });
 }
@@ -4603,9 +4569,10 @@ function lkPills(f, scope) {
 // ----- own team -----
 var MN_NEAR_APP = 5;
 function lkRender() {
+  mvFit();
   lkPlanLoad();
   if (!LK) return;
-  if (LKV.tab !== 'team') { lkRenderView(); return; }
+  if (LKV.tab !== 'team') { if (!MV.drawing || MV_TABS[LKV.tab]) lkRenderView(); return; }
   lvFit();
   $('lkPay').innerHTML = lkPayHtml(LK);
   $('lkPos').innerHTML = lkPills(LKF, 'me');
@@ -5061,6 +5028,274 @@ function lkMovesHtml(M) {
 })();
 
 init();
+// ----- Moves show right away (Dec 31, 2026; server half in mv_Moves.js) -----
+// A tapped move goes on screen at once and saves in the background. MV.bS / MV.bLK are the last answers from the server;
+// S and LK are copies of them with the unsaved moves in MV.q applied. If a move fails it leaves MV.q, so the roster goes
+// back by itself. Every sent move is also noted on the phone until its answer comes, and looked up on the next open.
+var MV = { no: 0, inS: 0, inLK: 0, drawing: false, q: [], old: [], notes: [], on: false, dirty: false, S: null, LK: null, bS: null, bLK: null };
+var MV_FROM = { OPTION: ['ACTIVE'], RECALL: ['FORTY'], IL_PLACE: ['ACTIVE', 'FORTY'], IL60_PLACE: ['ACTIVE', 'FORTY', 'IL'], IL_ACTIVATE: ['IL'], IL60_ACTIVATE: ['IL60'],
+  ADD40: ['MINORS', 'OFF40'], DFA: ['ACTIVE', 'FORTY', 'IL', 'IL60'] };
+var MV_TABS = { league: 1, waivers: 1, moves: 1 };
+var MV_LEAVES = /^(DROP|NO_DROP|OPT_NO|BUYOUT)$/;
+function mvCopy(x) { return x ? JSON.parse(JSON.stringify(x)) : x; }
+function mvPend(v) { return !!v && MV.q.some(function (e) { return e.team === CURTEAM && (e.req.player === v || e.req.swap === v); }); }
+/** Why the rules don't allow this move for him right now, '' if they do. The server checks the same things again. */
+function mvWhy(m, v) {
+  if (!S) return '';
+  if (mvPend(v)) return 'A move with him is still saving.';
+  var R = S.rules || {}, no = (R.no || {})[v], only = (R.only || {})[m], at40 = S.counts.forty >= 40, p = null;
+  if (no && no[m]) return no[m];
+  if (only && only.ok.indexOf(v) < 0) return only.why;
+  if (S.activeFull && S.fortyFull && (m === 'IL_ACTIVATE' || (!at40 && /^(IL60_ACTIVATE|ADD40)$/.test(m)))) return 'There’s no open spot on your 26 or your 40-man.';
+  if (m === 'ADD40' && S.locks[v] && (S.sec.OFF40 || []).some(function (it) { return it.v === v; })) return 'He cleared waivers recently and can’t come back up until ' + S.locks[v] + '.';
+  if (m === 'FRANCHISE' && S.tag && S.tag.used) return 'Your franchise tag is on ' + S.tag.used + '. Withdraw that one first.';
+  if (m === 'LOCKIN' || m === 'BUYOUT') { var hit = pcFind(LK, v); p = hit && hit.p; }
+  if (!p) return '';
+  if (m === 'LOCKIN' && !/^ARB/i.test(p.sal[0] || '')) return 'His next season isn’t an ARB year.';
+  if (m === 'BUYOUT') {
+    if (p.sal.some(function (x) { return /^ARB/i.test(x); })) return 'Only free agent contracts can be bought out.';
+    var sum = 0;
+    for (var i = 1; i < p.sal.length; i++) if (lkIsMoney(p.sal[i]) && !/^T$/i.test(p.opt[i] || '')) sum += lkNum(p.sal[i]);
+    if (!sum) return 'He has no guaranteed salary after this season to buy out.';
+    if (LK.pay && LK.pay.room && lkIsMoney(LK.pay.room[0]) && lkNum(LK.pay.room[0]) < sum) return 'Buying him out costs ' + lkM(sum) + ' and you have ' + lkM(lkNum(LK.pay.room[0])) + ' of cap room.';
+  }
+  return '';
+}
+/** On his card: moves he'd normally have that the rules block for now, and why. */
+function mvWhyHtml(p) {
+  if (mvPend(p.v)) return '<div class="note">His last move is still saving. His buttons come back when it’s done.</div>';
+  var R = (S && S.rules) || {}, no = (R.no || {})[p.v] || {}, seen = {}, h = '';
+  Object.keys(no).forEach(function (m) { if (!seen[no[m]]) { seen[no[m]] = 1; h += '<div class="note">' + esc(no[m]) + '</div>'; } });
+  if (S && S.locks[p.v] && (S.sec.OFF40 || []).some(function (it) { return it.v === p.v; })) h += '<div class="note">' + esc(mvWhy('ADD40', p.v)) + '</div>';
+  return h;
+}
+
+// Unconfirmed moves, kept on this phone until the league answers
+function mvKey() { return 'mv_sent_' + (BOOT.league || ''); }
+function mvGet() { try { return JSON.parse(FS_LS.getItem(mvKey()) || '[]') || []; } catch (e) { return []; } }
+function mvPut(l) { try { FS_LS.setItem(mvKey(), JSON.stringify(l.slice(-20))); } catch (e) {} }
+function mvForget(mid) { mvPut(mvGet().filter(function (x) { return x.mid !== mid; })); }
+function mvId() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12) + 'x'; }
+
+/** Send a move: on screen now, saved in the background. Moves tapped before this one finish first (req.prev). */
+function mvSend(req, name) {
+  var mv = BOOT.moves[req.move] || {}, last = MV.q.filter(function (x) { return x.st === 'sent' && x.team === req.team; }).pop();
+  var e = { mid: mvId(), req: req, team: req.team, st: 'sent', name: name || '', label: mv.label || req.move, none: 0 };
+  req.mid = e.mid; req.name = e.name; if (last) req.prev = last.mid;
+  if (req.player) delete PC.hist[req.player];
+  if (!MV.on) { MV.on = true; MV.S = MV.LK = null; }
+  mvPut(mvGet().concat([{ mid: e.mid, team: e.team, move: req.move, player: req.player, swap: req.swap || '', name: e.name, label: e.label, at: Date.now() }]));
+  MV.q.push(e); MV.dirty = true; MV.notes = MV.notes.filter(function (n) { return n.cls !== 'done'; });
+  mvDraw();
+  e.slow = setTimeout(function () { mvAsk(e); }, 45000); // some phones never get the answer: ask how it went
+  google.script.run.withSuccessHandler(function (res) {
+    if (res && !res.wait) mvEnd(e, res); else mvAsk(e);
+  }).withFailureHandler(function () { mvAsk(e); }).tx_submit(req);
+}
+/** No answer came: ask the league how the move ended, until it says. */
+function mvAsk(e) {
+  if (e.st !== 'sent' || e.asking) return;
+  e.asking = true;
+  var again = function (ms) { e.asking = false; e.timer = setTimeout(function () { mvAsk(e); }, ms); };
+  google.script.run.withSuccessHandler(function (o) {
+    var r = o && o[e.mid];
+    e.net = false;
+    if (r && r.st === 'end') { e.asking = false; mvEnd(e, r); return; }
+    if (!r || r.st === 'none') e.none++; else e.none = 0;
+    mvBar(); again(3000);
+  }).withFailureHandler(function () { e.net = true; mvBar(); again(8000); })
+    .mv_status({ t: BOOT.t, k: BOOT.k, team: e.team, drop: e.none >= 2 ? [e.mid] : [],
+      moves: [{ mid: e.mid, move: e.req.move, player: e.req.player, swap: e.req.swap || '', name: e.name }] });
+}
+/** The answer is in. Good: keep it on screen until the reload brings the real thing. Bad: take it back off and say why. */
+function mvEnd(e, res) {
+  if (e.st !== 'sent') return;
+  clearTimeout(e.slow); clearTimeout(e.timer); mvForget(e.mid);
+  var what = e.label + (e.name ? ', ' + e.name : '');
+  if (res.ok) {
+    e.st = 'saved';
+    mvNote(res.kind || 'done', e.old ? 'Your move saved: ' + what + '.' + (res.msg ? ' ' + res.msg : '') : res.msg || 'Saved: ' + what + '.');
+  } else {
+    e.st = 'bad'; MV.q = MV.q.filter(function (x) { return x !== e; });
+    mvNote('bad', what + ' didn’t go through. ' + (res.msg || 'Something went wrong. Try again.') + (e.old || /partly saved|^Something went wrong/.test(res.msg || '') ? '' : ' Your roster is back to how it was.'));
+  }
+  MV.old = MV.old.filter(function (x) { return x !== e; }); MV.dirty = MV.on;
+  if (e.team !== CURTEAM) { MV.q = MV.q.filter(function (x) { return x !== e; }); mvBar(); return; }
+  mvDraw();
+  if (!MV.q.some(function (x) { return x.st === 'sent' && x.team === CURTEAM; })) mvReload(0);
+}
+/** Every move is answered: load the real roster and swap it in. */
+function mvReload(tries) {
+  var team = CURTEAM, l = MV.q.filter(function (x) { return x.st === 'saved' && x.team === team; }), left = 2, no = ++MV.no;
+  if (!S) return;
+  var part = function (k, set) {
+    if (team !== CURTEAM || no < MV[k]) return; // a slower, older answer: a newer one is already on screen
+    MV[k] = no; l.forEach(function (x) { x[k] = 1; }); set();
+    MV.q = MV.q.filter(function (x) { return !(x.inS && x.inLK); }); MV.dirty = MV.on;
+    mvDraw();
+    if (!--left) abSave(team);
+  };
+  var bad = function () {
+    if (team !== CURTEAM) return;
+    if (!tries) { setTimeout(function () { if (team === CURTEAM) mvReload(1); }, 4000); return; }
+    mvFit(); MV.bS = S; MV.bLK = LK; l.forEach(function (x) { x.inS = x.inLK = 1; }); // can't reload: the moves are saved, so what's on screen stands
+    MV.q = MV.q.filter(function (x) { return l.indexOf(x) < 0; }); MV.dirty = MV.on; mvDraw();
+  };
+  google.script.run.withSuccessHandler(function (st) { part('inS', function () { S = st; }); }).withFailureHandler(bad).tx_state({ t: BOOT.t, k: BOOT.k, team: team });
+  if (!LK) { l.forEach(function (x) { x.inLK = 1; }); left--; return; }
+  LKV.moves = null; LKV.waivers = null; LKV.league = null;
+  google.script.run.withSuccessHandler(function (r) {
+    if (r && !r.off) part('inLK', function () { LK = r; }); else part('inLK', function () {});
+    if (team === CURTEAM && MV_TABS[LKV.tab]) lkTab(LKV.tab); // other tabs don't show the roster, and he may be typing there
+  }).withFailureHandler(bad).lk_state(lkReq({ fresh: 1 }));
+  lvMoved();
+}
+
+/** S and LK = the server's last answer with the unsaved moves on top. Runs at the start of every draw. */
+function mvFit() {
+  if (!MV.on) return;
+  var ch = MV.dirty;
+  if (S !== MV.S) { MV.bS = S; ch = true; }
+  if (LK !== MV.LK) { MV.bLK = LK; ch = true; }
+  if (!ch) return;
+  MV.dirty = false;
+  if (!MV.q.length) { S = MV.bS; LK = MV.bLK; MV.on = false; MV.S = MV.LK = MV.bS = MV.bLK = null; return; }
+  S = MV.S = mvCopy(MV.bS); LK = MV.LK = mvCopy(MV.bLK);
+  MV.q.forEach(function (e) {
+    if (S && !e.inS && S.team === e.team) mvApplyS(e);
+    if (LK && !e.inLK && LK.team === e.team) mvApplyLK(e);
+  });
+}
+/** Where a player lands: the same choice tx_doMove_ makes. '' = he stays put (on hold at 40, or not a roster move). */
+function mvTo(e) {
+  var m = e.req.move, d = e.req.dest === 'FORTY' || e.req.dest === 'ACTIVE' ? e.req.dest : '';
+  if (m === 'OPTION') return 'FORTY';
+  if (m === 'RECALL') return 'ACTIVE';
+  if (m === 'IL_PLACE') return 'IL';
+  if (m === 'IL60_PLACE') return 'IL60';
+  if (m === 'DFA') return 'OFF40';
+  if (MV_LEAVES.test(m)) return 'GONE';
+  if (m === 'IL_ACTIVATE') return d || 'ACTIVE';
+  if (S.counts.forty >= 40) return '';
+  if (m === 'IL60_ACTIVATE') return d || 'ACTIVE';
+  if (m === 'ADD40') { d = d || 'FORTY'; return d === 'FORTY' && S.fortyFull ? 'ACTIVE' : d === 'ACTIVE' && S.activeFull ? 'FORTY' : d; }
+  return '';
+}
+/** Takes him out of one of the sections in from. lists(key) gives that section's players. */
+function mvTake(lists, v, from) {
+  for (var i = 0; i < from.length; i++) {
+    var l = lists(from[i]) || [];
+    for (var j = 0; j < l.length; j++) if (l[j].v === v) return { it: l.splice(j, 1)[0], key: from[i] };
+  }
+  return null;
+}
+var MV_SECS = ['ACTIVE', 'FORTY', 'IL', 'IL60', 'OFF40', 'RELEASED', 'MINORS'];
+function mvShift(e, lists, to) {
+  var m = e.req.move, v = e.req.player, sw = e.req.swap, out = [];
+  if (!to) return out;
+  var a = mvTake(lists, v, MV_FROM[m] || MV_SECS), b = null;
+  if (!a) return out; // the server's copy already has this move
+  if (sw && (m === 'OPTION' || m === 'RECALL')) b = mvTake(lists, sw, [to]);
+  if (to !== 'GONE' && lists(to)) lists(to).push(a.it);
+  out.push({ it: a.it, from: a.key, to: to });
+  if (b) { lists(a.key).push(b.it); out.push({ it: b.it, from: to, to: a.key }); }
+  return out;
+}
+function mvApplyS(e) {
+  var m = e.req.move, v = e.req.player, c = S.counts, room = S.rules && S.rules.room, on40 = { ACTIVE: 1, FORTY: 1, IL: 1 };
+  if (e.to === undefined) e.to = mvTo(e);
+  mvShift(e, function (k) { return S.sec[k]; }, e.to).forEach(function (x) {
+    c.forty += (on40[x.to] || 0) - (on40[x.from] || 0);
+    if (x.from === 'MINORS') c.minors--;
+    if (room) { if (x.from in room) room[x.from]++; if (x.to in room) room[x.to]--; }
+  });
+  c.active = S.sec.ACTIVE.length;
+  if (room) { S.activeFull = room.ACTIVE <= 0; S.fortyFull = room.FORTY <= 0; }
+  if (S.opt && S.opt.list && /^OPT_/.test(m)) S.opt.list.forEach(function (x) { if (x.v === v) x.st = m === 'OPT_YES' ? 'yes' : m === 'OPT_NO' ? 'no' : 'open'; });
+  if (S.tag && S.tag.on) {
+    if (m === 'FRANCHISE' || m === 'QO') S.tag.on[v] = m;
+    if (m === 'FRANCHISE') S.tag.used = e.name;
+    if (m === 'UNTAG') { if (S.tag.on[v] === 'FRANCHISE') S.tag.used = ''; delete S.tag.on[v]; }
+  }
+  if (m === 'CLAIM') {
+    S.waivers.forEach(function (x) { if (x.id === e.req.link && !x.claimed) { x.claimed = true; x.claims = (x.claims || []).concat([e.team]); } });
+    ((LKV.waivers && LKV.waivers.now) || []).forEach(function (x) { if (x.id === e.req.link) x.mine = true; });
+  }
+}
+function mvApplyLK(e) {
+  var sec = function (k) { var s = (LK.secs || []).filter(function (x) { return x.key === k; })[0]; return s && s.rows; };
+  mvShift(e, sec, e.to).forEach(function (x) {
+    if (x.from === 'MINORS') { x.it.sal = ['Saving']; x.it.opt = []; x.it.r5 = ''; } // that column holds his Rule 5 year until he has a contract
+    x.it.lock = '';
+  });
+}
+
+/** Draw everything again without losing what's being typed or picked. */
+function mvDraw() {
+  mvBar();
+  if (!S) return;
+  var ids = ['move', 'waiver', 'player', 'dest', 'swap', 'injured', 'injuredNote'], was = {}, typed = {};
+  ids.forEach(function (i) { was[i] = $(i).value; });
+  [].forEach.call(document.querySelectorAll('#trades textarea,#trades select'), function (x) { if (x.value) typed[x.id] = x.value; });
+  $('move').value = '';
+  MV.drawing = true;
+  try { render(); } finally { MV.drawing = false; }
+  if (was.move) {
+    $('move').value = was.move; onMove();
+    ids.slice(1, 4).forEach(function (i) { $(i).value = was[i]; if ($(i).value !== was[i]) $(i).value = i === 'dest' && $(i).options[0] ? $(i).options[0].value : ''; });
+    refresh(); // fills the swap list
+    ids.slice(4).forEach(function (i) { $(i).value = was[i]; if ($(i).value !== was[i]) $(i).value = ''; });
+    show('injuredNote', $('injured').value === '__other__');
+    refresh();
+  }
+  Object.keys(typed).forEach(function (i) { if ($(i)) $(i).value = typed[i]; });
+  if (LK && LKV.tab === 'team') lkRender();
+  if (PC.mode && !PC.busy) pcRender();
+}
+
+// The strip above the tabs: what's saving, then how it ended
+function mvNote(cls, txt) { MV.notes.push({ cls: cls, txt: txt }); if (MV.notes.length > 3) MV.notes.shift(); mvBar(); }
+function mvBar() {
+  var b = $('mvBar');
+  if (!b) {
+    var st = document.createElement('style');
+    st.textContent = '#mvBar{position:fixed;left:8px;right:8px;bottom:calc(72px + var(--sab, env(safe-area-inset-bottom)));z-index:70;display:flex;flex-direction:column;gap:6px;pointer-events:none}' +
+      '#mvBar>div{pointer-events:auto;box-sizing:border-box;width:100%;max-width:544px;margin:0 auto;display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:12px;background:#1b2333;color:#fff;font-size:14px;line-height:1.35;text-align:left;box-shadow:0 6px 22px rgba(0,0,0,.28)}' +
+      '#mvBar>div>span{flex:1;min-width:0}#mvBar .done{background:#1d6b3a}#mvBar .bad{background:#a32020}#mvBar .pending,#mvBar .flagged{background:#7a5200}' +
+      '#mvBar button{flex:0 0 auto;width:32px;height:32px;margin:-6px -8px -6px 0;padding:0;border:0;background:transparent;color:#fff;font-size:22px;line-height:1}' +
+      '#mvBar i{flex:0 0 14px;height:14px;margin-top:2px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:mvsp .8s linear infinite}@keyframes mvsp{to{transform:rotate(360deg)}}' +
+      'body.pcopen #mvBar{display:none}@media (min-width:1000px){#mvBar{bottom:20px}}@media (prefers-reduced-motion:reduce){#mvBar i{animation:none}}';
+    document.head.appendChild(st);
+    b = document.createElement('div'); b.id = 'mvBar'; b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite');
+    document.body.appendChild(b);
+    b.addEventListener('click', function (ev) {
+      var x = ev.target.closest && ev.target.closest('[data-mvx]'); if (!x) return;
+      MV.notes.splice(Number(x.getAttribute('data-mvx')), 1); mvBar();
+    });
+  }
+  var go = MV.q.filter(function (x) { return x.st === 'sent'; }), h = '';
+  MV.notes.forEach(function (n, i) { h += '<div class="' + esc(n.cls) + '"><span>' + esc(n.txt) + '</span><button type="button" data-mvx="' + i + '" aria-label="Close">&times;</button></div>'; });
+  var net = go.concat(MV.old).some(function (x) { return x.net; });
+  if (go.length) h += '<div><i></i><span>' + (net ? 'No connection. Checking your move as soon as it’s back.' : go.length > 1 ? 'Saving ' + go.length + ' moves. Keep this open.' : 'Saving: ' + esc(go[0].label) + (go[0].name ? ', ' + esc(go[0].name) : '') + '. Keep this open.') + '</span></div>';
+  else if (MV.old.length) h += '<div><i></i><span>Checking how your last move ended…</span></div>';
+  if (b.innerHTML !== h) b.innerHTML = h;
+}
+/** App opened: look up moves this phone never got an answer for. */
+function mvOpen() {
+  // back on a team whose moves were answered while another team was on screen: check them against the real roster
+  MV.q = MV.q.filter(function (x) { return x.st === 'sent' || x.team === CURTEAM; });
+  if (MV.q.some(function (x) { return x.st === 'saved'; })) mvReload(0);
+  var now = Date.now(), l = mvGet().filter(function (x) { return now - x.at < 14 * 864e5; }), have = {};
+  mvPut(l);
+  MV.q.concat(MV.old).forEach(function (x) { have[x.mid] = 1; });
+  l.forEach(function (x) {
+    if (x.team !== CURTEAM || have[x.mid]) return;
+    var e = { mid: x.mid, team: x.team, st: 'sent', old: true, name: x.name, label: x.label, none: 0, req: { move: x.move, player: x.player, swap: x.swap } };
+    MV.old.push(e); mvAsk(e);
+  });
+  mvBar();
+}
+
 // ----- Player card pop-out + moves confirmed in a pop-up (Nov 9, 2026) -----
 // Tapping a player opens his card (contract, stats, cap room, transaction history). A move button
 // opens a confirmation in the same pop-up and submits through tx_submit, the same path as the form.
@@ -5186,10 +5421,11 @@ function pcCardHtml(hit, D) {
   h += lkWhatIf(p, D, me ? 'me' : 'view');
   h += '<div class="sub">' + (me ? 'Moves' : 'Trade') + '</div><div class="acts">';
   var acts = me ? lkActs(sec.key, p) : [];
-  if (me && pcOpt(p.v) && !acts.some(function (x) { return x[0] === '@OPT'; })) acts.splice(Math.max(0, acts.length - 1), 0, ['@OPT', 'Team option']); // decided options can still be changed
+  if (me && !mvPend(p.v) && pcOpt(p.v) && !acts.some(function (x) { return x[0] === '@OPT'; })) acts.splice(Math.max(0, acts.length - 1), 0, ['@OPT', 'Team option']); // decided options can still be changed
   if (me) acts.forEach(function (a) { h += '<button type="button"' + (/^(DFA|DROP|NO_DROP|BUYOUT)$/.test(a[0]) ? ' class="dng"' : '') + ' data-pcgo="' + a[0] + '">' + esc(a[1]) + '</button>'; });
   else h += '<button type="button" data-pctf="1">Trade for him</button>';
   h += '</div>';
+  if (me && !BOOT.ro) h += mvWhyHtml(p);
   if (PC.msg) h += '<div class="msg bad">' + esc(PC.msg) + '</div>';
   if (me && LKQO.v === p.v && LKQO.msg) h += '<div class="note" style="color:' + (LKQO.bad ? 'var(--bad)' : 'var(--ok)') + '">' + esc(LKQO.msg) + '</div>';
   if (me) h += '<div class="note">You’ll confirm a move before it goes through.</div>';
@@ -5378,24 +5614,8 @@ function pcOk() {
 }
 function pcSubmit(req, name) {
   if (PC.busy) return;
-  PC.busy = true; PC.msg = ''; pcRender();
-  var fail = function (m) { PC.busy = false; PC.msg = m || 'Something went wrong. Try again.'; pcRender(); };
-  google.script.run.withSuccessHandler(function (res) {
-    if (!res) { fail(''); return; }
-    if (res.needSwap && S) {
-      if (req.move === 'RECALL') S.activeFull = true; else S.fortyFull = true;
-      $('swap').setAttribute('data-for', ''); refresh(); fail(res.msg); return;
-    }
-    if (!res.ok) { try { refresh(); } catch (e) {} fail(res.msg); return; }
-    PC.busy = false;
-    PC.res = { kind: res.kind || 'done', msg: res.msg, title: res.title || name || 'Done' };
-    if (req.player) delete PC.hist[req.player];
-    pcShow('result');
-    var apply = function (st) { S = st; $('move').value = ''; render(); };
-    if (res.state) apply(res.state);
-    else google.script.run.withSuccessHandler(apply).tx_state({ t: BOOT.t, k: BOOT.k, team: CURTEAM });
-    lkAfterMove(req.move, req.player);
-  }).withFailureHandler(function (e) { fail(e && e.message); }).tx_submit(req);
+  pcClose();
+  mvSend(req, name); // Dec 31, 2026: on screen right away, saved in the background
 }
 (function () {
   var st = document.createElement('style');
