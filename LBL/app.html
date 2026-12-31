@@ -3,9 +3,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html e28e82eb2e167e6e for LBL.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html f03d7b3339557a17 for LBL.
 (function () {
-  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = 'e28e82eb2e167e6e';
+  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = 'f03d7b3339557a17';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -708,6 +708,21 @@ html body .lkv .pills.seg.plseg .pill.on { background:transparent; box-shadow:no
 </style>
 </head>
 <body>
+<div id="ldS" role="status"><style>
+#ldS{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--ldc,var(--navy,#0b2d6b));color:#fff;transition:opacity .2s;font:600 15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+#ldS.off{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+#ldS svg{width:min(74vw,300px);height:auto;overflow:visible;animation:ldin .3s .15s both}#ldS p{margin:6px 0 0;opacity:.8;animation:ldin .3s .15s both}
+#ldS .ldb{animation:ldp 5.1s infinite both}#ldS .ldsp{animation:ldr .32s linear infinite}#ldS .ldrg{animation:ldk 1.7s infinite both}
+#ldS text{fill:#fff;font-size:15px;font-weight:700;text-anchor:middle;opacity:0;animation:ldt 5.1s infinite both}#ldS text+text{animation-delay:1.7s}#ldS text+text+text{animation-delay:3.4s}
+#ldS.off *{animation:none!important}
+@keyframes ldin{from{opacity:0}}@keyframes ldr{to{transform:rotate(360deg)}}
+@keyframes ldk{0%,58%{transform:scale(.9);opacity:0}60%{transform:scale(.95);opacity:.9}84%,100%{transform:scale(1.9);opacity:0}}
+@keyframes ldt{0%,18%{opacity:0}20%,30%{opacity:1}33%,100%{opacity:0}}
+@keyframes ldp{0%{transform:translate(-14px,-112px) scale(.07);opacity:0}5%{transform:translate(-14px,-112px) scale(.07);opacity:1;animation-timing-function:cubic-bezier(.6,0,.95,.55)}19%{transform:translate(18px,-22px) scale(1);opacity:1}29%{transform:translate(18px,-22px) scale(1);opacity:1}32.9%{transform:translate(18px,-22px) scale(1);opacity:0}
+33.3%{transform:translate(-14px,-112px) scale(.07);opacity:0}37%{transform:translate(-14px,-112px) scale(.07);opacity:1;animation-timing-function:ease-in}45%{transform:translate(-30px,-104px) scale(.3);animation-timing-function:cubic-bezier(.5,0,.9,.6)}53%{transform:translate(-20px,34px) scale(1);opacity:1}63%{transform:translate(-20px,34px) scale(1);opacity:1}66.2%{transform:translate(-20px,34px) scale(1);opacity:0}
+66.6%{transform:translate(-14px,-112px) scale(.07);opacity:0}70%{transform:translate(-14px,-112px) scale(.07);opacity:1;animation-timing-function:ease-in}79%{transform:translate(-26px,-46px) scale(.42);animation-timing-function:cubic-bezier(.4,0,.9,.7)}86%{transform:translate(26px,18px) scale(1);opacity:1}96%{transform:translate(26px,18px) scale(1);opacity:1}100%{transform:translate(26px,18px) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#ldS svg *{animation:none!important}#ldS .ldrg{display:none}}
+</style><svg viewBox="-110 -130 220 250" aria-hidden="true"><g fill="none" stroke="#fff"><path d="M-46-62H46V62H-46ZM-46-20.7H46M-46 20.7H46M-15.3-62V62M15.3-62V62" stroke-opacity=".22" stroke-width="1.5"/><path d="M-30 86H30L24 96 0 106-24 96Z" stroke-opacity=".45" stroke-width="2"/></g><g class="ldb"><circle class="ldrg" r="28" fill="none" stroke="#fff" stroke-width="3"/><circle r="26" fill="#fff"/><g class="ldsp"><path d="M-15-21C-5-9-5 9-15 21M15-21C5-9 5 9 15 21" fill="none" stroke="#c8102e" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 4.5"/><path d="M-15-21C-5-9-5 9-15 21M15-21C5-9 5 9 15 21" fill="none" stroke="#c8102e" stroke-width="1"/></g></g><text y="-84">Fastball, 97</text><text y="-84">Curveball, 79</text><text y="-84">Slider, 88</text></svg><p>Loading your team…</p></div>
 <header>
   <img id="logo" class="hide" alt="">
   <div class="htext">
@@ -1198,6 +1213,15 @@ function abShowLast(team) {
   } catch (e) { AB_STALE = false; }
   setTimeout(function () { if (team === CURTEAM) abShowTabs(team); }, 0); // after the whole page script has run (TB, RPV)
 }
+// Dec 31, 2026 (Tyler): a full-color screen with pitches coming in, until there's a roster to show. The launcher
+// (base-commish.github.io) has the same one over this page while it downloads, and takes it away on 'app-ready'.
+var LDT = 0;
+function ldShow() { $('ldS').classList.remove('off'); clearTimeout(LDT); LDT = setTimeout(ldHide, 20000); }
+function ldHide() {
+  clearTimeout(LDT); $('ldS').classList.add('off');
+  try { if (window.top !== window) window.top.postMessage({ type: 'app-ready' }, 'https://base-commish.github.io'); } catch (e) {}
+}
+LDT = setTimeout(ldHide, 20000); // never stuck behind it
 /** The spinning baseball in the header: on while the newest roster is on its way. */
 function abBusy(on) {
   var b = $('abBall'); if (b.classList.contains('on') === on) return;
@@ -1494,12 +1518,13 @@ function cmUsSec() {
 function load() {
   lkAttShut();
   teamStyle(CURTEAM);
-  if (!CURTEAM) { $('counts').textContent = 'Pick a team'; abBusy(false); return; }
+  if (!CURTEAM) { $('counts').textContent = 'Pick a team'; abBusy(false); ldHide(); return; }
   $('counts').textContent = 'Loading…'; abBusy(true);
   $('optResult').className = 'msg hide';
   ltLoad();
   var team = CURTEAM;
   abShowLast(team); // on this phone only, so it shows right away even in the lottery hour
+  if (BOOT.ltWin || (S && S.team === team)) ldHide(); else ldShow();
   var rest = function () {
     if (team !== CURTEAM) return;
     // Dec 2, 2026: everything below goes to the script as ONE request (app_boot) instead of about 10
@@ -1514,8 +1539,8 @@ function load() {
     };
     abBatch(function () {
       lkLoad();
-      run().withSuccessHandler(function (st) { S = st; AB_STALE = false; render(); abSave(team); usOpened(); mvOpen(); })
-        .withFailureHandler(function (e) { $('counts').textContent = e.message; abBusy(false); }) // move form stays locked: the roster on screen may be old
+      run().withSuccessHandler(function (st) { S = st; AB_STALE = false; try { render(); } finally { ldHide(); } abSave(team); usOpened(); mvOpen(); })
+        .withFailureHandler(function (e) { $('counts').textContent = e.message; abBusy(false); ldHide(); }) // move form stays locked: the roster on screen may be old
         .tx_state({ t: BOOT.t, k: BOOT.k, team: CURTEAM });
     }, both, 6);
     abBatch(function () {
@@ -3092,10 +3117,11 @@ function renderTrades() {
   show('trClosed', !open); show('trNew', open);
   // Dec 23, 2026: offers waiting on this team come first
   var wait = function (t) { return t.status === 'Proposed' && t.side === 'B'; };
+  var who = S.admin;
   (S.trades || []).filter(wait).concat((S.trades || []).filter(function (t) { return !wait(t); })).forEach(function (t) {
-    var mine = t.side === 'A' ? t.a : t.b, theirs = t.side === 'A' ? t.b : t.a;
+    var mine = t.side === 'A' ? t.a : t.b, theirs = t.side === 'A' ? t.b : t.a, adm = who && !t.saving;
     var h = '<div class="trade' + (wait(t) ? ' twait' : '') + '" id="trd_' + esc(t.id) + '">' + (wait(t) ? '<div class="twh">' + esc(LKN[theirs] || theirs) + ' sent you this offer. It’s your move.</div>' : '') +
-      '<b>' + esc(t.id) + ' with ' + esc(theirs) + '</b> <span class="muted">· ' + (t.status === 'Proposed' ? (t.side === 'A' ? 'Waiting on ' + esc(LKN[theirs] || theirs) : 'Waiting on you') : esc(t.status)) +
+      '<b>' + (t.saving && t.status === 'Proposed' ? 'New offer' : esc(t.id)) + ' with ' + esc(theirs) + '</b> <span class="muted">· ' + (t.saving ? 'Saving… · ' : '') + (t.status === 'Proposed' ? (t.side === 'A' ? 'Waiting on ' + esc(LKN[theirs] || theirs) : 'Waiting on you') : esc(t.status)) +
       (t.processes && (t.status === 'Confirmed' || t.status === 'Veto vote') ? ' · processes ' + esc(t.processes) + ' ET' : '') + '</span>' +
       '<pre>' + esc(String(t.text).replace(/\*/g, '')) + '</pre>' +
       (t.ar ? '<div class="muted">' + esc(t.a) + ': ' + esc(t.ar) + '</div>' : '') +
@@ -3106,21 +3132,21 @@ function renderTrades() {
         '<button type="button" class="small" data-tr="confirm" data-id="' + esc(t.id) + '">Accept trade</button>' +
         '<button type="button" class="small" data-tr="decline" data-id="' + esc(t.id) + '">Decline</button>';
     }
-    if (t.status === 'Proposed' && t.side === 'A') {
+    if (t.status === 'Proposed' && t.side === 'A' && !t.saving) {
       h += '<div class="muted">You sent this. It’s official once they accept it.</div>' +
         '<button type="button" class="small" data-tr="withdraw" data-id="' + esc(t.id) + '">Withdraw</button>';
     }
-    if (S.admin && t.fee) h += '<div class="lock">Waiting on the fee for future picks: ' + esc(t.fee) + '. It won\'t process until marked paid.</div>' +
+    if (adm && t.fee) h += '<div class="lock">Waiting on the fee for future picks: ' + esc(t.fee) + '. It won\'t process until marked paid.</div>' +
       '<button type="button" class="small" data-tr="feepaid" data-id="' + esc(t.id) + '">Mark fee paid</button>';
-    if (S.admin && t.status === 'Confirmed') {
+    if (adm && t.status === 'Confirmed') {
       var vo = '<option value="">Who called the veto?</option>';
       ['ARI','ATL','BAL','BOS','CAA','CHC','CHW','CIN','CLE','COL','DET','HOU','KC','LAD','MIA','MIL','MIN','NYM','NYY','LVA','PHI','PIT','SD','SF','SEA','STL','TB','TEX','TOR','WSH']
         .forEach(function (c) { if (c !== t.a && c !== t.b) vo += '<option value="' + c + '">' + c + '</option>'; });
       h += '<select id="vc_' + esc(t.id) + '" aria-label="Who called the veto?" style="margin-top:8px">' + vo + '</select>' +
         '<button type="button" class="small" data-tr="veto" data-id="' + esc(t.id) + '">Veto called</button>';
     }
-    if (S.admin && (t.status === 'Confirmed' || t.status === 'Veto vote')) h += '<button type="button" class="small" data-tr="vetoed" data-id="' + esc(t.id) + '">Vetoed (cancel trade)</button>';
-    if (S.admin && t.status === 'Processed') h += '<button type="button" class="small" data-tr="undo" data-id="' + esc(t.id) + '">Undo trade</button>';
+    if (adm && (t.status === 'Confirmed' || t.status === 'Veto vote')) h += '<button type="button" class="small" data-tr="vetoed" data-id="' + esc(t.id) + '">Vetoed (cancel trade)</button>';
+    if (adm && t.status === 'Processed') h += '<button type="button" class="small" data-tr="undo" data-id="' + esc(t.id) + '">Undo trade</button>';
     box.innerHTML += h + '</div>';
   });
   if (!(S.trades || []).length) box.innerHTML = '<div class="muted">No trades right now.</div>';
@@ -3135,6 +3161,18 @@ function renderTrades() {
 
 
 
+// Dec 31, 2026 (Tyler): accept, decline and withdraw show right away and save in the background, like a move
+function trAnswer(b, act) {
+  var id = b.getAttribute('data-id'), t = ((S && S.trades) || []).filter(function (x) { return x.id === id; })[0], why = $('why_' + id), reason = why ? why.value : '';
+  if (!t || t.saving) return;
+  if (act === 'confirm' && reason.trim().length < 15) {
+    var d = b.parentNode.querySelector('.trnote'); if (!d) { d = document.createElement('div'); b.parentNode.appendChild(d); }
+    d.className = 'trnote msg bad'; d.textContent = 'Say why you accept this trade (a sentence or two). The league requires it.'; return;
+  }
+  var o = t.side === 'A' ? t.b : t.a, them = LKN[o] || o;
+  mvSend(lkReq({ id: id, action: act, reason: reason }), '', { act: act, id: id, reason: reason,
+    label: act === 'confirm' ? 'Accepting the ' + them + ' trade' : act === 'decline' ? 'Declining the ' + them + ' offer' : 'Withdrawing your offer to the ' + them });
+}
 function trInit() {
   $('trNew').onclick = function () { tvOpen(''); };
   document.addEventListener('click', function (ev) {
@@ -3145,6 +3183,7 @@ function trInit() {
     if ((undo || act === 'undo' || act === 'vetoed' || act === 'decline' || act === 'withdraw') && !b.getAttribute('data-sure')) {
       b.setAttribute('data-sure', '1'); b.textContent = 'Click again to confirm'; return;
     }
+    if (act === 'confirm' || act === 'decline' || act === 'withdraw') { trAnswer(b, act); return; }
     // Nov 16, 2026: a refused move (short reason, rule check, etc.) used to leave the button stuck on "Working…" because
     // the message went to a box the new app doesn't show. Now the button resets and the message shows right under it.
     var orig = b.textContent;
@@ -4748,10 +4787,10 @@ function lkRenderView() {
   if (t === 'waivers') box.innerHTML = LKV.waivers ? lkWaiversHtml(LKV.waivers) : lkSkel('Loading waivers…');
   if (t === 'moves') box.innerHTML = LKV.moves ? lkMovesHtml(LKV.moves) : lkSkel('Loading transactions…');
   if (t === 'rules') box.innerHTML = LKV.rules ? lkRulesHtml(LKV.rules) : lkSkel('Loading the constitution…');
-  if (t === 'block') box.innerHTML = tbHtml();
+  if (t === 'block') keepDraw(box, tbHtml());
   if (t === 'watch') { box.innerHTML = wnPageHtml(); if (!WN.off) wnList(); }
-  if (t === 'draft') box.innerHTML = rdHtml();
-  if (t === 'comp') box.innerHTML = cdHtml();
+  if (t === 'draft') keepDraw(box, rdHtml());
+  if (t === 'comp') keepDraw(box, cdHtml());
   if (t === 'commish') box.innerHTML = LKV.cm ? lkCmHtml(LKV.cm) : lkSkel('Loading the commissioner view…');
 }
 function lkLeagueHtml(L) {
@@ -5094,19 +5133,21 @@ function mvForget(mid) { mvPut(mvGet().filter(function (x) { return x.mid !== mi
 function mvId() { return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12) + 'x'; }
 
 /** Send a move: on screen now, saved in the background. Moves tapped before this one finish first (req.prev). */
-function mvSend(req, name) {
-  var mv = BOOT.moves[req.move] || {}, last = MV.q.filter(function (x) { return x.st === 'sent' && x.team === req.team; }).pop();
-  var e = { mid: mvId(), req: req, team: req.team, st: 'sent', name: name || '', label: mv.label || req.move, none: 0 };
+function mvSend(req, name, tr) { // tr = a trade offer or an answer to one (tvSend, trInit)
+  var mv = BOOT.moves[req.move] || {}, last = MV.q.filter(function (x) { return x.st === 'sent' && x.team === req.team && (tr || !x.tr); }).pop(); // a move never waits on a trade
+  var e = { mid: mvId(), req: req, team: req.team, st: 'sent', name: name || '', label: tr ? tr.label : mv.label || req.move, none: 0, tr: tr || null };
+  if (tr) { req.move = tr.label; req.trade = 1; }
   req.mid = e.mid; req.name = e.name; if (last) req.prev = last.mid;
   if (req.player) delete PC.hist[req.player];
   if (!MV.on) { MV.on = true; MV.S = MV.LK = null; }
-  mvPut(mvGet().concat([{ mid: e.mid, team: e.team, move: req.move, player: req.player, swap: req.swap || '', name: e.name, label: e.label, at: Date.now() }]));
+  mvPut(mvGet().concat([{ mid: e.mid, team: e.team, move: req.move, player: req.player, swap: req.swap || '', name: e.name, label: e.label, tr: e.tr, at: Date.now() }]));
   MV.q.push(e); MV.dirty = true; MV.notes = MV.notes.filter(function (n) { return n.cls !== 'done'; });
   mvDraw();
   e.slow = setTimeout(function () { mvAsk(e); }, 45000); // some phones never get the answer: ask how it went
-  google.script.run.withSuccessHandler(function (res) {
+  var go = google.script.run.withSuccessHandler(function (res) {
     if (res && !res.wait) mvEnd(e, res); else mvAsk(e);
-  }).withFailureHandler(function () { mvAsk(e); }).tx_submit(req);
+  }).withFailureHandler(function () { mvAsk(e); });
+  if (!tr) go.tx_submit(req); else if (tr.act === 'propose') go.tr_propose(req); else go.tr_act(req);
 }
 /** No answer came: ask the league how the move ended, until it says. */
 function mvAsk(e) {
@@ -5121,7 +5162,7 @@ function mvAsk(e) {
     mvBar(); again(3000);
   }).withFailureHandler(function () { e.net = true; mvBar(); again(8000); })
     .mv_status({ t: BOOT.t, k: BOOT.k, team: e.team, drop: e.none >= 2 ? [e.mid] : [],
-      moves: [{ mid: e.mid, move: e.req.move, player: e.req.player, swap: e.req.swap || '', name: e.name }] });
+      moves: [{ mid: e.mid, move: e.req.move, player: e.req.player, swap: e.req.swap || '', name: e.name, trade: e.tr ? 1 : 0 }] });
 }
 /** The answer is in. Good: keep it on screen until the reload brings the real thing. Bad: take it back off and say why. */
 function mvEnd(e, res) {
@@ -5130,14 +5171,16 @@ function mvEnd(e, res) {
   var what = e.label + (e.name ? ', ' + e.name : '');
   if (res.ok) {
     e.st = 'saved';
-    mvNote(res.kind || 'done', e.old ? 'Your move saved: ' + what + '.' + (res.msg ? ' ' + res.msg : '') : res.msg || 'Saved: ' + what + '.');
+    mvNote(e.tr ? 'done' : res.kind || 'done', e.old && !e.tr ? 'Your move saved: ' + what + '.' + (res.msg ? ' ' + res.msg : '') : res.msg || 'Saved: ' + what + '.');
   } else {
     e.st = 'bad'; MV.q = MV.q.filter(function (x) { return x !== e; });
-    mvNote('bad', what + ' didn’t go through. ' + (res.msg || 'Something went wrong. Try again.') + (e.old || /partly saved|^Something went wrong/.test(res.msg || '') ? '' : ' Your roster is back to how it was.'));
+    if (e.tr) mvNote('bad', what + ' didn’t go through. ' + (res.msg || 'Something went wrong. Try again.'), e.team === CURTEAM ? e.tr.d : null, res.msg);
+    else mvNote('bad', what + ' didn’t go through. ' + (res.msg || 'Something went wrong. Try again.') + (e.old || /partly saved|^Something went wrong/.test(res.msg || '') ? '' : ' Your roster is back to how it was.'));
   }
   MV.old = MV.old.filter(function (x) { return x !== e; }); MV.dirty = MV.on;
   if (e.team !== CURTEAM) { MV.q = MV.q.filter(function (x) { return x !== e; }); mvBar(); return; }
   mvDraw();
+  if (!res.ok && e.tr && e.tr.reason && $('why_' + e.tr.id) && !$('why_' + e.tr.id).value) $('why_' + e.tr.id).value = e.tr.reason; // what he typed comes back with the offer
   if (!MV.q.some(function (x) { return x.st === 'sent' && x.team === CURTEAM; })) mvReload(0);
 }
 /** Every move is answered: load the real roster and swap it in. */
@@ -5159,6 +5202,11 @@ function mvReload(tries) {
   };
   google.script.run.withSuccessHandler(function (st) { part('inS', function () { S = st; }); }).withFailureHandler(bad).tx_state({ t: BOOT.t, k: BOOT.k, team: team });
   if (!LK) { l.forEach(function (x) { x.inLK = 1; }); left--; return; }
+  if (l.length && l.every(function (x) { return x.tr; })) { // only trades: the roster didn't change
+    l.forEach(function (x) { x.inLK = 1; }); left--; LKV.moves = null;
+    if (LKV.tab === 'moves') lkTab('moves');
+    return;
+  }
   LKV.moves = null; LKV.waivers = null; LKV.league = null;
   google.script.run.withSuccessHandler(function (r) {
     if (r && !r.off) part('inLK', function () { LK = r; }); else part('inLK', function () {});
@@ -5218,6 +5266,7 @@ function mvShift(e, lists, to) {
   return out;
 }
 function mvApplyS(e) {
+  if (e.tr) { mvApplyTr(e); return; }
   var m = e.req.move, v = e.req.player, c = S.counts, room = S.rules && S.rules.room, on40 = { ACTIVE: 1, FORTY: 1, IL: 1 };
   if (e.to === undefined) e.to = mvTo(e);
   mvShift(e, function (k) { return S.sec[k]; }, e.to).forEach(function (x) {
@@ -5239,11 +5288,20 @@ function mvApplyS(e) {
   }
 }
 function mvApplyLK(e) {
+  if (e.tr) return;
   var sec = function (k) { var s = (LK.secs || []).filter(function (x) { return x.key === k; })[0]; return s && s.rows; };
   mvShift(e, sec, e.to).forEach(function (x) {
     if (x.from === 'MINORS') { x.it.sal = ['Saving']; x.it.opt = []; x.it.r5 = ''; } // that column holds his Rule 5 year until he has a contract
     x.it.lock = '';
   });
+}
+
+/** A trade offer shows as sent, and an answered one as answered, while it saves. */
+function mvApplyTr(e) {
+  var l = S.trades = S.trades || [], t = e.tr;
+  if (t.act === 'propose') { l.unshift({ id: e.mid, saving: 1, status: 'Proposed', side: 'A', a: e.team, b: t.other, text: t.text, ar: e.req.reason }); return; }
+  if (t.act !== 'confirm') { S.trades = l.filter(function (x) { return x.id !== t.id; }); return; }
+  l.forEach(function (x) { if (x.id === t.id && x.status === 'Proposed') { x.status = 'Confirmed'; x.saving = 1; x.br = e.req.reason; } });
 }
 
 /** Draw everything again without losing what's being typed or picked. */
@@ -5270,7 +5328,7 @@ function mvDraw() {
 }
 
 // The strip above the tabs: what's saving, then how it ended
-function mvNote(cls, txt) { MV.notes.push({ cls: cls, txt: txt }); if (MV.notes.length > 3) MV.notes.shift(); mvBar(); }
+function mvNote(cls, txt, d, why) { MV.notes.push({ cls: cls, txt: txt, d: d || null, why: why || '' }); if (MV.notes.length > 3) MV.notes.shift(); mvBar(); }
 function mvBar() {
   var b = $('mvBar');
   if (!b) {
@@ -5279,20 +5337,22 @@ function mvBar() {
       '#mvBar>div{pointer-events:auto;box-sizing:border-box;width:100%;max-width:544px;margin:0 auto;display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:12px;background:#1b2333;color:#fff;font-size:14px;line-height:1.35;text-align:left;box-shadow:0 6px 22px rgba(0,0,0,.28)}' +
       '#mvBar>div>span{flex:1;min-width:0}#mvBar .done{background:#1d6b3a}#mvBar .bad{background:#a32020}#mvBar .pending,#mvBar .flagged{background:#7a5200}' +
       '#mvBar button{flex:0 0 auto;width:32px;height:32px;margin:-6px -8px -6px 0;padding:0;border:0;background:transparent;color:#fff;font-size:22px;line-height:1}' +
+      '#mvBar .mvag{width:auto;height:auto;min-height:36px;margin:8px 0 0;padding:6px 14px;border:1px solid rgba(255,255,255,.7);border-radius:8px;font-size:14px;font-weight:600;line-height:1.3}body.tvopen #mvBar{display:none}' +
       '#mvBar i{flex:0 0 14px;height:14px;margin-top:2px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:mvsp .8s linear infinite}@keyframes mvsp{to{transform:rotate(360deg)}}' +
       'body.pcopen #mvBar{display:none}@media (min-width:1000px){#mvBar{bottom:20px}}@media (prefers-reduced-motion:reduce){#mvBar i{animation:none}}';
     document.head.appendChild(st);
     b = document.createElement('div'); b.id = 'mvBar'; b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite');
     document.body.appendChild(b);
     b.addEventListener('click', function (ev) {
-      var x = ev.target.closest && ev.target.closest('[data-mvx]'); if (!x) return;
+      var x = ev.target.closest && ev.target.closest('[data-mvx],[data-mvd]'); if (!x) return;
+      if (x.hasAttribute('data-mvd')) { var n = MV.notes.splice(Number(x.getAttribute('data-mvd')), 1)[0]; mvBar(); if (n) tvAgain(n.d, n.why); return; }
       MV.notes.splice(Number(x.getAttribute('data-mvx')), 1); mvBar();
     });
   }
   var go = MV.q.filter(function (x) { return x.st === 'sent'; }), h = '';
-  MV.notes.forEach(function (n, i) { h += '<div class="' + esc(n.cls) + '"><span>' + esc(n.txt) + '</span><button type="button" data-mvx="' + i + '" aria-label="Close">&times;</button></div>'; });
+  MV.notes.forEach(function (n, i) { h += '<div class="' + esc(n.cls) + '"><span>' + esc(n.txt) + (n.d ? '<br><button type="button" class="mvag" data-mvd="' + i + '">Fix it and send again</button>' : '') + '</span><button type="button" data-mvx="' + i + '" aria-label="Close">&times;</button></div>'; });
   var net = go.concat(MV.old).some(function (x) { return x.net; });
-  if (go.length) h += '<div><i></i><span>' + (net ? 'No connection. Checking your move as soon as it’s back.' : go.length > 1 ? 'Saving ' + go.length + ' moves. Keep this open.' : 'Saving: ' + esc(go[0].label) + (go[0].name ? ', ' + esc(go[0].name) : '') + '. Keep this open.') + '</span></div>';
+  if (go.length) h += '<div><i></i><span>' + (net ? 'No connection. Checking your move as soon as it’s back.' : go.length > 1 ? 'Saving ' + go.length + (go.every(function (x) { return !x.tr; }) ? ' moves' : ' changes') + '. Keep this open.' : (go[0].tr && go[0].tr.act !== 'propose' ? '' : 'Saving: ') + esc(go[0].label) + (go[0].name ? ', ' + esc(go[0].name) : '') + '. Keep this open.') + '</span></div>';
   else if (MV.old.length) h += '<div><i></i><span>Checking how your last move ended…</span></div>';
   if (b.innerHTML !== h) b.innerHTML = h;
 }
@@ -5306,7 +5366,7 @@ function mvOpen() {
   MV.q.concat(MV.old).forEach(function (x) { have[x.mid] = 1; });
   l.forEach(function (x) {
     if (x.team !== CURTEAM || have[x.mid]) return;
-    var e = { mid: x.mid, team: x.team, st: 'sent', old: true, name: x.name, label: x.label, none: 0, req: { move: x.move, player: x.player, swap: x.swap } };
+    var e = { mid: x.mid, team: x.team, st: 'sent', old: true, name: x.name, label: x.label, none: 0, tr: x.tr || null, req: { move: x.move, player: x.player, swap: x.swap } };
     MV.old.push(e); mvAsk(e);
   });
   mvBar();
@@ -7090,9 +7150,7 @@ function tbSave(clear) {
     var id = e.target && e.target.id;
     if (id === 'tbNote' && TB.sel) TB.sel.note = e.target.value;
     if (id === 'tbQ') {
-      TB.q = e.target.value; var pos = e.target.selectionStart;
-      lkRenderView();
-      var q2 = $('tbQ'); if (q2) { q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (er) {} }
+      TB.q = e.target.value; lkRenderView();
     }
   });
 })();
@@ -7102,6 +7160,29 @@ function tbSave(clear) {
 // "You get" (their players and picks) and "You send" (yours), plus optional cap money and the required reason.
 // Sends through the same tr_propose as the My Team form, so every trade rule still applies.
 var TV = null;
+/** Draws html into box without touching the field being typed in. Replacing that field, even with a copy, makes iPhones
+ *  flip the keyboard from numbers back to letters (Tyler's recording, Dec 31, 2026). Rows that didn't change are kept too, so photos don't blink. */
+function keepDraw(box, html) {
+  var f = document.activeElement, w = document.createElement('div'), n = null;
+  w.innerHTML = html;
+  if (f && f !== box && box.contains(f) && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)) {
+    var c = f.getAttribute('data-tvc');
+    n = f.id ? w.querySelector('#' + f.id) : c ? w.querySelector('[data-tvc="' + c + '"]') : null;
+    if (n && (n.tagName !== f.tagName || (f.tagName === 'SELECT' && n.textContent !== f.textContent))) n = null;
+  }
+  if (!n) { box.innerHTML = html; return; }
+  if (f.value !== n.value) f.value = n.value;
+  (function walk(o, nw) {
+    var oc = null, nc = null, have = {}, before = true;
+    [].slice.call(o.childNodes).forEach(function (x) { if (x.contains(f)) { oc = x; return; } if (x.outerHTML) (have[x.outerHTML] = have[x.outerHTML] || []).push(x); o.removeChild(x); });
+    [].slice.call(nw.childNodes).forEach(function (x) {
+      if (x.contains(n)) { nc = x; before = false; return; }
+      var u = (x.outerHTML && have[x.outerHTML] && have[x.outerHTML].shift()) || x;
+      if (before) o.insertBefore(u, oc); else o.appendChild(u);
+    });
+    if (oc !== f) { oc.className = nc.className; walk(oc, nc); }
+  })(box, w);
+}
 // Dec 16, 2026: opened with no team (My Team "Propose a trade", or Trade on one of your own players), it asks
 // which team first, so phones and desktop use this same screen everywhere. mine = v is one of your players.
 function tvOpen(other, v, mine) {
@@ -7232,7 +7313,7 @@ function tvAfter() { var b = $('tvAfter'); if (b && TV) b.innerHTML = tvAfterHtm
 function tvPickerHtml() {
   var side = TV.pick, S2 = TV[side], team = tvSideTeam(side), q = TV.q.trim().toLowerCase();
   var h = '<div class="tvhd"><button type="button" class="tvback" data-tvdone="1">‹ Done</button><b>' + esc(side === 'get' ? 'From the ' + (LKN[team] || team) : 'From your team') + '</b><span class="ct">' + (S2.p.length + S2.k.length) + ' picked</span></div>';
-  h += '<div class="tvbody"><input type="search" id="tvQ" class="tvq" placeholder="Search players or positions" value="' + esc(TV.q) + '" aria-label="Search players">';
+  h += '<div class="tvbody"><input type="search" id="tvQ" class="tvq" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search players or positions" value="' + esc(TV.q) + '" aria-label="Search players">';
   var last = '';
   tvPlayers(side).forEach(function (x) {
     var p = x.p;
@@ -7270,7 +7351,13 @@ function tvOpenOffers() {
 }
 function tvRender() {
   var box = $('tvBox'); if (!box || !TV) return;
-  if (TV.pick) { box.innerHTML = tvPickerHtml(); return; }
+  var bd = box.querySelector('.tvbody'), y = bd ? bd.scrollTop : 0, vw = (TV.pick || 'form') + '|' + TV.other;
+  tvDraw(box);
+  if (TV.vw === vw && y && (bd = box.querySelector('.tvbody'))) bd.scrollTop = y; // the same screen drawn again stays where it was
+  TV.vw = vw;
+}
+function tvDraw(box) {
+  if (TV.pick) { keepDraw(box, tvPickerHtml()); return; }
   if (!TV.other) {
     var th = '<div class="tvhd"><b>Propose a trade</b><button type="button" class="tvclose" data-tvclose="1" aria-label="Close">×</button></div><div class="tvbody">' +
       (S && S.tradesOpen === false ? '<div class="msg bad">Trading is closed right now.</div>' : '') + '<div class="gh">Trade with</div><div class="tvteams">';
@@ -7281,18 +7368,14 @@ function tvRender() {
     return;
   }
   var h = '<div class="tvhd"><b>Propose a trade</b><button type="button" class="tvclose" data-tvclose="1" aria-label="Close">×</button></div><div class="tvbody">';
-  if (TV.sent) {
-    h += '<div class="msg done">' + esc(TV.msg && TV.msg.msg || 'Trade sent.') + '</div></div><div class="tvft"><button type="button" data-tvclose="1">Close</button></div>';
-    box.innerHTML = h; return;
-  }
   if (S && S.tradesOpen === false) h += '<div class="msg bad">Trading is closed right now.</div>';
   h += tvOpenOffers() + tvSideHtml('get') + tvSideHtml('give') + '<div id="tvAfter" aria-live="polite">' + tvAfterHtml() + '</div>' + tvR5Note();
   h += '<div class="gh" style="margin-top:12px">Why you accept this trade</div><textarea id="tvReason" aria-label="Why you accept this trade" rows="2" placeholder="A sentence or two. The league requires it.">' + esc(TV.reason) + '</textarea>';
   var lkn = tvLockedNames();
   if (lkn.length) h += '<div class="msg bad">' + esc(lkn.join(', ')) + (lkn.length === 1 ? ' can’t' : ' can’t') + ' be traded until June 1. Take ' + (lkn.length === 1 ? 'him' : 'them') + ' out to send this trade.</div>';
   if (TV.msg) h += '<div class="msg ' + (TV.msg.ok ? 'done' : 'bad') + '">' + esc(TV.msg.msg) + '</div>';
-  h += '</div><div class="tvft"><button type="button" class="small tvcancel" data-tvclose="1">Cancel</button><button type="button" id="tvSend"' + (TV.busy || lkn.length ? ' disabled' : '') + '>' + (TV.busy ? 'Sending…' : 'Send trade') + '</button></div>';
-  box.innerHTML = h;
+  h += '</div><div class="tvft"><button type="button" class="small tvcancel" data-tvclose="1">Cancel</button><button type="button" id="tvSend"' + (lkn.length ? ' disabled' : '') + '>' + 'Send trade' + '</button></div>';
+  keepDraw(box, h);
 }
 function tvReq(side) {
   var S2 = TV[side], pk = tvPicks(side);
@@ -7302,16 +7385,44 @@ function tvReq(side) {
     cash: S2.cash.map(function (c) { var p = c.pid ? tvFind(side, c.pid) : null; return { year: c.year, amount: c.amount, pid: p ? (p.id || p.n) : '', player: p ? p.n : '' }; })
   };
 }
+/** What the offer says, for the card shown while it saves. The league writes the real wording. */
+function tvText() {
+  var one = function (side) {
+    var l = [], pk = tvPicks(side), from = tvSideTeam(side);
+    TV[side].p.forEach(function (v) { var p = tvFind(side, v); if (p) l.push(p.n); });
+    TV[side].k.forEach(function (k) { var x = pk.filter(function (q) { return q.k === k; })[0]; l.push(x ? x.label : k); });
+    TV[side].cash.forEach(function (c) { l.push(lkM(lkNum(c.amount)) + ' of ' + c.year + ' cap money'); });
+    return (LKN[from] || from) + ' trade:\n' + (l.length ? l.map(function (x) { return '- ' + x; }).join('\n') : '- Nothing');
+  };
+  return one('give') + '\n\n' + one('get');
+}
+/** What the league would turn down anyway, said before the screen closes. '' = good to send. */
+function tvWrong() {
+  var n = 0, bad = false;
+  ['give', 'get'].forEach(function (side) { n += TV[side].p.length + TV[side].k.length + TV[side].cash.length; TV[side].cash.forEach(function (c) { if (!(lkNum(c.amount) > 0)) bad = true; }); });
+  if (S && S.tradesOpen === false) return 'Trading is closed right now.';
+  if (!n) return 'Add at least one player, pick or salary amount.';
+  if (bad) return 'Each salary amount needs a dollar figure.';
+  if (TV.reason.trim().length < 15) return 'Say why you accept this trade (a sentence or two). The league requires it.';
+  return '';
+}
+// Dec 31, 2026 (Tyler): the offer closes right away and saves in the background, like a move
 function tvSend() {
-  if (!TV || TV.busy || !TV.other || tvLockedNames().length) return;
-  TV.busy = true; TV.msg = null; tvRender();
-  google.script.run.withSuccessHandler(function (res) {
-    if (!TV) return;
-    TV.busy = false; TV.msg = res;
-    if (res && res.ok) { TV.sent = true; if (res.trades && S) { S.trades = res.trades; try { renderTrades(); } catch (e) {} } }
-    tvRender();
-  }).withFailureHandler(function (e) { if (!TV) return; TV.busy = false; TV.msg = { ok: false, msg: e && e.message ? e.message : 'Something went wrong. Try again.' }; tvRender(); })
-    .tr_propose(lkReq({ other: TV.other, give: tvReq('give'), get: tvReq('get'), reason: TV.reason }));
+  if (!TV || !TV.other || !TV.them || tvLockedNames().length) return;
+  var no = tvWrong();
+  if (no) { TV.msg = { ok: false, msg: no }; tvRender(); var m = $('tvBox').querySelector('.tvbody > .msg.bad:last-child'); if (m) m.scrollIntoView({ block: 'nearest' }); return; }
+  var req = lkReq({ other: TV.other, give: tvReq('give'), get: tvReq('get'), reason: TV.reason });
+  var tr = { act: 'propose', label: 'Trade offer to the ' + (LKN[TV.other] || TV.other), other: TV.other, text: tvText(),
+    d: { other: TV.other, chg: TV.chg, get: mvCopy(TV.get), give: mvCopy(TV.give), reason: TV.reason } };
+  tvClose();
+  mvSend(req, '', tr);
+}
+/** An offer that didn't go through, back on screen as it was. */
+function tvAgain(d, msg) {
+  tvOpen(d.other);
+  if (!TV) return;
+  TV.chg = d.chg; TV.get = mvCopy(d.get); TV.give = mvCopy(d.give); TV.reason = d.reason || ''; TV.msg = msg ? { ok: false, msg: msg } : null;
+  tvRender();
 }
 (function () {
   document.addEventListener('click', function (e) {
@@ -7342,7 +7453,7 @@ function tvSend() {
     if (!TV || !e.target) return;
     var t = e.target;
     if (t.id === 'tvReason') { TV.reason = t.value; return; }
-    if (t.id === 'tvQ') { TV.q = t.value; var pos = t.selectionStart; tvRender(); var q2 = $('tvQ'); if (q2) { q2.focus(); try { q2.setSelectionRange(pos, pos); } catch (er) {} } return; }
+    if (t.id === 'tvQ') { TV.q = t.value; tvRender(); t.parentNode.scrollTop = 0; return; }
     var c = t.getAttribute && t.getAttribute('data-tvc');
     if (c) { var m = c.split('|'); var row = TV[m[0]].cash[Number(m[1])]; if (row) row[m[2]] = t.value; tvAfter(); }
   });
@@ -7387,9 +7498,8 @@ function rdLoad(quiet, tries) {
 }
 function rdPaint() {
   if (LKV.tab !== 'draft') return;
-  var y = window.scrollY, f = document.activeElement && document.activeElement.id === 'rdQ';
-  $('lkView').innerHTML = rdHtml();
-  if (f) { var i = $('rdQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  var y = window.scrollY;
+  keepDraw($('lkView'), rdHtml());
   window.scrollTo(0, y);
 }
 function rdTimers() {
@@ -7692,9 +7802,8 @@ function cdLoad(quiet) {
 }
 function cdPaint() {
   if (LKV.tab !== 'comp') return;
-  var y = window.scrollY, f = document.activeElement && document.activeElement.id === 'cdQ';
-  $('lkView').innerHTML = cdHtml();
-  if (f) { var i = $('cdQ'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  var y = window.scrollY;
+  keepDraw($('lkView'), cdHtml());
   window.scrollTo(0, y);
 }
 function cdTimers() {
