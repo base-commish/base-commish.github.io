@@ -85,6 +85,19 @@
   .tip { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: rgba(0,0,0,.35); }
   .tip span { flex: 1; }
   .tip button { background: none; border: 0; color: #fff; font-size: 22px; line-height: 1; padding: 4px 6px; cursor: pointer; }
+#ldS{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;background:inherit;color:#fff;transition:opacity .2s;font:600 15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+#ldS.off{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+#ldS svg{width:min(74vw,300px);height:auto;overflow:visible;animation:ldin .3s .15s both}#ldS p{margin:6px 0 0;opacity:.8;animation:ldin .3s .15s both}
+#ldS .ldb{animation:ldp 5.1s infinite both}#ldS .ldsp{animation:ldr .32s linear infinite}#ldS .ldrg{animation:ldk 1.7s infinite both}
+#ldS text{fill:#fff;font-size:15px;font-weight:700;text-anchor:middle;opacity:0;animation:ldt 5.1s infinite both}#ldS text+text{animation-delay:1.7s}#ldS text+text+text{animation-delay:3.4s}
+#ldS.off *{animation:none!important}
+@keyframes ldin{from{opacity:0}}@keyframes ldr{to{transform:rotate(360deg)}}
+@keyframes ldk{0%,58%{transform:scale(.9);opacity:0}60%{transform:scale(.95);opacity:.9}84%,100%{transform:scale(1.9);opacity:0}}
+@keyframes ldt{0%,18%{opacity:0}20%,30%{opacity:1}33%,100%{opacity:0}}
+@keyframes ldp{0%{transform:translate(-14px,-112px) scale(.07);opacity:0}5%{transform:translate(-14px,-112px) scale(.07);opacity:1;animation-timing-function:cubic-bezier(.6,0,.95,.55)}19%{transform:translate(18px,-22px) scale(1);opacity:1}29%{transform:translate(18px,-22px) scale(1);opacity:1}32.9%{transform:translate(18px,-22px) scale(1);opacity:0}
+33.3%{transform:translate(-14px,-112px) scale(.07);opacity:0}37%{transform:translate(-14px,-112px) scale(.07);opacity:1;animation-timing-function:ease-in}45%{transform:translate(-30px,-104px) scale(.3);animation-timing-function:cubic-bezier(.5,0,.9,.6)}53%{transform:translate(-20px,34px) scale(1);opacity:1}63%{transform:translate(-20px,34px) scale(1);opacity:1}66.2%{transform:translate(-20px,34px) scale(1);opacity:0}
+66.6%{transform:translate(-14px,-112px) scale(.07);opacity:0}70%{transform:translate(-14px,-112px) scale(.07);opacity:1;animation-timing-function:ease-in}79%{transform:translate(-26px,-46px) scale(.42);animation-timing-function:cubic-bezier(.4,0,.9,.7)}86%{transform:translate(26px,18px) scale(1);opacity:1}96%{transform:translate(26px,18px) scale(1);opacity:1}100%{transform:translate(26px,18px) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){#ldS svg *{animation:none!important}#ldS .ldrg{display:none}}
 </style>
 </head>
 <body>
@@ -113,6 +126,16 @@
     f.title = L.name;
     f.allow = 'clipboard-write';
     document.body.appendChild(f);
+    // Dec 31, 2026 (Tyler): full-color loading screen with pitches coming in, over the app until it says it has a roster to show
+    // ('app-ready'; the sign-in page says so too). Never longer than 20 seconds. The app has the same one for switching teams.
+    var ld = document.createElement('div'), ldT = 0;
+    ld.id = 'ldS'; ld.setAttribute('role', 'status');
+    ld.innerHTML = '<svg viewBox="-110 -130 220 250" aria-hidden="true"><g fill="none" stroke="#fff"><path d="M-46-62H46V62H-46ZM-46-20.7H46M-46 20.7H46M-15.3-62V62M15.3-62V62" stroke-opacity=".22" stroke-width="1.5"/><path d="M-30 86H30L24 96 0 106-24 96Z" stroke-opacity=".45" stroke-width="2"/></g><g class="ldb"><circle class="ldrg" r="28" fill="none" stroke="#fff" stroke-width="3"/><circle r="26" fill="#fff"/><g class="ldsp"><path d="M-15-21C-5-9-5 9-15 21M15-21C5-9 5 9 15 21" fill="none" stroke="#c8102e" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 4.5"/><path d="M-15-21C-5-9-5 9-15 21M15-21C5-9 5 9 15 21" fill="none" stroke="#c8102e" stroke-width="1"/></g></g><text y="-84">Fastball, 97</text><text y="-84">Curveball, 79</text><text y="-84">Slider, 88</text></svg><p>Loading your team…</p>';
+    document.body.appendChild(ld);
+    var ldHide = function () { clearTimeout(ldT); ld.classList.add('off'); };
+    var ldShow = function () { clearTimeout(ldT); ld.classList.remove('off'); ldT = setTimeout(ldHide, 20000); };
+    ldShow();
+    f.addEventListener('load', function () { if (/[?&]signin=1/.test(f.src)) setTimeout(ldHide, 800); });
     // Dec 17, 2026: iOS 26/27 bug in home-screen apps. iOS lays a frosted bar over the top of the page and
     // draws its own bar under it, so the page ends short of the screen bottom. When that happens, add a 20px solid strip
     // at the top (the app takes the same 20px off its header, so it is no taller) and tell the app its bottom tabs don't need
@@ -164,6 +187,7 @@
       try { host = new URL(e.origin).hostname; } catch (x) { return; }
       if (!/\.googleusercontent\.com$/.test(host) && e.origin !== location.origin) return; // Dec 18, 2026: the fast page is on this site
       var d = e.data || {};
+      if (d.type === 'app-ready') { if (!e.source || e.source === f.contentWindow || e.origin !== location.origin) ldHide(); return; }
       var fm = /^(lbl|osd|tsd)-fast$/.exec(String(d.type || ''));
       if (fm) { try { if (d.on) localStorage.setItem(fm[1] + '_fast', '1'); else localStorage.removeItem(fm[1] + '_fast'); } catch (x) {} return; }
       var m = /^(lbl|osd|tsd)-(session|signout)$/.exec(String(d.type || ''));
@@ -189,7 +213,7 @@
         cur = to;
         peers = loadPeers();
         // Nov 28, 2026: no sign-in saved here for that league? A one-time pass from the app opens it signed in.
-        f.src = (!has(cur) && /^[0-9a-f]{64}$/.test(String(d.tk || ''))) ? EXECS[cur] + '?xl=in&from=' + from + '&tk=' + d.tk : srcFor(cur);
+        ldShow(); f.src = (!has(cur) && /^[0-9a-f]{64}$/.test(String(d.tk || ''))) ? EXECS[cur] + '?xl=in&from=' + from + '&tk=' + d.tk : srcFor(cur);
         setLook(cur);
       } else if (m && m[2] === 'session' && /^[0-9a-f]{64}$/.test(String(d.token))) {
         try { localStorage.setItem(m[1] + '_session', d.token); if (d.team) localStorage.setItem(m[1] + '_team', String(d.team).toUpperCase()); } catch (x) {}
@@ -197,10 +221,10 @@
         if (cur !== ME) setLook(cur);
         // Reload with the team in the address so the page title and home screen icon are the team's logo.
         if (cur === ME && d.team && String(d.team).toUpperCase() !== L.t) { location.replace(location.pathname + '?t=' + encodeURIComponent(String(d.team).toUpperCase())); return; }
-        f.src = EXECS[cur] + '?s=' + d.token;
+        ldShow(); f.src = EXECS[cur] + '?s=' + d.token;
       } else if (m && m[2] === 'signout') {
         try { localStorage.removeItem(m[1] + '_session'); } catch (x) {}
-        if (m[1] === cur) f.src = srcFor(cur);
+        if (m[1] === cur) { ldShow(); f.src = srcFor(cur); }
       }
     });
   })();
