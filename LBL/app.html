@@ -3,9 +3,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 67731099586b903f for LBL.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 1db07495f0675074 for LBL.
 (function () {
-  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = '67731099586b903f';
+  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = '1db07495f0675074';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -7202,7 +7202,7 @@ function rdHtml() {
   if (D.off) return '<div class="empty">The Rule 5 Draft isn’t on for your team yet.</div>';
   var h = '<div class="vh"><h2>Rule 5 Draft' + (D.practice ? ' (practice)' : '') + '</h2><span class="note" style="margin:0">' + esc(D.rounds) + ' rounds max · ' + (D.practice ? esc(D.clockMin) + ' minutes' : esc(D.clockH) + ' hours') + ' a pick · clock pauses midnight to 8 AM ET</span></div>';
   if (D.practice) h += '<div class="msg warn" style="margin:10px 12px 0">Practice draft for the admin teams. Picks are saved to a separate practice tab. Nobody moves on the sheet, nothing is tagged, and nothing goes to Fantrax.</div>';
-  h += '<div class="rdtop">' + rdTopHtml() + '</div>';
+  h += '<div class="rdtop">' + rdTopHtml() + '</div>' + rdDoneHtml();
   if (RD.msg) h += '<div class="msg rdmsg ' + (RD.msg.ok ? 'done' : 'bad') + '">' + esc(RD.msg.text) + '</div>';
   var subs = [['players', 'Players'], ['queue', 'Queue' + (D.me && D.me.queue.length ? ' (' + D.me.queue.length + ')' : '')], ['mine', 'My team'], ['board', 'Board']];
   h += '<div class="rdtabs"><div class="pills seg">' + subs.map(function (x) { return '<button type="button" class="pill' + (RD.sub === x[0] ? ' on' : '') + '" data-rdsub="' + x[0] + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>';
@@ -7216,7 +7216,7 @@ function rdHtml() {
 function rdTopHtml() {
   var D = RD.d, h = '';
   if (D.status === 'none' && D.startAt) {
-    if (D.me && D.me.out) return '<div class="rdban warn">You’re sitting this draft out. It starts ' + esc(rdWhen(D.startAt)) + '. You can get back in from My team until then.</div>';
+    if (D.me && D.me.out) return '<div class="rdban warn">You’re sitting this draft out. It starts ' + esc(rdWhen(D.startAt)) + '.</div>';
     return '<div class="rdban go">The draft starts ' + esc(rdWhen(D.startAt)) + '. Set your queue now' + (D.me && !D.me.auto ? ', and turn on auto draft if you won’t be around' : '') + '.</div>';
   }
   if (D.status === 'none') return '<div class="rdban warn">The draft hasn’t been set up yet.' + (D.frozen ? ' Rosters are frozen until it’s over.' : '') + '</div>';
@@ -7229,6 +7229,16 @@ function rdTopHtml() {
   else if (D.me && D.me.makeup > 0 && !me) h += '<div class="rdban go">Your clock ran out earlier. You can still make that pick any time before your next turn.</div>';
   else if (me && D.status === 'live') h += '<div class="rddeck">Tap Pick next to a player to take him' + (D.me.auto ? '' : ', or turn on auto draft in your queue') + '.</div>';
   return h;
+}
+// Dec 30, 2026 (Tyler): done drafting, any time before or during the draft. Two taps, and it's final.
+function rdDoneHtml() {
+  var D = RD.d, pre = D.status === 'none' && D.startAt;
+  if (!D.me || D.me.out || !(pre || /live|paused|scheduled/.test(D.status))) return '';
+  if (!RD.passConf) return '<div style="padding:10px 16px 0"><button type="button" class="small" style="margin:0" data-rdpass="ask">I’m done drafting</button></div>';
+  var now = D.cur && D.cur.team === D.team && /live|paused/.test(D.status);
+  return '<div style="padding:10px 16px 0"><div class="rdban warn" style="margin:0 0 8px"><b>Give up all your remaining picks?</b><br>' +
+    (pre || D.status === 'scheduled' ? 'You’ll sit out the whole Rule 5 Draft and can’t take anyone.' : (now ? 'That includes the pick you’re on right now. ' : '') + 'You’ll be skipped for the rest of the draft.' + (D.me.makeup > 0 ? ' You’ll lose your make-up pick too.' : '')) +
+    ' This is final. You can’t get back in.</div><button type="button" class="small" data-rdpass="yes"' + (RD.busy ? ' disabled' : '') + '>' + (RD.busy ? 'Saving…' : 'Yes, give up my picks') + '</button><button type="button" class="small" data-rdpass="no"' + (RD.busy ? ' disabled' : '') + '>Cancel</button></div>';
 }
 function rdFilter(list) {
   var q = RD.q.toLowerCase(), pos = RD.pos;
@@ -7305,13 +7315,6 @@ function rdMineHtml() {
   if (lost.length) h += '<div class="rdsec">Taken from you</div>' + lost.map(function (x) { return '<div class="rdb"><div class="tm">' + esc(x.team) + '</div><div class="wh">' + esc(x.name) + '</div></div>'; }).join('');
   var mine = (D.pool || []).filter(function (p) { return p.team === D.team && !p.taken; });
   h += '<div class="rdsec">Your players others can take (' + mine.length + ')</div>' + (mine.length ? mine.map(function (p) { return '<div class="rdb"><div class="wh"><b>' + esc(p.n) + '</b> · ' + esc([p.pos, p.mlb].join(', ')) + (/off 40/i.test(p.sec) ? ' · Off 40' : '') + '</div></div>'; }).join('') : '<div class="rdb"><div class="wh muted">None.</div></div>');
-  var pre = D.status === 'none' && D.startAt;
-  if (pre && D.me && D.me.out) h += '<div style="padding:14px 16px"><button type="button" class="small" data-rdpass="back"' + (RD.busy ? ' disabled' : '') + '>Get back in the draft</button><div class="hint">You can change your mind until the draft starts.</div></div>';
-  if ((pre || /live|paused|scheduled/.test(D.status)) && D.me && !D.me.out) {
-    h += '<div style="padding:14px 16px">' + (RD.passConf
-      ? '<div class="rdban warn" style="margin:0 0 8px">' + (pre ? 'You’ll sit out the whole draft. You can change your mind until it starts.' : 'Passing takes you out for the rest of the draft. You can’t come back in.') + '</div><button type="button" class="small" data-rdpass="yes"' + (RD.busy ? ' disabled' : '') + '>' + (pre ? 'Yes, sit this draft out' : 'Yes, pass for the rest of the draft') + '</button><button type="button" class="small" data-rdpass="no">Cancel</button>'
-      : '<button type="button" class="small" data-rdpass="ask">' + (pre ? 'Sit this draft out' : 'Pass for the rest of the draft') + '</button><div class="hint">' + (pre ? 'Not taking anyone? Sitting out keeps the draft moving.' : 'You can pass any time, even before your turn.') + '</div>') + '</div>';
-  }
   return h;
 }
 function rdBoardHtml() {
@@ -7414,7 +7417,7 @@ function rdQueueSave(tries) {
       var v = a('data-rdpass');
       if (v === 'ask') { RD.passConf = true; rdPaint(); return; }
       if (v === 'no') { RD.passConf = false; rdPaint(); return; }
-      if (!RD.busy) rdDo('rd_pass', v === 'back' ? { back: 1 } : {}, function () { RD.passConf = false; });
+      if (!RD.busy) rdDo('rd_pass', {}, function () { RD.passConf = false; });
       return;
     }
     if (t.hasAttribute('data-rdfx')) { google.script.run.rd_admin(lkReq({ op: 'fx', row: a('data-rdfx'), v: t.checked })); return; }
