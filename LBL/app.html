@@ -3,9 +3,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 04416ef02889af00 for LBL.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 75482b808b618a79 for LBL.
 (function () {
-  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = '04416ef02889af00';
+  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = '75482b808b618a79';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -7507,7 +7507,7 @@ function rdCheck() {
 // Dec 25, 2026: one check at a time, an older answer never replaces a newer one, and a load that Google turns away
 // (everyone in the draft room at once) is tried again before the owner sees an error.
 function rdLoad(quiet, tries) {
-  if (quiet && (RD.busy || (RD.wait && Date.now() - RD.wait < 90000))) return;
+  if (quiet && (RD.busy || (RD.wait && Date.now() - RD.wait < 45000))) return;
   // Quiet checks send the version this phone already has; if nothing changed the server answers with a tiny "same".
   var v = quiet && RD.d && RD.d.ver ? RD.d.ver : 0, seq = RD.seq = (RD.seq || 0) + 1;
   RD.wait = Date.now();
@@ -7532,9 +7532,25 @@ function rdPaint() {
   keepDraw($('lkView'), rdHtml());
   window.scrollTo(0, y);
 }
+// Jan 1, 2027: the clock sat at 0:00:00 on a phone that had been in another app. The board is now checked right after the
+// clock runs out (not up to 30 seconds later), and as soon as the app is looked at again.
+function rdPollOn() { return LKV.tab === 'draft' && RD.d && (/live|paused|scheduled/.test(RD.d.status) || RD.d.startAt) && !document.hidden; }
+function rdBack() { if (!rdPollOn()) return; RD.wait = 0; rdLoad(true); } // a check cut off while the phone was asleep never answers
+function rdSec() {
+  var now = Date.now(), gap = now - (RD.sec || now), D = RD.d; RD.sec = now;
+  var el = $('rdTime'); if (el && LKV.tab === 'draft') el.innerHTML = rdTimeHtml();
+  if (gap > 10000) { rdBack(); return; } // this phone was asleep
+  if (!rdPollOn() || D.status !== 'live' || !D.cur || rdEtHour(now) < 8 || rdLeft() > 0) { RD.zero = 0; return; }
+  if (!RD.zero) { RD.zero = now; RD.zNext = now + 3000 + Math.random() * 5000; } // spread out, so 30 phones don't ask at once
+  if (now >= RD.zNext && now - RD.zero < 120000) { RD.zNext = now + 7000 + Math.random() * 3000; rdLoad(true); }
+}
 function rdTimers() {
-  if (!RD.timer) RD.timer = setInterval(function () { var el = $('rdTime'); if (el && LKV.tab === 'draft') el.innerHTML = rdTimeHtml(); }, 1000);
-  if (!RD.poll) RD.poll = setInterval(function () { if (LKV.tab === 'draft' && RD.d && (/live|paused|scheduled/.test(RD.d.status) || RD.d.startAt) && !document.hidden) rdLoad(true); }, 30000);
+  if (!RD.timer) {
+    RD.timer = setInterval(rdSec, 1000);
+    document.addEventListener('visibilitychange', rdBack);
+    window.addEventListener('pageshow', rdBack);
+  }
+  if (!RD.poll) RD.poll = setInterval(function () { if (rdPollOn()) rdLoad(true); }, 30000);
 }
 function rdEtHour(ms) { try { return Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date(ms))); } catch (e) { return 12; } }
 function rdWhen(ms) { return ms ? new Date(ms).toLocaleString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET' : ''; }
