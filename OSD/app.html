@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html f96e686dd69a80c0 for OSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 2a0b2bd8b1d76512 for OSD.
 (function () {
-  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = 'f96e686dd69a80c0';
+  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '2a0b2bd8b1d76512';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -528,6 +528,13 @@
   .rdbtns button { margin:0; width:auto; min-height:36px; padding:0 12px; font-size:13px; border-radius:18px; }
   .rdbtns button.q { background:#fff; color:var(--navy); border:1px solid #cfd4dc; min-width:40px; padding:0 10px; }
   .rdbtns button.q.on { background:#eef0fb; border-color:var(--navy); }
+  /* Jan 1, 2027 (Tyler): saving for later and drafting can't look alike. Queue = light and outlined, Draft = solid green, and only when you can pick. */
+  html body .rdbtns button.go { background:#1d7a3a; border:1px solid #1d7a3a; color:#fff; font-weight:700; border-radius:8px; min-width:86px; }
+  .rdrow:not(.rdqr) .rdbtns { flex-direction:column-reverse; align-items:stretch; }
+  .rdrow:not(.rdqr) .rdbtns button.q { min-width:86px; }
+  html body .rdconf { margin:0 12px 12px; padding:12px; border:1px solid #1d7a3a; border-radius:10px; background:#eef8f0; }
+  .rdconf .rdcq, .rdconf .rdcn { flex:1 1 100%; } .rdconf .rdcn { font-size:13px; color:#44444e; }
+  html body .rdconf button:not(.no) { background:#1d7a3a; border:1px solid #1d7a3a; color:#fff; }
   .rdmore { padding:2px 12px 12px 66px; font-size:13px; color:#33333b; }
   .rdmore .ln { padding:3px 0; } .rdmore .lv { font-weight:700; margin-right:6px; }
   .rdconf { padding:0 12px 12px 66px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:14px; }
@@ -7668,9 +7675,9 @@ function rdRowHtml(p) {
   var h = '<div class="rdp"><div class="rdrow" data-rdopen="' + esc(p.id) + '">' + tbHs({ n: p.n, m: p.m, e: p.e }) +
     '<div class="rdinfo" role="button" tabindex="0" aria-expanded="' + (RD.open === p.id) + '"><b>' + esc(p.n) + '</b><span>' + rdMlbLogo(p.mlb) + ' ' + esc([p.pos, p.mlb, p.age ? 'Age ' + p.age : '', 'from ' + p.team].filter(String).join(' · ')) + '</span>' +
     '<span style="margin-top:3px">' + (/off 40/i.test(p.sec) ? '<span class="rdtag off">Off 40' + (p.pay ? ' · ' + esc(rdPay(p)) : '') + '</span>' : '') + (p.r5 ? '<span class="rdtag r5">R5 ' + esc(p.r5) + '</span>' : '') + (p.taken ? '<span class="rdtag tk">Taken by ' + esc(p.taken) + '</span>' : '') + '</span></div>' +
-    '<div class="rdbtns">' + (p.taken ? '' : '<button type="button" class="q' + (inQ ? ' on' : '') + '" data-rdqt="' + esc(p.id) + '" aria-label="' + (inQ ? 'Remove from queue' : 'Add to queue') + '">' + (inQ ? '✓' : '+') + '</button>') +
-    (can ? '<button type="button" data-rdpick="' + esc(p.id) + '">Pick</button>' : '') + '</div></div>';
-  if (RD.conf === p.id) h += '<div class="rdconf">Take ' + esc(p.n) + ' from the ' + esc(rdNm(p.team)) + '?' + esc(rdPayNote(p)) + ' <button type="button" data-rdyes="' + esc(p.id) + '"' + (RD.busy ? ' disabled' : '') + '>' + (RD.busy ? 'Saving…' : 'Yes, take him') + '</button><button type="button" class="no" data-rdno="1">Cancel</button></div>';
+    '<div class="rdbtns">' + (p.taken ? '' : '<button type="button" class="q' + (inQ ? ' on' : '') + '" data-rdqt="' + esc(p.id) + '" aria-label="' + (inQ ? 'Remove from queue' : 'Add to queue') + '">' + (inQ ? '✓ Queued' : '+ Queue') + '</button>') +
+    (can ? '<button type="button" class="go" data-rdpick="' + esc(p.id) + '">Draft</button>' : '') + '</div></div>';
+  if (RD.conf === p.id) h += '<div class="rdconf"><b class="rdcq">Draft ' + esc(p.n) + ' from the ' + esc(rdNm(p.team)) + '?' + esc(rdPayNote(p)) + '</b><span class="rdcn">This uses your pick.</span><button type="button" data-rdyes="' + esc(p.id) + '"' + (RD.busy ? ' disabled' : '') + '>' + (RD.busy ? 'Saving…' : 'Yes, draft him') + '</button><button type="button" class="no" data-rdno="1">Cancel</button></div>';
   if (RD.open === p.id) h += '<div class="rdmore">' + rdStatsHtml(p) + '</div>';
   return h + '</div>';
 }
@@ -7688,15 +7695,15 @@ function rdQueueHtml() {
   h += '<div style="padding:12px 16px 0"><label class="tbc" style="font-size:15px"><input type="checkbox" id="rdAuto"' + (D.me.auto ? ' checked' : '') + '> <b>Auto draft</b></label>' +
     '<div class="hint" style="margin:0">When it’s your turn, take the top available player in this list right away. If the list runs out, you get the normal clock.</div></div>';
   var ids = D.me.queue.filter(function (id) { return by[id]; });
-  if (!ids.length) return h + '<div class="empty">Your queue is empty. Tap + next to a player to add him.</div>';
+  if (!ids.length) return h + '<div class="empty">Your queue is empty. Tap + Queue next to a player to add him.</div>';
   h += '<div class="rdlist" style="margin-top:8px">';
   ids.forEach(function (id, i) {
     var p = by[id];
     h += '<div class="rdp"><div class="rdrow rdqr" style="cursor:default"><span style="flex:0 0 22px;font-weight:700;color:var(--mute)">' + (i + 1) + '</span>' + tbHs({ n: p.n, m: p.m, e: p.e }) +
       '<div class="rdinfo"><b' + (p.taken ? ' style="text-decoration:line-through;color:var(--mute)"' : '') + '>' + esc(p.n) + '</b><span>' + esc([p.pos, p.mlb, 'from ' + p.team].concat(p.pay ? [rdPay(p)] : []).join(' · ')) + (p.taken ? ' · taken by ' + esc(p.taken) : '') + '</span></div>' +
       '<div class="rdbtns"><button type="button" class="q" data-rdup="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="q" data-rddn="' + i + '" aria-label="Move down"' + (i < ids.length - 1 ? '' : ' disabled') + '>↓</button><button type="button" class="q" data-rdqt="' + esc(id) + '" aria-label="Remove">✕</button>' +
-      (rdCanPick() && !p.taken ? '<button type="button" data-rdpick="' + esc(id) + '">Pick</button>' : '') + '</div></div>' +
-      (RD.conf === id ? '<div class="rdconf">Take ' + esc(p.n) + '?' + esc(rdPayNote(p)) + ' <button type="button" data-rdyes="' + esc(id) + '"' + (RD.busy ? ' disabled' : '') + '>' + (RD.busy ? 'Saving…' : 'Yes, take him') + '</button><button type="button" class="no" data-rdno="1">Cancel</button></div>' : '') + '</div>';
+      (rdCanPick() && !p.taken ? '<button type="button" class="go" data-rdpick="' + esc(id) + '">Draft</button>' : '') + '</div></div>' +
+      (RD.conf === id ? '<div class="rdconf"><b class="rdcq">Draft ' + esc(p.n) + '?' + esc(rdPayNote(p)) + '</b><span class="rdcn">This uses your pick.</span><button type="button" data-rdyes="' + esc(id) + '"' + (RD.busy ? ' disabled' : '') + '>' + (RD.busy ? 'Saving…' : 'Yes, draft him') + '</button><button type="button" class="no" data-rdno="1">Cancel</button></div>' : '') + '</div>';
   });
   return h + '</div>';
 }
@@ -7956,9 +7963,9 @@ function cdRowHtml(p) {
   var h = '<div class="rdp"><div class="rdrow" data-cdopen="' + esc(p.id) + '">' + tbHs({ n: p.n, m: p.m, e: p.e }) +
     '<div class="rdinfo" role="button" tabindex="0" aria-expanded="' + (CD.open === p.id) + '"><b>' + esc(p.n) + '</b><span>' + rdMlbLogo(p.mlb) + ' ' + esc([p.pos, p.mlb, p.age ? 'Age ' + p.age : ''].filter(String).join(' · ')) + '</span>' +
     (p.r5 ? '<span style="margin-top:3px"><span class="rdtag r5">R5 ' + esc(p.r5) + '</span></span>' : '') + '</div>' +
-    '<div class="rdbtns"><button type="button" class="q' + (inQ ? ' on' : '') + '" data-cdqt="' + esc(p.id) + '" aria-label="' + (inQ ? 'Remove from queue' : 'Add to queue') + '">' + (inQ ? '✓' : '+') + '</button>' +
-    (can ? '<button type="button" data-cdpick="' + esc(p.id) + '">Pick</button>' : '') + '</div></div>';
-  if (CD.conf === p.id) h += '<div class="rdconf">Take ' + esc(p.n) + ' with comp pick ' + esc(cdMyKey()) + '? <button type="button" data-cdyes="' + esc(p.id) + '"' + (CD.busy ? ' disabled' : '') + '>' + (CD.busy ? 'Saving…' : 'Yes, take him') + '</button><button type="button" class="no" data-cdno="1">Cancel</button></div>';
+    '<div class="rdbtns"><button type="button" class="q' + (inQ ? ' on' : '') + '" data-cdqt="' + esc(p.id) + '" aria-label="' + (inQ ? 'Remove from queue' : 'Add to queue') + '">' + (inQ ? '✓ Queued' : '+ Queue') + '</button>' +
+    (can ? '<button type="button" class="go" data-cdpick="' + esc(p.id) + '">Draft</button>' : '') + '</div></div>';
+  if (CD.conf === p.id) h += '<div class="rdconf"><b class="rdcq">Draft ' + esc(p.n) + ' with comp pick ' + esc(cdMyKey()) + '?</b><span class="rdcn">This uses your pick.</span><button type="button" data-cdyes="' + esc(p.id) + '"' + (CD.busy ? ' disabled' : '') + '>' + (CD.busy ? 'Saving…' : 'Yes, draft him') + '</button><button type="button" class="no" data-cdno="1">Cancel</button></div>';
   if (CD.open === p.id) h += '<div class="rdmore">' + rdStatsHtml(p) + '</div>';
   return h + '</div>';
 }
@@ -7968,15 +7975,15 @@ function cdQueueHtml() {
   h += '<div style="padding:12px 16px 0"><label class="tbc" style="font-size:15px"><input type="checkbox" id="cdAuto"' + (D.me.auto ? ' checked' : '') + '> <b>Auto draft</b></label>' +
     '<div class="hint" style="margin:0">When it’s your comp pick, take the top available player in this list right away. If the list runs out, you get the normal clock.</div></div>';
   var ids = D.me.queue.filter(function (id) { return by[id]; });
-  if (!ids.length) return h + '<div class="empty">Your queue is empty. Tap + next to a player to add him.</div>';
+  if (!ids.length) return h + '<div class="empty">Your queue is empty. Tap + Queue next to a player to add him.</div>';
   h += '<div class="rdlist" style="margin-top:8px">';
   ids.forEach(function (id, i) {
     var p = by[id];
     h += '<div class="rdp"><div class="rdrow rdqr" style="cursor:default"><span style="flex:0 0 22px;font-weight:700;color:var(--mute)">' + (i + 1) + '</span>' + tbHs({ n: p.n, m: p.m, e: p.e }) +
       '<div class="rdinfo"><b>' + esc(p.n) + '</b><span>' + esc([p.pos, p.mlb].join(' · ')) + '</span></div>' +
       '<div class="rdbtns"><button type="button" class="q" data-cdup="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>↑</button><button type="button" class="q" data-cddn="' + i + '" aria-label="Move down"' + (i < ids.length - 1 ? '' : ' disabled') + '>↓</button><button type="button" class="q" data-cdqt="' + esc(id) + '" aria-label="Remove">✕</button>' +
-      (cdCanPick() ? '<button type="button" data-cdpick="' + esc(id) + '">Pick</button>' : '') + '</div></div>' +
-      (CD.conf === id ? '<div class="rdconf">Take ' + esc(p.n) + '? <button type="button" data-cdyes="' + esc(id) + '"' + (CD.busy ? ' disabled' : '') + '>' + (CD.busy ? 'Saving…' : 'Yes, take him') + '</button><button type="button" class="no" data-cdno="1">Cancel</button></div>' : '') + '</div>';
+      (cdCanPick() ? '<button type="button" class="go" data-cdpick="' + esc(id) + '">Draft</button>' : '') + '</div></div>' +
+      (CD.conf === id ? '<div class="rdconf"><b class="rdcq">Draft ' + esc(p.n) + '?</b><span class="rdcn">This uses your pick.</span><button type="button" data-cdyes="' + esc(id) + '"' + (CD.busy ? ' disabled' : '') + '>' + (CD.busy ? 'Saving…' : 'Yes, draft him') + '</button><button type="button" class="no" data-cdno="1">Cancel</button></div>' : '') + '</div>';
   });
   h += '</div>';
   if (cdCanPick()) h += '<div style="padding:14px 16px">' + (CD.passConf
