@@ -4,9 +4,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 7744b9ec5fd897a3 for OSD.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 1c8ed5884f711f40 for OSD.
 (function () {
-  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '7744b9ec5fd897a3';
+  var LG = 'osd', EXEC = 'https://script.google.com/macros/s/AKfycbybVH34wHTo9tWdG7AzCcUoZ50h3We47tEv_If1r4LXavSpTn7NXM5H5ZaYdLyaV_Q5wg/exec', PV = '1c8ed5884f711f40';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -35,10 +35,27 @@
     ask(function (r) { if (!hop(r)) old(); }, old);
   };
   // This page's own phone storage, kept apart from the other leagues' pages on the same site.
+  // Jan 1, 2027: the three leagues share one small allowance on an iPhone. When it is full, older saved screens of other teams
+  // and leagues make room, and this open's copy is also kept in memory so it still shows.
+  var mem = {};
+  var room = function (keep) {
+    var l = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^(lbl|osd|tsd):ab_/.test(k) && k !== keep) l.push(k); }
+      l = l.map(function (k) { var m = /^\{"at":(\d+)/.exec(g(k)); return { k: k, own: k.indexOf(LG + ':ab_last_') === 0 ? 1 : 0, at: m ? +m[1] : 0 }; });
+      l.sort(function (a, b) { return a.own - b.own || a.at - b.at; });
+    } catch (e) {}
+    return l;
+  };
   window.FS_LS = {
-    getItem: function (k) { try { return localStorage.getItem(LG + ':' + k); } catch (e) { return null; } },
-    setItem: function (k, v) { localStorage.setItem(LG + ':' + k, v); },
-    removeItem: function (k) { try { localStorage.removeItem(LG + ':' + k); } catch (e) {} }
+    getItem: function (k) { if (mem[k] != null) return mem[k]; try { return localStorage.getItem(LG + ':' + k); } catch (e) { return null; } },
+    setItem: function (k, v) {
+      var key = LG + ':' + k, big = /^ab_last_/.test(k);
+      try { localStorage.setItem(key, v); delete mem[k]; return; } catch (e) { if (big) mem[k] = v; else if (!/^ab_/.test(k)) throw e; }
+      if (!big) return; // the other tabs just load again; only the roster is worth clearing others for
+      for (var l = room(key); l.length;) { s(l.shift().k, null); try { localStorage.setItem(key, v); return; } catch (e) {} }
+    },
+    removeItem: function (k) { delete mem[k]; try { localStorage.removeItem(LG + ':' + k); } catch (e) {} }
   };
   // google.script.run, sent as a POST to the web app (ws_Web.js).
   var call = function (fn, args, ok, bad) {
@@ -726,6 +743,8 @@ html body .lkv .pills.seg.plseg .pill.on { background:transparent; box-shadow:no
 #ldS .ldb{animation:ldp 5.1s infinite both}#ldS .ldsp{animation:ldr .32s linear infinite}#ldS .ldrg{animation:ldk 1.7s infinite both}
 #ldS text{fill:#fff;font-size:15px;font-weight:700;text-anchor:middle;opacity:0;animation:ldt 5.1s infinite both}#ldS text+text{animation-delay:1.7s}#ldS text+text+text{animation-delay:3.4s}
 #ldS.off *{animation:none!important}
+#ldS button{font:inherit;color:#0b2d6b;background:#fff;border:0;border-radius:10px;padding:11px 22px;margin-top:14px}#ldS .ldo{display:block;background:none;color:#fff;opacity:.8;margin-top:4px}
+#ldS [hidden]{display:none!important}
 @keyframes ldin{from{opacity:0}}@keyframes ldr{to{transform:rotate(360deg)}}
 @keyframes ldk{0%,58%{transform:scale(.9);opacity:0}60%{transform:scale(.95);opacity:.9}84%,100%{transform:scale(1.9);opacity:0}}
 @keyframes ldt{0%,18%{opacity:0}20%,30%{opacity:1}33%,100%{opacity:0}}
@@ -733,7 +752,7 @@ html body .lkv .pills.seg.plseg .pill.on { background:transparent; box-shadow:no
 33.3%{transform:translate(-14px,-112px) scale(.07);opacity:0}37%{transform:translate(-14px,-112px) scale(.07);opacity:1;animation-timing-function:ease-in}45%{transform:translate(-30px,-104px) scale(.3);animation-timing-function:cubic-bezier(.5,0,.9,.6)}53%{transform:translate(-20px,34px) scale(1);opacity:1}63%{transform:translate(-20px,34px) scale(1);opacity:1}66.2%{transform:translate(-20px,34px) scale(1);opacity:0}
 66.6%{transform:translate(-14px,-112px) scale(.07);opacity:0}70%{transform:translate(-14px,-112px) scale(.07);opacity:1;animation-timing-function:ease-in}79%{transform:translate(-26px,-46px) scale(.42);animation-timing-function:cubic-bezier(.4,0,.9,.7)}86%{transform:translate(26px,18px) scale(1);opacity:1}96%{transform:translate(26px,18px) scale(1);opacity:1}100%{transform:translate(26px,18px) scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){#ldS svg *{animation:none!important}#ldS .ldrg{display:none}}
-</style><svg viewBox="-110 -130 220 250" aria-hidden="true"><g fill="none" stroke="#fff"><path d="M-46-62H46V62H-46ZM-46-20.7H46M-46 20.7H46M-15.3-62V62M15.3-62V62" stroke-opacity=".22" stroke-width="1.5"/><path d="M-30 86H30L24 96 0 106-24 96Z" stroke-opacity=".45" stroke-width="2"/></g><g class="ldb"><circle class="ldrg" r="28" fill="none" stroke="#fff" stroke-width="3"/><circle r="26" fill="#fff"/><g class="ldsp"><path d="M-15-21C-5-9-5 9-15 21M15-21C5-9 5 9 15 21" fill="none" stroke="#c8102e" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 4.5"/><path d="M-15-21C-5-9-5 9-15 21M15-21C5-9 5 9 15 21" fill="none" stroke="#c8102e" stroke-width="1"/></g></g><text y="-84">Fastball, 97</text><text y="-84">Curveball, 79</text><text y="-84">Slider, 88</text></svg><p>Loading your team…</p></div>
+</style><svg viewBox="-110 -130 220 250" aria-hidden="true"><g fill="none" stroke="#fff"><path d="M-46-62H46V62H-46ZM-46-20.7H46M-46 20.7H46M-15.3-62V62M15.3-62V62" stroke-opacity=".22" stroke-width="1.5"/><path d="M-30 86H30L24 96 0 106-24 96Z" stroke-opacity=".45" stroke-width="2"/></g><g class="ldb"><circle class="ldrg" r="28" fill="none" stroke="#fff" stroke-width="3"/><circle r="26" fill="#fff"/><g class="ldsp"><path d="M-15-21C-5-9-5 9-15 21M15-21C5-9 5 9 15 21" fill="none" stroke="#c8102e" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 4.5"/><path d="M-15-21C-5-9-5 9-15 21M15-21C5-9 5 9 15 21" fill="none" stroke="#c8102e" stroke-width="1"/></g></g><text y="-84">Fastball, 97</text><text y="-84">Curveball, 79</text><text y="-84">Slider, 88</text></svg><p id="ldP">Loading your team…</p><div id="ldB" hidden style="text-align:center"><button type="button" onclick="ldAgain()">Try again</button><button type="button" class="ldo" onclick="ldHide()">Open without it</button></div></div>
 <header>
   <img id="logo" class="hide" alt="">
   <div class="htext">
@@ -1228,12 +1247,17 @@ function abShowLast(team) {
 // Dec 31, 2026 (Tyler): a full-color screen with pitches coming in, until there's a roster to show. The launcher
 // (base-commish.github.io) has the same one over this page while it downloads, and takes it away on 'app-ready'.
 var LDT = 0;
-function ldShow() { $('ldS').classList.remove('off'); clearTimeout(LDT); LDT = setTimeout(ldHide, 20000); }
+function ldShow() { $('ldP').textContent = 'Loading your team…'; $('ldB').hidden = true; $('ldS').classList.remove('off'); clearTimeout(LDT); LDT = setTimeout(ldSlow, 20000); }
+// Jan 1, 2027 (Tyler: "Load screen still old"): it used to go away after 20 seconds even with no roster, which left the empty form.
+// Now it stays up and offers Try again.
+function ldSay(msg) { clearTimeout(LDT); $('ldP').textContent = msg; $('ldB').hidden = false; ldTell(); }
+function ldTell() { try { if (window.top !== window) window.top.postMessage({ type: 'app-ready' }, 'https://base-commish.github.io'); } catch (e) {} } // this page's own screen takes over from the launcher's
+function ldSlow() { ldSay('Still loading. This is taking longer than usual.'); }
+function ldAgain() { location.reload(); }
 function ldHide() {
-  clearTimeout(LDT); $('ldS').classList.add('off');
-  try { if (window.top !== window) window.top.postMessage({ type: 'app-ready' }, 'https://base-commish.github.io'); } catch (e) {}
+  clearTimeout(LDT); $('ldS').classList.add('off'); ldTell();
 }
-LDT = setTimeout(ldHide, 20000); // never stuck behind it
+LDT = setTimeout(ldSlow, 20000); // never stuck behind it
 /** The spinning baseball in the header: on while the newest roster is on its way. */
 function abBusy(on) {
   var b = $('abBall'); if (b.classList.contains('on') === on) return;
@@ -1552,7 +1576,7 @@ function load() {
     abBatch(function () {
       lkLoad();
       run().withSuccessHandler(function (st) { S = st; AB_STALE = false; try { render(); } finally { ldHide(); } abSave(team); usOpened(); mvOpen(); })
-        .withFailureHandler(function (e) { $('counts').textContent = e.message; abBusy(false); ldHide(); }) // move form stays locked: the roster on screen may be old
+        .withFailureHandler(function (e) { $('counts').textContent = e.message; abBusy(false); if (S && S.team === team) ldHide(); else { ldShow(); ldSay(e.message); } }) // move form stays locked: the roster on screen may be old
         .tx_state({ t: BOOT.t, k: BOOT.k, team: CURTEAM });
     }, both, 6);
     abBatch(function () {
@@ -8194,6 +8218,7 @@ function tapAgain(t, text) {
       if (S && !AB_STALE) return; // the live answer already landed
       try { FS_LS.setItem(abKey(team), JSON.stringify({ at: f.at || Date.now(), S: f.S, LK: f.LK })); } catch (e) {}
       abShowLast(team);
+      if (S && S.team === team) ldHide(); // Jan 1, 2027: the loading screen used to stay over this saved roster
     }).catch(function () {});
   } catch (e) {}
 })();
