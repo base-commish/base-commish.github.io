@@ -3,9 +3,9 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
-// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html fb540b606a4936e2 for LBL.
+// FAST PAGE LOADER (fs_page.py). Built from tx_Form.html 3bb2d4dbeb8f96b4 for LBL.
 (function () {
-  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = 'fb540b606a4936e2';
+  var LG = 'lbl', EXEC = 'https://script.google.com/macros/s/AKfycbxBsBAHmzOny7Hr3BCYxsBylr3jArnpO0o4JIbugKJUMpotDu-2PzWUYZMUsG5vAeT4/exec', PV = '3bb2d4dbeb8f96b4';
   var g = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   var s = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sess = g(LG + '_session');
@@ -1229,7 +1229,7 @@ function abShowLast(team) {
     S = d.S; render();
     if (d.LK) { LK = d.LK; lkOn(); }
     abStale();
-  } catch (e) { AB_STALE = false; }
+  } catch (e) { AB_STALE = false; S = null; if (window.console) console.error('saved roster', e); } // the loading screen stays until the live one
   setTimeout(function () { if (team === CURTEAM) abShowTabs(team); }, 0); // after the whole page script has run (TB, RPV)
 }
 // Dec 31, 2026 (Tyler): a full-color screen with pitches coming in, until there's a roster to show. The launcher
@@ -5106,7 +5106,6 @@ function lkMovesHtml(M) {
   });
 })();
 
-init();
 // ----- Moves show right away (Dec 31, 2026; server half in mv_Moves.js) -----
 // A tapped move goes on screen at once and saves in the background. MV.bS / MV.bLK are the last answers from the server;
 // S and LK are copies of them with the unsaved moves in MV.q applied. If a move fails it leaves MV.q, so the roster goes
@@ -8183,6 +8182,9 @@ function tapAgain(t, text) {
   }, true);
 })();
 // ----- end polish -----
+// Dec 31, 2026: starts last, once everything above is set up. It used to start before the saved-moves part (MV) existed, so drawing
+// the saved roster failed and every launch waited for the live one.
+init();
 </script>
 <script>
 // FAST PAGE: the team's saved roster file (fs_Snap.js), shown while the live one loads when it is newer than this phone's copy.
