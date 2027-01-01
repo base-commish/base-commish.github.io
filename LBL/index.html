@@ -94,6 +94,8 @@
 #ldS .ldb{animation:ldp 5.1s infinite both}#ldS .ldsp{animation:ldr .32s linear infinite}#ldS .ldrg{animation:ldk 1.7s infinite both}
 #ldS text{fill:#fff;font-size:15px;font-weight:700;text-anchor:middle;opacity:0;animation:ldt 5.1s infinite both}#ldS text+text{animation-delay:1.7s}#ldS text+text+text{animation-delay:3.4s}
 #ldS.off *{animation:none!important}
+#ldS button{font:inherit;color:#0b2d6b;background:#fff;border:0;border-radius:10px;padding:11px 22px;margin-top:14px}
+#ldS [hidden]{display:none!important}
 @keyframes ldin{from{opacity:0}}@keyframes ldr{to{transform:rotate(360deg)}}
 @keyframes ldk{0%,58%{transform:scale(.9);opacity:0}60%{transform:scale(.95);opacity:.9}84%,100%{transform:scale(1.9);opacity:0}}
 @keyframes ldt{0%,18%{opacity:0}20%,30%{opacity:1}33%,100%{opacity:0}}
@@ -133,14 +135,37 @@
     f.allow = 'clipboard-write';
     document.body.appendChild(f);
     // Dec 31, 2026 (Tyler): full-color loading screen with pitches coming in, over the app until it says it has a roster to show
-    // ('app-ready'; the sign-in page says so too). Never longer than 20 seconds. The app has the same one for switching teams.
+    // ('app-ready'; the sign-in page says so too). After 20 seconds it offers Try again; after a minute
+    // it goes away in case the page under it has something to say. The app has the same one for switching teams.
     var ld = document.createElement('div'), ldT = 0;
     ld.id = 'ldS'; ld.setAttribute('role', 'status');
-    ld.innerHTML = '<svg viewBox="-110 -130 220 250" aria-hidden="true"><g fill="none" stroke="#fff"><path d="M-46-62H46V62H-46ZM-46-20.7H46M-46 20.7H46M-15.3-62V62M15.3-62V62" stroke-opacity=".22" stroke-width="1.5"/><path d="M-30 86H30L24 96 0 106-24 96Z" stroke-opacity=".45" stroke-width="2"/></g><g class="ldb"><circle class="ldrg" r="28" fill="none" stroke="#fff" stroke-width="3"/><circle r="26" fill="#fff"/><g class="ldsp"><path d="M-15-21C-5-9-5 9-15 21M15-21C5-9 5 9 15 21" fill="none" stroke="#c8102e" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 4.5"/><path d="M-15-21C-5-9-5 9-15 21M15-21C5-9 5 9 15 21" fill="none" stroke="#c8102e" stroke-width="1"/></g></g><text y="-84">Fastball, 97</text><text y="-84">Curveball, 79</text><text y="-84">Slider, 88</text></svg><p>Loading your team…</p>';
+    ld.innerHTML = '<svg viewBox="-110 -130 220 250" aria-hidden="true"><g fill="none" stroke="#fff"><path d="M-46-62H46V62H-46ZM-46-20.7H46M-46 20.7H46M-15.3-62V62M15.3-62V62" stroke-opacity=".22" stroke-width="1.5"/><path d="M-30 86H30L24 96 0 106-24 96Z" stroke-opacity=".45" stroke-width="2"/></g><g class="ldb"><circle class="ldrg" r="28" fill="none" stroke="#fff" stroke-width="3"/><circle r="26" fill="#fff"/><g class="ldsp"><path d="M-15-21C-5-9-5 9-15 21M15-21C5-9 5 9 15 21" fill="none" stroke="#c8102e" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 4.5"/><path d="M-15-21C-5-9-5 9-15 21M15-21C5-9 5 9 15 21" fill="none" stroke="#c8102e" stroke-width="1"/></g></g><text y="-84">Fastball, 97</text><text y="-84">Curveball, 79</text><text y="-84">Slider, 88</text></svg><p>Loading your team…</p><button type="button" hidden>Try again</button>';
     document.body.appendChild(ld);
     var ldHide = function () { clearTimeout(ldT); ld.classList.add('off'); };
-    var ldShow = function () { clearTimeout(ldT); ld.classList.remove('off'); ldT = setTimeout(ldHide, 20000); };
+    var ldP = ld.querySelector('p'), ldB = ld.querySelector('button');
+    ldB.onclick = function () { location.reload(); };
+    var ldShow = function () {
+      clearTimeout(ldT); ldP.textContent = 'Loading your team…'; ldB.hidden = true; ld.classList.remove('off');
+      ldT = setTimeout(function () { ldP.textContent = 'Still loading. This is taking longer than usual.'; ldB.hidden = false; ldT = setTimeout(ldHide, 40000); }, 20000);
+    };
     ldShow();
+    // Jan 1, 2027: an iPhone home-screen app can keep an old copy of this page for days. On open, and when it comes back after
+    // 2 hours away, compare with the site's copy. Different: reload into the new one. Tried once per new copy, so it can't loop.
+    var LV = '2027-01-01', away = 0;
+    var fresh = function () {
+      if (typeof fetch === 'undefined') return;
+      fetch(location.pathname, { cache: 'reload' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) {
+        var m = /var LV = '([0-9-]+)'/.exec(x);
+        if (!m || m[1] <= LV) return;
+        try { if (sessionStorage.getItem('lbl_lv') === m[1]) return; sessionStorage.setItem('lbl_lv', m[1]); } catch (e) { return; }
+        location.reload();
+      }).catch(function () {});
+    };
+    fresh();
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { away = Date.now(); return; }
+      if (away && Date.now() - away > 2 * 36e5) fresh();
+    });
     f.addEventListener('load', function () { if (/[?&]signin=1/.test(f.src)) setTimeout(ldHide, 800); });
     // Dec 17, 2026: iOS 26/27 bug in home-screen apps. iOS lays a frosted bar over the top of the page and
     // draws its own bar under it, so the page ends short of the screen bottom. When that happens, add a 20px solid strip
